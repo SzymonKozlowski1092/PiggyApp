@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/Backend/" />
+  <Folder Name="/Backend/src/">
+    <Project Path="Backend/src/PiggyApp.API/PiggyApp.API.csproj" />
+    <Project Path="Backend/src/PiggyApp.Application/PiggyApp.Application.csproj" />
+    <Project Path="Backend/src/PiggyApp.Domain/PiggyApp.Domain.csproj" />
+    <Project Path="Backend/src/PiggyApp.Infrastructure/PiggyApp.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/Backend/tests/" />
+  <Folder Name="/Frontend/" />
+  <Folder Name="/Frontend/src/">
+    <Project Path="Frontend/src/PiggyApp.Mobile/PiggyApp.Mobile.csproj" />
+  </Folder>
+</Solution>

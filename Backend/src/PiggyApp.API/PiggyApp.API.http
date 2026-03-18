@@ -1,0 +1,6 @@
+@PiggyApp.API_HostAddress = http://localhost:5121/api
+
+GET {{PiggyApp.API_HostAddress}}
+Accept: application/json
+
+###
