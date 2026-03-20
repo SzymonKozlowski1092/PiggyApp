@@ -4,6 +4,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>07e410ac-679e-4c5d-8ef7-6622bc34346d</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
@@ -11,7 +12,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Controllers\" />
+    <ProjectReference Include="..\PiggyApp.Application\PiggyApp.Application.csproj" />
+    <ProjectReference Include="..\PiggyApp.Infrastructure\PiggyApp.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

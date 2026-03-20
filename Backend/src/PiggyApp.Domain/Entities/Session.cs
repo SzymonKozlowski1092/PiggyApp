@@ -2,7 +2,7 @@
 
 namespace PiggyApp.Domain.Entities
 {
-    public sealed class Sessions
+    public sealed class Session
     {
         public Guid Id { get; set; }
 
