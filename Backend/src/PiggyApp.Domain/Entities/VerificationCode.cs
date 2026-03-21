@@ -7,15 +7,15 @@
         public Guid UserId { get; set; }
         public User User { get; set; } = null!;
 
-        public required string Code { get; set; }
+        public required string CodeHash { get; set; }
         
         public int TypeId { get; set; }
         public VerificationCodeType Type { get; set; } = null!;
 
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public DateTime CreatedAt { get; set; }
         public DateTime ExpiresAt { get; set; }
         public DateTime? UsedAt { get; set; }
 
-        public int AttemptCount { get; set; } = 0;
+        public int AttemptCount { get; set; }
     }
 }

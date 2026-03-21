@@ -10,10 +10,12 @@ namespace PiggyApp.Infrastructure.Repository
         public async Task<User?> GetByIdAsync(Guid id) =>
             await dbContext.Users.FirstOrDefaultAsync(u => u.Id == id);
 
+        public async Task<User?> GetByEmailAsync(string email) =>
+            await dbContext.Users.FirstOrDefaultAsync(u => email == u.Email);
+
         public async Task<Guid> CreateAsync(User user)
         {
             await dbContext.Users.AddAsync(user);
-            await dbContext.SaveChangesAsync();
             return user.Id;
         }
 

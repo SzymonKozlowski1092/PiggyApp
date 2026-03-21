@@ -1,7 +1,10 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using PiggyApp.API.Extensions;
 using PiggyApp.Application.Authentication.Commands.RegisterUser;
+using PiggyApp.Application.Authentication.Commands.SendEmailVerificationEmail;
+using PiggyApp.Application.Authentication.Dtos;
 
 namespace PiggyApp.API.Controllers
 {
@@ -12,10 +15,30 @@ namespace PiggyApp.API.Controllers
     {
         [HttpPost("register")]
         [AllowAnonymous]
-        public async Task<IActionResult> Register([FromBody]RegisterUserCommand registerUser)
+        public async Task<ActionResult<Guid>> Register([FromBody] RegisterUserCommand registerUser)
         {
-            var newUserId = await mediator.Send(registerUser);
-            return CreatedAtRoute("GetUserById", new { userId = newUserId }, null);
+            var commandResult = await mediator.Send(registerUser);
+
+            if (commandResult.IsFailure)
+                return this.TCommandResultErrorToResponse(commandResult);
+
+            return CreatedAtRoute(
+                "GetUserById",
+                new { userId = commandResult.Data },
+                new { Message = "Account has been successfully created! Confirm it by entering the code sent to your email address." });
+        }
+
+        [HttpPost("send/email-verification-code")]
+        [AllowAnonymous]
+        public async Task<ActionResult<SendVerificationEmailResultDto>> SendEmailVerification(
+            [FromBody] SendEmailVerificationCommand sendEmailVerificationCommand)
+        {
+            var commandResult = await mediator.Send(sendEmailVerificationCommand);
+
+            if (commandResult.IsFailure)
+                return this.TCommandResultErrorToResponse(commandResult);
+
+            return Ok(commandResult.Data);
         }
     }
 }

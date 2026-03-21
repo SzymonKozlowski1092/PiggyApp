@@ -12,7 +12,7 @@ using PiggyApp.Infrastructure.Persistence;
 namespace PiggyApp.Infrastructure.Migrations
 {
     [DbContext(typeof(PiggyAppDbContext))]
-    [Migration("20260320152430_AddAuthEntities")]
+    [Migration("20260321160134_AddAuthEntities")]
     partial class AddAuthEntities
     {
         /// <inheritdoc />
@@ -248,10 +248,9 @@ namespace PiggyApp.Infrastructure.Migrations
                     b.Property<int>("AttemptCount")
                         .HasColumnType("int");
 
-                    b.Property<string>("Code")
+                    b.Property<string>("CodeHash")
                         .IsRequired()
-                        .HasMaxLength(6)
-                        .HasColumnType("nvarchar(6)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");

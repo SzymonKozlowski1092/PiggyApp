@@ -2,9 +2,11 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using PiggyApp.Application.Abstractions.Email;
 using PiggyApp.Application.Abstractions.Security;
 using PiggyApp.Domain.Entities;
 using PiggyApp.Domain.Repositories;
+using PiggyApp.Infrastructure.Email;
 using PiggyApp.Infrastructure.Persistence;
 using PiggyApp.Infrastructure.Repository;
 using PiggyApp.Infrastructure.Security;
@@ -29,6 +31,12 @@ namespace PiggyApp.Infrastructure.Extensions
                 new Language { Name = "Polish", Code = "pl" }
             };
 
+        private static IEnumerable<VerificationCodeType> GetDefaultVerificationCodeTypes() =>
+            new List<VerificationCodeType>
+            {
+                new VerificationCodeType { Name = "EmailConfirmation" },
+            };
+
         public static void AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
         {
             var connectionString = configuration.GetConnectionString("PiggyAppDb");
@@ -45,26 +53,31 @@ namespace PiggyApp.Infrastructure.Extensions
                         var existingCurrencyCodes = db.Currencies
                             .Select(x => x.Code)
                             .ToHashSet();
-
                         var missingCurrencies = GetDefaultCurrencies()
                             .Where(c => !existingCurrencyCodes.Contains(c.Code))
                             .ToList();
-
                         if (missingCurrencies.Count > 0)
                             db.Currencies.AddRange(missingCurrencies);
 
                         var existingLanguageCodes = db.Languages
                             .Select(x => x.Code)
                             .ToHashSet();
-
                         var missingLanguages = GetDefaultLanguages()
                             .Where(l => !existingLanguageCodes.Contains(l.Code))
                             .ToList();
-
                         if(missingLanguages.Count > 0) 
                             db.Languages.AddRange(missingLanguages);
-                        
-                        if(missingLanguages.Count > 0 || missingCurrencies.Count > 0)
+
+                        var existingVerificationCodeTypeNames = db.VerificationCodeTypes
+                            .Select(v => v.Name)
+                            .ToHashSet();
+                        var missingVerificationCodeTypes = GetDefaultVerificationCodeTypes()
+                            .Where(v => !existingVerificationCodeTypeNames.Contains(v.Name))
+                            .ToList();
+                        if(missingVerificationCodeTypes.Count > 0)
+                            db.VerificationCodeTypes.AddRange(missingVerificationCodeTypes);
+
+                        if (missingLanguages.Count > 0 || missingCurrencies.Count > 0)
                             db.SaveChanges();
                     })
                     .UseAsyncSeeding(async (dbContext, _, ct) =>
@@ -75,36 +88,47 @@ namespace PiggyApp.Infrastructure.Extensions
                         var existingCurrencyCodes = await db.Currencies
                             .Select(c => c.Code)
                             .ToListAsync(ct);
-
                         var missingCurrencies = GetDefaultCurrencies()
                             .Where(c => !existingCurrencyCodes.Contains(c.Code))
                             .ToList();
-
                         if (missingCurrencies.Count > 0)
                             await db.Currencies.AddRangeAsync(missingCurrencies, ct);
 
                         var existingLanguageCodes = await db.Languages
                             .Select(l => l.Code)
                             .ToListAsync(ct);
-
                         var missingLanguages = GetDefaultLanguages()
                             .Where(l => !existingLanguageCodes.Contains(l.Code))
                             .ToList();
-
                         if (missingLanguages.Count > 0)
                             await db.Languages.AddRangeAsync(missingLanguages, ct);
+
+                        var existingVerificationCodeTypeNames = await db.VerificationCodeTypes
+                            .Select(v => v.Name)
+                            .ToListAsync(ct);
+                        var missingVerificationCodeTypes = GetDefaultVerificationCodeTypes()
+                            .Where(v => !existingVerificationCodeTypeNames.Contains(v.Name))
+                            .ToList();
+                        if (missingVerificationCodeTypes.Count > 0)
+                            await db.VerificationCodeTypes.AddRangeAsync(missingVerificationCodeTypes, ct);
 
                         if (missingCurrencies.Count > 0 || missingLanguages.Count > 0)
                             await db.SaveChangesAsync(ct);
                     }));
 
+            services.Configure<EmailSettings>(configuration.GetSection("GmailEmailSettings"));
+            services.Configure<VerificationCodeOptions>(configuration.GetSection("VerificationCodes"));
+
             services.AddScoped<IPersonsRepository, PersonsRepository>();
             services.AddScoped<IUsersRepository, UsersRepository>();
             services.AddScoped<IUserProfilesRepository, UserProfilesRepository>();
             services.AddScoped<IUserPreferencesRepository, UserPreferencesRepository>();
+            services.AddScoped<IVerificationCodesRepository, VerificationCodesRepository>();
 
             services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
             services.AddScoped<IPasswordHasherService, PasswordHasherService>();
+            services.AddScoped<IEmailSender, GmailEmailSender>();
+            services.AddScoped<IVerificationCodeService, VerificationCodeService>();
         }
     }
 }

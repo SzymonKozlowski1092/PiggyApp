@@ -8,8 +8,6 @@ namespace PiggyApp.Infrastructure.Persistence.EntitiesConfig
     {
         public void Configure(EntityTypeBuilder<VerificationCode> builder)
         {
-            builder.Property(vc => vc.Code).HasMaxLength(6);
-
             builder.HasIndex(vc => new { vc.UserId, vc.TypeId }).IsUnique();
         }
     }

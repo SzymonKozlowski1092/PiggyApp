@@ -2,6 +2,7 @@
 using MediatR;
 using Microsoft.Extensions.Logging;
 using PiggyApp.Application.Abstractions.Security;
+using PiggyApp.Application.Common.Results;
 using PiggyApp.Domain.Entities;
 using PiggyApp.Domain.Repositories;
 
@@ -11,14 +12,14 @@ namespace PiggyApp.Application.Authentication.Commands.RegisterUser
         ILogger<RegisterUserCommandHandler> logger,
         IMapper mapper,
         IUsersRepository usersRepository,
-        IPasswordHasherService passwordHasher) : IRequestHandler<RegisterUserCommand, Guid>
+        IPasswordHasherService passwordHasher) : IRequestHandler<RegisterUserCommand, CommandResult<Guid>>
     {
-        public async Task<Guid> Handle(RegisterUserCommand request, CancellationToken cancellationToken)
+        public async Task<CommandResult<Guid>> Handle(RegisterUserCommand request, CancellationToken cancellationToken)
         {
             if(await usersRepository.ExistsByEmailAsync(request.Email))
             {
                 logger.LogWarning("Attempt to register with already existing email {Email}", request.Email);
-                throw new InvalidOperationException("A user with this email already exists.");
+                return CommandResult<Guid>.Failure("A user with this email already exists.", ErrorType.Conflict);
             }
 
             logger.LogInformation("Creating user with email {Email}", request.Email);
@@ -28,7 +29,9 @@ namespace PiggyApp.Application.Authentication.Commands.RegisterUser
             var userId = await usersRepository.CreateAsync(user);
             logger.LogInformation("User created with ID {UserId}", userId);
 
-            return userId;
+            await usersRepository.SaveChangesAsync();
+
+            return CommandResult<Guid>.Success(userId);
         }
     }
 }

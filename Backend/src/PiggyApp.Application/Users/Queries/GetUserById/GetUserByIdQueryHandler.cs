@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using MediatR;
 using Microsoft.Extensions.Logging;
+using PiggyApp.Application.Common.Results;
 using PiggyApp.Application.Users.Dtos;
 using PiggyApp.Domain.Repositories;
 
@@ -9,14 +10,16 @@ namespace PiggyApp.Application.Users.Queries.GetUserById
     public class GetUserByIdQueryHandler(
         ILogger<GetUserByIdQueryHandler> logger,
         IMapper mapper,
-        IUsersRepository usersRepository) : IRequestHandler<GetUserByIdQuery, UserDto?>
+        IUsersRepository usersRepository) : IRequestHandler<GetUserByIdQuery, CommandResult<UserDto?>>
     {
-        public async Task<UserDto?> Handle(GetUserByIdQuery request, CancellationToken cancellationToken)
+        public async Task<CommandResult<UserDto?>> Handle(GetUserByIdQuery request, CancellationToken cancellationToken)
         {
-            logger.LogInformation("Handling {RequestName} with Id: {Id}", nameof(GetUserByIdQuery), request.Id);
+            logger.LogInformation("Handling {RequestName} with UserId: {UserId}", nameof(GetUserByIdQuery), request.Id);
             var user = await usersRepository.GetByIdAsync(request.Id);
-
-            return user is null ? null : mapper.Map<UserDto>(user);
+            
+            return user is null ? 
+                CommandResult<UserDto?>.Failure($"User with id: {request.Id} not found", ErrorType.NotFound) : 
+                CommandResult<UserDto?>.Success(mapper.Map<UserDto>(user));
         }
     }
 }
