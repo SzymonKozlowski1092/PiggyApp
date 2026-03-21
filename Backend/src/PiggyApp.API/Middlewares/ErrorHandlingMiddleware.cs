@@ -1,4 +1,6 @@
-﻿namespace PiggyApp.API.Middlewares
+﻿using Microsoft.AspNetCore.Mvc.Infrastructure;
+
+namespace PiggyApp.API.Middlewares
 {
     public class ErrorHandlingMiddleware(ILogger<ErrorHandlingMiddleware> logger) : IMiddleware
     {
@@ -11,8 +13,30 @@
             catch (Exception ex) 
             {
                 logger.LogError(ex, ex.Message);
-                context.Response.StatusCode = 500;
-                await context.Response.WriteAsync("An unexpected error occurred. Please try again later.");
+
+                if (context.Response.HasStarted)
+                {
+                    throw;
+                }
+
+                var statusCode = StatusCodes.Status500InternalServerError;
+                var problemDetailsFactory = context.RequestServices.GetRequiredService<ProblemDetailsFactory>();
+
+                var problemDetails = problemDetailsFactory.CreateProblemDetails(
+                    context,
+                    statusCode: statusCode,
+                    title: "Internal Server Error",
+                    detail: "An unexpected error occurred. Please try again later.",
+                    instance: context.Request.Path
+                );
+
+                problemDetails.Extensions["httpMethod"] = context.Request.Method;
+
+                context.Response.Clear();
+                context.Response.StatusCode = statusCode;
+                context.Response.ContentType = "application/problem+json";
+
+                await context.Response.WriteAsJsonAsync(problemDetails);
             }
         }
     }
