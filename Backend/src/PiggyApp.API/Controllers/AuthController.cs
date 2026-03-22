@@ -2,8 +2,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PiggyApp.API.Extensions;
+using PiggyApp.Application.Authentication.Commands.ConfirmEmail;
 using PiggyApp.Application.Authentication.Commands.RegisterUser;
-using PiggyApp.Application.Authentication.Commands.SendEmailVerificationEmail;
+using PiggyApp.Application.Authentication.Commands.SendEmailVerification;
 using PiggyApp.Application.Authentication.Dtos;
 
 namespace PiggyApp.API.Controllers
@@ -30,7 +31,7 @@ namespace PiggyApp.API.Controllers
 
         [HttpPost("send/email-verification-code")]
         [AllowAnonymous]
-        public async Task<ActionResult<SendVerificationEmailResultDto>> SendEmailVerification(
+        public async Task<ActionResult<SendEmailVerificationResultDto>> SendEmailVerification(
             [FromBody] SendEmailVerificationCommand sendEmailVerificationCommand)
         {
             var commandResult = await mediator.Send(sendEmailVerificationCommand);
@@ -39,6 +40,16 @@ namespace PiggyApp.API.Controllers
                 return this.TCommandResultErrorToResponse(commandResult);
 
             return Ok(commandResult.Data);
+        }
+
+        [HttpPost("confirm-email")]
+        [AllowAnonymous]
+        public async Task<ActionResult<ConfirmEmailDto>> ConfirmEmail([FromBody] ConfirmEmailCommand confirmEmailCommand)
+        {
+            var commandResult = await mediator.Send(confirmEmailCommand);
+            return commandResult.IsSuccess ?
+                Ok(commandResult.Data) :
+                this.TCommandResultErrorToResponse(commandResult);
         }
     }
 }

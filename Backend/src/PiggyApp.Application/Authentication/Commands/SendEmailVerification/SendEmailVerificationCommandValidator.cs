@@ -1,6 +1,6 @@
 ﻿using FluentValidation;
 
-namespace PiggyApp.Application.Authentication.Commands.SendEmailVerificationEmail
+namespace PiggyApp.Application.Authentication.Commands.SendEmailVerification
 {
     internal class SendEmailVerificationCommandValidator : AbstractValidator<SendEmailVerificationCommand>
     {

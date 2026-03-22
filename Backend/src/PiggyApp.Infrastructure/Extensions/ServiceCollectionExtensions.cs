@@ -34,7 +34,7 @@ namespace PiggyApp.Infrastructure.Extensions
         private static IEnumerable<VerificationCodeType> GetDefaultVerificationCodeTypes() =>
             new List<VerificationCodeType>
             {
-                new VerificationCodeType { Name = "EmailConfirmation" },
+                new VerificationCodeType { Name = "EmailConfirmation", MaxAttempts = 3 },
             };
 
         public static void AddInfrastructure(this IServiceCollection services, IConfiguration configuration)

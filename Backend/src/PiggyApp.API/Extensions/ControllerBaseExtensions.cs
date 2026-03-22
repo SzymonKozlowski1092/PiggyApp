@@ -45,6 +45,9 @@ namespace PiggyApp.API.Extensions
             {
                 ErrorType.NotFound => StatusCodes.Status404NotFound,
                 ErrorType.Conflict => StatusCodes.Status409Conflict,
+                ErrorType.BadRequest => StatusCodes.Status400BadRequest,
+                ErrorType.Gone => StatusCodes.Status410Gone,
+                ErrorType.Unknown => StatusCodes.Status500InternalServerError,
                 _ => StatusCodes.Status500InternalServerError
             };
         }

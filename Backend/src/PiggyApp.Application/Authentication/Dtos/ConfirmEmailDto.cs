@@ -1,7 +1,8 @@
 ﻿namespace PiggyApp.Application.Authentication.Dtos
 {
-    public sealed class SendVerificationEmailResultDto
+    public class ConfirmEmailDto
     {
+        public bool Success { get; set; }
         public string Message { get; set; } = null!;
     }
 }

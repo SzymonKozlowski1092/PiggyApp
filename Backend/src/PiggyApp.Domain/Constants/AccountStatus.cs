@@ -2,10 +2,10 @@
 {
     public enum AccountStatus
     {
-        INACTIVE = 0,
-        ACTIVE = 1,
-        SUSPENDED = 2,
-        BLOCKED = 3,
-        DELETED = 4
+        Inactive = 0,
+        Active = 1,
+        Suspended = 2,
+        Blocked = 3,
+        Deleted = 4
     }
 }

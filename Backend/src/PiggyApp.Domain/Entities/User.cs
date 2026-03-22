@@ -11,7 +11,7 @@ namespace PiggyApp.Domain.Entities
 
         public required string PasswordHash { get; set; }
         
-        public AccountStatus Status { get; set; } = AccountStatus.INACTIVE;
+        public AccountStatus Status { get; set; } = AccountStatus.Inactive;
 
         public DateTime? LastLogin { get; set; }
         public int FailedLoginAttempts { get; set; } = 0;

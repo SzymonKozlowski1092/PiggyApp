@@ -3,7 +3,9 @@
     public enum ErrorType
     {
         NotFound,
+        BadRequest,
         Conflict,
-        Unknown
+        Unknown,
+        Gone
     }
 }

@@ -10,8 +10,14 @@ namespace PiggyApp.Infrastructure.Repository
         public async Task<VerificationCode?> GetByIdAsync(Guid id) =>
             await dbContext.VerificationCodes.FirstOrDefaultAsync(vc => id == vc.Id);
 
-        public async Task<VerificationCode?> GetByUserAndType(Guid userId, int typeId) =>
-            await dbContext.VerificationCodes.FirstOrDefaultAsync(vc => vc.UserId == userId && vc.TypeId == typeId);
+        public async Task<VerificationCode?> GetActiveByUserAndType(Guid userId, int typeId) =>
+            await dbContext.VerificationCodes
+                .Include(vc => vc.Type)
+                .SingleOrDefaultAsync(vc =>
+                    vc.UserId == userId &&
+                    vc.TypeId == typeId &&
+                    vc.AttemptCount < vc.Type.MaxAttempts &&
+                    vc.ExpiresAt > DateTime.UtcNow);
 
         public async Task CreateAsync(VerificationCode verificationCode) =>
             await dbContext.VerificationCodes.AddAsync(verificationCode);
