@@ -1,10 +1,11 @@
 ﻿using FluentValidation;
+using PiggyApp.Application.Abstractions;
 
 namespace PiggyApp.Application.Authentication.Commands.RegisterUser
 {
     public sealed class RegisterUserCommandValidator : AbstractValidator<RegisterUserCommand>
     {
-        public RegisterUserCommandValidator()
+        public RegisterUserCommandValidator(IDateTimeProvider dateTimeProvider)
         {
             RuleFor(x => x.Email)
                 .NotEmpty().WithMessage("Email is required.")
@@ -18,7 +19,8 @@ namespace PiggyApp.Application.Authentication.Commands.RegisterUser
                 .NotEmpty().WithMessage("Last name is required.");
             RuleFor(x => x.DateOfBirth)
                 .NotEmpty()
-                .LessThan(DateOnly.FromDateTime(DateTime.UtcNow)).WithMessage("Date of birth must be in the past.");
+                .LessThan(DateOnly.FromDateTime(dateTimeProvider.UtcNow.UtcDateTime))
+                .WithMessage("Date of birth must be in the past.");
 
             RuleFor(x => x.CurrencyId)
                 .NotNull().WithMessage("CurrencyId is required");

@@ -2,7 +2,7 @@
 using PiggyApp.Application.Abstractions.Security;
 using PiggyApp.Domain.Entities;
 
-namespace PiggyApp.Infrastructure.Security
+namespace PiggyApp.Infrastructure.Services.Security
 {
     internal class PasswordHasherService(IPasswordHasher<User> passwordHasher) : IPasswordHasherService
     {

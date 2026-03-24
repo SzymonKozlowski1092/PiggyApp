@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using PiggyApp.Application.Authentication.Commands.Login;
 using PiggyApp.Application.Authentication.Commands.RegisterUser;
 using PiggyApp.Domain.Entities;
 
@@ -10,15 +11,15 @@ namespace PiggyApp.Application.Authentication
         {
             CreateMap<RegisterUserCommand, Person>()
                 .ForMember(d => d.UserId, opt => opt.Ignore())
-                .ForMember(d => d.UserId, opt => opt.Ignore());
+                .ForMember(d => d.User, opt => opt.Ignore());
             
             CreateMap<RegisterUserCommand, UserProfile>()
                 .ForMember(d => d.UserId, opt => opt.Ignore())
-                .ForMember(d => d.UserId, opt => opt.Ignore());
+                .ForMember(d => d.User, opt => opt.Ignore());
             
             CreateMap<RegisterUserCommand, UserPreferences>()
                 .ForMember(d => d.UserId, opt => opt.Ignore())
-                .ForMember(d => d.UserId, opt => opt.Ignore());
+                .ForMember(d => d.User, opt => opt.Ignore());
 
             CreateMap<RegisterUserCommand, User>()
                 .ForMember(d => d.Person, opt => opt.MapFrom(src => src))

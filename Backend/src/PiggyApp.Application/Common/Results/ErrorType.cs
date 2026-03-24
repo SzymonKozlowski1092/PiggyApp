@@ -3,6 +3,8 @@
     public enum ErrorType
     {
         NotFound,
+        InvalidCredentials,
+        Forbidden,
         BadRequest,
         Conflict,
         Unknown,

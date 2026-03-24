@@ -4,7 +4,7 @@ using PiggyApp.Domain.Entities;
 
 namespace PiggyApp.Infrastructure.Persistence.EntitiesConfig
 {
-    internal class CurrenciesConfig : IEntityTypeConfiguration<Currency>
+    internal sealed class CurrenciesConfig : IEntityTypeConfiguration<Currency>
     {
         public void Configure(EntityTypeBuilder<Currency> builder)
         {

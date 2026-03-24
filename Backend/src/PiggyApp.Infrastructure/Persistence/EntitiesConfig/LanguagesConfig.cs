@@ -4,7 +4,7 @@ using PiggyApp.Domain.Entities;
 
 namespace PiggyApp.Infrastructure.Persistence.EntitiesConfig
 {
-    internal class LanguagesConfig : IEntityTypeConfiguration<Language>
+    internal sealed class LanguagesConfig : IEntityTypeConfiguration<Language>
     {
         public void Configure(EntityTypeBuilder<Language> builder)
         {

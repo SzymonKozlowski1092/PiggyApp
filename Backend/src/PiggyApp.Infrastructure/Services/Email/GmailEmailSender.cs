@@ -5,7 +5,7 @@ using MailKit.Net.Smtp;
 using MailKit.Security;
 using Microsoft.Extensions.Logging;
 
-namespace PiggyApp.Infrastructure.Email
+namespace PiggyApp.Infrastructure.Services.Email
 {
     internal sealed class GmailEmailSender : IEmailSender
     {

@@ -1,6 +1,8 @@
 ﻿using AutoMapper;
 using MediatR;
 using Microsoft.Extensions.Logging;
+using PiggyApp.Application.Abstractions;
+using PiggyApp.Application.Abstractions.Persistence;
 using PiggyApp.Application.Abstractions.Security;
 using PiggyApp.Application.Common.Results;
 using PiggyApp.Domain.Entities;
@@ -12,6 +14,8 @@ namespace PiggyApp.Application.Authentication.Commands.RegisterUser
         ILogger<RegisterUserCommandHandler> logger,
         IMapper mapper,
         IUsersRepository usersRepository,
+        IUnitOfWork unitOfWork,
+        IDateTimeProvider dateTimeProvider,
         IPasswordHasherService passwordHasher) : IRequestHandler<RegisterUserCommand, CommandResult<Guid>>
     {
         public async Task<CommandResult<Guid>> Handle(RegisterUserCommand request, CancellationToken cancellationToken)
@@ -29,7 +33,7 @@ namespace PiggyApp.Application.Authentication.Commands.RegisterUser
             var userId = await usersRepository.CreateAsync(user);
             logger.LogInformation("User created with ID {UserId}", userId);
 
-            await usersRepository.SaveChangesAsync();
+            await unitOfWork.SaveChangesAsync();
 
             return CommandResult<Guid>.Success(userId);
         }

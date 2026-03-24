@@ -1,15 +1,23 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.IdentityModel.Tokens;
+using PiggyApp.Application.Abstractions;
+using PiggyApp.Application.Abstractions.AuthTokens;
 using PiggyApp.Application.Abstractions.Email;
+using PiggyApp.Application.Abstractions.Persistence;
 using PiggyApp.Application.Abstractions.Security;
 using PiggyApp.Domain.Entities;
 using PiggyApp.Domain.Repositories;
-using PiggyApp.Infrastructure.Email;
 using PiggyApp.Infrastructure.Persistence;
 using PiggyApp.Infrastructure.Repository;
-using PiggyApp.Infrastructure.Security;
+using PiggyApp.Infrastructure.Services;
+using PiggyApp.Infrastructure.Services.AuthTokens;
+using PiggyApp.Infrastructure.Services.Email;
+using PiggyApp.Infrastructure.Services.Security;
+using System.Text;
 
 namespace PiggyApp.Infrastructure.Extensions
 {
@@ -118,17 +126,46 @@ namespace PiggyApp.Infrastructure.Extensions
 
             services.Configure<EmailSettings>(configuration.GetSection("GmailEmailSettings"));
             services.Configure<VerificationCodeOptions>(configuration.GetSection("VerificationCodes"));
+            services.Configure<JwtOptions>(configuration.GetSection("Jwt"));
+            
+            var jwtOptions = (configuration.GetSection("Jwt")).Get<JwtOptions>();
+            services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+                .AddJwtBearer(options =>
+                {
+                    options.TokenValidationParameters = new TokenValidationParameters
+                    {
+                        ValidateIssuer = true,
+                        ValidIssuer = jwtOptions!.Issuer,
+
+                        ValidateAudience = true,
+                        ValidAudience = jwtOptions.Audience,
+
+                        ValidateIssuerSigningKey = true,
+                        IssuerSigningKey = new SymmetricSecurityKey(
+                            Encoding.UTF8.GetBytes(jwtOptions.SecretKey)),
+
+                        ValidateLifetime = true,
+                        ClockSkew = TimeSpan.Zero
+                    };
+                });
+            services.AddAuthorization();
 
             services.AddScoped<IPersonsRepository, PersonsRepository>();
             services.AddScoped<IUsersRepository, UsersRepository>();
             services.AddScoped<IUserProfilesRepository, UserProfilesRepository>();
             services.AddScoped<IUserPreferencesRepository, UserPreferencesRepository>();
             services.AddScoped<IVerificationCodesRepository, VerificationCodesRepository>();
+            services.AddScoped<ISessionsRepository, SessionsRepository>();
 
             services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
             services.AddScoped<IPasswordHasherService, PasswordHasherService>();
             services.AddScoped<IEmailSender, GmailEmailSender>();
             services.AddScoped<IVerificationCodeService, VerificationCodeService>();
+            services.AddScoped<IUnitOfWork, UnitOfWork>();
+            services.AddScoped<IDateTimeProvider, DateTimeProvider>();
+            services.AddScoped<IJwtTokenService, JwtTokenService>();
+            services.AddScoped<IRefreshTokenService, RefreshTokenService>();
+            services.AddScoped<IJwtConfiguration, JwtConfiguration>();
         }
     }
 }

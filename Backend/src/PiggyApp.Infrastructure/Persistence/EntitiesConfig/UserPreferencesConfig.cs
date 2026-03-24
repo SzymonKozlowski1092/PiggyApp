@@ -4,7 +4,7 @@ using PiggyApp.Domain.Entities;
 
 namespace PiggyApp.Infrastructure.Persistence.EntitiesConfig
 {
-    internal class UserPreferencesConfig : IEntityTypeConfiguration<UserPreferences>
+    internal sealed class UserPreferencesConfig : IEntityTypeConfiguration<UserPreferences>
     {
         public void Configure(EntityTypeBuilder<UserPreferences> builder)
         {

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PiggyApp.API.Extensions;
 using PiggyApp.Application.Authentication.Commands.ConfirmEmail;
+using PiggyApp.Application.Authentication.Commands.Login;
 using PiggyApp.Application.Authentication.Commands.RegisterUser;
 using PiggyApp.Application.Authentication.Commands.SendEmailVerification;
 using PiggyApp.Application.Authentication.Dtos;
@@ -29,22 +30,32 @@ namespace PiggyApp.API.Controllers
                 new { Message = "Account has been successfully created! Confirm it by entering the code sent to your email address." });
         }
 
+        [HttpPost("login")]
+        [AllowAnonymous]
+        public async Task<ActionResult<AuthResponseDto>> Login([FromBody] LoginCommand loginCommand)
+        {
+            var commandResult = await mediator.Send(loginCommand);
+
+            return commandResult.IsSuccess ?
+                Ok(commandResult.Data) :
+                this.TCommandResultErrorToResponse(commandResult);
+        }
+
         [HttpPost("send/email-verification-code")]
         [AllowAnonymous]
-        public async Task<ActionResult<SendEmailVerificationResultDto>> SendEmailVerification(
+        public async Task<ActionResult<SendEmailVerificationResponseDto>> SendEmailVerification(
             [FromBody] SendEmailVerificationCommand sendEmailVerificationCommand)
         {
             var commandResult = await mediator.Send(sendEmailVerificationCommand);
 
-            if (commandResult.IsFailure)
-                return this.TCommandResultErrorToResponse(commandResult);
-
-            return Ok(commandResult.Data);
+            return commandResult.IsSuccess ?
+                Ok(commandResult.Data) :
+                this.TCommandResultErrorToResponse(commandResult);
         }
 
         [HttpPost("confirm-email")]
         [AllowAnonymous]
-        public async Task<ActionResult<ConfirmEmailDto>> ConfirmEmail([FromBody] ConfirmEmailCommand confirmEmailCommand)
+        public async Task<ActionResult<ConfirmEmailResponseDto>> ConfirmEmail([FromBody] ConfirmEmailCommand confirmEmailCommand)
         {
             var commandResult = await mediator.Send(confirmEmailCommand);
             return commandResult.IsSuccess ?

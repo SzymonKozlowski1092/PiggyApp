@@ -44,6 +44,8 @@ namespace PiggyApp.API.Extensions
             return commandError switch
             {
                 ErrorType.NotFound => StatusCodes.Status404NotFound,
+                ErrorType.InvalidCredentials => StatusCodes.Status401Unauthorized,
+                ErrorType.Forbidden => StatusCodes.Status403Forbidden,
                 ErrorType.Conflict => StatusCodes.Status409Conflict,
                 ErrorType.BadRequest => StatusCodes.Status400BadRequest,
                 ErrorType.Gone => StatusCodes.Status410Gone,

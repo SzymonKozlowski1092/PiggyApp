@@ -7,10 +7,7 @@ namespace PiggyApp.Infrastructure.Repository
 {
     internal sealed class PersonsRepository(PiggyAppDbContext dbContext) : IPersonsRepository
     {
-        public async Task<Person?> GetByIdAsync(Guid id) =>
-            await dbContext.Persons.FirstOrDefaultAsync(p => p.UserId == id);
-
-        public async Task SaveChangesAsync() =>
-            await dbContext.SaveChangesAsync();
+        public async Task<Person?> GetByIdAsync(Guid id, CancellationToken ct) =>
+            await dbContext.Persons.FirstOrDefaultAsync(p => p.UserId == id, ct);
     }
 }

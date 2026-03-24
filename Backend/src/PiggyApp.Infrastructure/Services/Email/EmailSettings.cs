@@ -1,4 +1,4 @@
-﻿namespace PiggyApp.Infrastructure.Email
+﻿namespace PiggyApp.Infrastructure.Services.Email
 {
     public sealed class EmailSettings
     {

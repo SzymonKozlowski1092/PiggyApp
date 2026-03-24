@@ -1,4 +1,4 @@
-﻿namespace PiggyApp.Infrastructure.Security
+﻿namespace PiggyApp.Infrastructure.Services.Security
 {
     public sealed class VerificationCodeOptions
     {

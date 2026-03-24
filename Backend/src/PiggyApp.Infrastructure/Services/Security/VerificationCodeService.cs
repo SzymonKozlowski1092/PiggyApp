@@ -3,7 +3,7 @@ using PiggyApp.Application.Abstractions.Security;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace PiggyApp.Infrastructure.Security
+namespace PiggyApp.Infrastructure.Services.Security
 {
     internal class VerificationCodeService(IOptions<VerificationCodeOptions> options) : IVerificationCodeService
     {

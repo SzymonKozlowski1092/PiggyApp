@@ -4,7 +4,7 @@ using PiggyApp.Domain.Entities;
 
 namespace PiggyApp.Infrastructure.Persistence.EntitiesConfig
 {
-    internal class VerificationCodeTypesConfig : IEntityTypeConfiguration<VerificationCodeType>
+    internal sealed class VerificationCodeTypesConfig : IEntityTypeConfiguration<VerificationCodeType>
     {
         public void Configure(EntityTypeBuilder<VerificationCodeType> builder)
         {

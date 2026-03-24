@@ -4,7 +4,6 @@ namespace PiggyApp.Domain.Repositories
 {
     public interface IUserProfilesRepository
     {
-        Task<UserProfile?> GetByIdAsync(Guid id);
-        Task SaveChangesAsync();
+        Task<UserProfile?> GetByIdAsync(Guid id, CancellationToken ct = default);
     }
 }

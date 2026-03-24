@@ -9,15 +9,15 @@ namespace PiggyApp.Domain.Entities
         public Guid UserId { get; set; }
         public User User { get; set; } = null!;
 
-        public required string RefreshToken { get; set; }
+        public required string RefreshTokenHash { get; set; }
         
         public ClientType? ClientType { get; set; }
         public Guid DeviceId { get; set; }
 
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-        public DateTime ExpiresAt { get; set; }
-        public DateTime? RevokedAt { get; set; }
-        public DateTime? LastUsedAt { get; set; }
+        public DateTimeOffset CreatedAt { get; set; }
+        public DateTimeOffset ExpiresAt { get; set; }
+        public DateTimeOffset? RevokedAt { get; set; }
+        public DateTimeOffset? LastUsedAt { get; set; }
 
         public Guid? ReplacedBySessionId { get; set; }
 

@@ -4,11 +4,9 @@ namespace PiggyApp.Domain.Repositories
 {
     public interface IVerificationCodesRepository
     {
-        Task<VerificationCode?> GetByIdAsync(Guid id);
-        Task<VerificationCode?> GetActiveByUserAndType(Guid userId, int typeId);
+        Task<VerificationCode?> GetByIdAsync(Guid id, CancellationToken ct = default);
+        Task<VerificationCode?> GetActiveByUserAndType(Guid userId, int typeId, CancellationToken ct = default);
 
-        Task CreateAsync(VerificationCode verificationCode);
-
-        Task SaveChangesAsync();
+        Task CreateAsync(VerificationCode verificationCode, CancellationToken ct = default);
     }
 }

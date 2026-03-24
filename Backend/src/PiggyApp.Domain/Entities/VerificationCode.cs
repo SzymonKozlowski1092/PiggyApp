@@ -12,9 +12,9 @@
         public int TypeId { get; set; }
         public VerificationCodeType Type { get; set; } = null!;
 
-        public DateTime CreatedAt { get; set; }
-        public DateTime ExpiresAt { get; set; }
-        public DateTime? UsedAt { get; set; }
+        public DateTimeOffset CreatedAt { get; set; }
+        public DateTimeOffset ExpiresAt { get; set; }
+        public DateTimeOffset? UsedAt { get; set; }
 
         public int AttemptCount { get; set; }
     }

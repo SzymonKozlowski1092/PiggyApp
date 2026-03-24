@@ -7,23 +7,19 @@ namespace PiggyApp.Infrastructure.Repository
 {
     internal class VerificationCodesRepository(PiggyAppDbContext dbContext) : IVerificationCodesRepository
     {
-        public async Task<VerificationCode?> GetByIdAsync(Guid id) =>
-            await dbContext.VerificationCodes.FirstOrDefaultAsync(vc => id == vc.Id);
+        public async Task<VerificationCode?> GetByIdAsync(Guid id, CancellationToken ct) =>
+            await dbContext.VerificationCodes.FirstOrDefaultAsync(vc => id == vc.Id, ct);
 
-        public async Task<VerificationCode?> GetActiveByUserAndType(Guid userId, int typeId) =>
+        public async Task<VerificationCode?> GetActiveByUserAndType(Guid userId, int typeId, CancellationToken ct) =>
             await dbContext.VerificationCodes
                 .Include(vc => vc.Type)
                 .SingleOrDefaultAsync(vc =>
                     vc.UserId == userId &&
                     vc.TypeId == typeId &&
                     vc.AttemptCount < vc.Type.MaxAttempts &&
-                    vc.ExpiresAt > DateTime.UtcNow);
+                    vc.ExpiresAt > DateTime.UtcNow, ct);
 
-        public async Task CreateAsync(VerificationCode verificationCode) =>
-            await dbContext.VerificationCodes.AddAsync(verificationCode);
-
-        public async Task SaveChangesAsync() =>
-            await dbContext.SaveChangesAsync();
-
+        public async Task CreateAsync(VerificationCode verificationCode, CancellationToken ct) =>
+            await dbContext.VerificationCodes.AddAsync(verificationCode, ct);
     }
 }

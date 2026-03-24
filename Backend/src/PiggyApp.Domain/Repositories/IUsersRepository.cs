@@ -4,13 +4,11 @@ namespace PiggyApp.Domain.Repositories
 {
     public interface IUsersRepository
     {
-        Task<User?> GetByIdAsync(Guid id);
-        Task<User?> GetByEmailAsync(string email);
+        Task<User?> GetByIdAsync(Guid id, CancellationToken ct = default);
+        Task<User?> GetByEmailAsync(string email, CancellationToken ct = default);
 
-        Task<Guid> CreateAsync(User user);
+        Task<Guid> CreateAsync(User user, CancellationToken ct = default);
 
-        Task<bool> ExistsByEmailAsync(string email);
-
-        Task SaveChangesAsync();
+        Task<bool> ExistsByEmailAsync(string email, CancellationToken ct = default);
     }
 }
