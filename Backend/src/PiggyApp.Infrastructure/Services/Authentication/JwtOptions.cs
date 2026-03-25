@@ -1,4 +1,4 @@
-﻿namespace PiggyApp.Infrastructure.Services.AuthTokens
+﻿namespace PiggyApp.Infrastructure.Services.Authentication
 {
     internal class JwtOptions
     {

@@ -1,11 +1,14 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using PiggyApp.Application.Abstractions;
 using PiggyApp.Domain.Entities;
 using PiggyApp.Domain.Repositories;
 using PiggyApp.Infrastructure.Persistence;
 
 namespace PiggyApp.Infrastructure.Repository
 {
-    internal class SessionsRepository(PiggyAppDbContext dbContext) : ISessionsRepository
+    internal class SessionsRepository(
+        PiggyAppDbContext dbContext, 
+        IDateTimeProvider dateTimeProvider) : ISessionsRepository
     {
         public async Task<Session?> GetActiveByUserIdAndDeviceIdAsync(
             Guid userId, Guid deviceId, CancellationToken ct = default)
@@ -15,11 +18,20 @@ namespace PiggyApp.Infrastructure.Repository
                     s.UserId == userId &&
                     s.DeviceId == deviceId &&
                     s.RevokedAt == null &&
-                    s.ExpiresAt > DateTimeOffset.UtcNow, ct);
+                    s.ExpiresAt > dateTimeProvider.UtcNow, ct);
         }
 
         public async Task<Session?> GetByRefreshTokenHash(string refreshTokenHash, CancellationToken ct) =>
-            await dbContext.Sessions.FirstOrDefaultAsync(s => s.RefreshTokenHash == refreshTokenHash, ct);
+            await dbContext.Sessions.SingleOrDefaultAsync(s => s.RefreshTokenHash == refreshTokenHash, ct);
+
+        public async Task<Session?> GetActiveByDeviceId(Guid deviceId, CancellationToken ct) =>
+            await dbContext.Sessions.SingleOrDefaultAsync(s => 
+            s.DeviceId == deviceId &&
+            s.RevokedAt == null &&
+            s.ExpiresAt > dateTimeProvider.UtcNow, ct);
+
+        public async Task<List<Session>> GetAllActiveByUserId(Guid userId, CancellationToken ct = default) =>
+            await dbContext.Sessions.Where(s => s.UserId == userId).ToListAsync();
 
         public async Task CreateSessionAsync(Session session, CancellationToken ct) =>
             await dbContext.Sessions.AddAsync(session, ct);

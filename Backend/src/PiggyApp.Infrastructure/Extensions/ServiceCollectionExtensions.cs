@@ -5,7 +5,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using PiggyApp.Application.Abstractions;
-using PiggyApp.Application.Abstractions.AuthTokens;
+using PiggyApp.Application.Abstractions.Authentication;
 using PiggyApp.Application.Abstractions.Email;
 using PiggyApp.Application.Abstractions.Persistence;
 using PiggyApp.Application.Abstractions.Security;
@@ -14,7 +14,7 @@ using PiggyApp.Domain.Repositories;
 using PiggyApp.Infrastructure.Persistence;
 using PiggyApp.Infrastructure.Repository;
 using PiggyApp.Infrastructure.Services;
-using PiggyApp.Infrastructure.Services.AuthTokens;
+using PiggyApp.Infrastructure.Services.Authentication;
 using PiggyApp.Infrastructure.Services.Email;
 using PiggyApp.Infrastructure.Services.Security;
 using System.Text;
@@ -166,6 +166,7 @@ namespace PiggyApp.Infrastructure.Extensions
             services.AddScoped<IJwtTokenService, JwtTokenService>();
             services.AddScoped<IRefreshTokenService, RefreshTokenService>();
             services.AddScoped<IAuthTokensConfiguration, AuthTokensConfiguration>();
+            services.AddScoped<IUserContext, UserContext>();
         }
     }
 }

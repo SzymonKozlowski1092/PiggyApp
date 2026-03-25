@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.Options;
-using PiggyApp.Application.Abstractions.AuthTokens;
+using PiggyApp.Application.Abstractions.Authentication;
 
-namespace PiggyApp.Infrastructure.Services.AuthTokens
+namespace PiggyApp.Infrastructure.Services.Authentication
 {
     internal class AuthTokensConfiguration(IOptions<JwtOptions> options) : IAuthTokensConfiguration
     {

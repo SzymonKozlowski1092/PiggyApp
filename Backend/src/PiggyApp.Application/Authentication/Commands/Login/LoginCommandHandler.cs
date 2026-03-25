@@ -1,7 +1,7 @@
 ﻿using MediatR;
 using Microsoft.Extensions.Logging;
 using PiggyApp.Application.Abstractions;
-using PiggyApp.Application.Abstractions.AuthTokens;
+using PiggyApp.Application.Abstractions.Authentication;
 using PiggyApp.Application.Abstractions.Persistence;
 using PiggyApp.Application.Abstractions.Security;
 using PiggyApp.Application.Authentication.Dtos;

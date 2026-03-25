@@ -1,8 +1,8 @@
-﻿using PiggyApp.Application.Abstractions.AuthTokens;
+﻿using PiggyApp.Application.Abstractions.Authentication;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace PiggyApp.Infrastructure.Services.AuthTokens
+namespace PiggyApp.Infrastructure.Services.Authentication
 {
     internal class RefreshTokenService : IRefreshTokenService
     {

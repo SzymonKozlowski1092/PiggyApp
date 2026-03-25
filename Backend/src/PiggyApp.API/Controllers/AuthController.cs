@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Mvc;
 using PiggyApp.API.Extensions;
 using PiggyApp.Application.Authentication.Commands.ConfirmEmail;
 using PiggyApp.Application.Authentication.Commands.Login;
+using PiggyApp.Application.Authentication.Commands.Logout;
+using PiggyApp.Application.Authentication.Commands.LogoutAllDevices;
 using PiggyApp.Application.Authentication.Commands.RefreshSessionCommand;
 using PiggyApp.Application.Authentication.Commands.RegisterUser;
 using PiggyApp.Application.Authentication.Commands.SendEmailVerification;
@@ -13,11 +15,9 @@ namespace PiggyApp.API.Controllers
 {
     [ApiController]
     [Route("api/auth")]
-    [Authorize]
     public class AuthController(IMediator mediator) : ControllerBase
     {
         [HttpPost("register")]
-        [AllowAnonymous]
         public async Task<ActionResult<Guid>> Register([FromBody] RegisterUserCommand registerUser)
         {
             var commandResult = await mediator.Send(registerUser);
@@ -32,7 +32,6 @@ namespace PiggyApp.API.Controllers
         }
 
         [HttpPost("login")]
-        [AllowAnonymous]
         public async Task<ActionResult<AuthResponseDto>> Login([FromBody] LoginCommand loginCommand)
         {
             var commandResult = await mediator.Send(loginCommand);
@@ -42,8 +41,7 @@ namespace PiggyApp.API.Controllers
                 this.TCommandResultErrorToResponse(commandResult);
         }
 
-        [HttpPost("refresh")]
-        [AllowAnonymous]
+        [HttpPost("refresh-session")]
         public async Task<ActionResult<AuthResponseDto>> RefreshSession(
             [FromBody] RefreshSessionCommand refreshSessionCommand)
         {
@@ -54,8 +52,7 @@ namespace PiggyApp.API.Controllers
                 this.TCommandResultErrorToResponse(commandResult);
         }
 
-        [HttpPost("send/email-verification-code")]
-        [AllowAnonymous]
+        [HttpPost("email-verification/send")]
         public async Task<ActionResult<SendEmailVerificationResponseDto>> SendEmailVerification(
             [FromBody] SendEmailVerificationCommand sendEmailVerificationCommand)
         {
@@ -66,14 +63,33 @@ namespace PiggyApp.API.Controllers
                 this.TCommandResultErrorToResponse(commandResult);
         }
 
-        [HttpPost("confirm-email")]
-        [AllowAnonymous]
+        [HttpPost("email-verification/confirm")]
         public async Task<ActionResult<ConfirmEmailResponseDto>> ConfirmEmail([FromBody] ConfirmEmailCommand confirmEmailCommand)
         {
             var commandResult = await mediator.Send(confirmEmailCommand);
             return commandResult.IsSuccess ?
                 Ok(commandResult.Data) :
                 this.TCommandResultErrorToResponse(commandResult);
+        }
+
+        [HttpPost("logout")]
+        [Authorize]
+        public async Task<IActionResult> Logout([FromBody]LogoutCommand loginCommand)
+        {
+            var commandResult = await mediator.Send(loginCommand);
+            return commandResult.IsSuccess ?
+                NoContent() :
+                this.CommandResultErrorToResponse(commandResult);
+        }
+
+        [HttpPost("logout-all-devices")]
+        [Authorize]
+        public async Task<IActionResult> LogoutAllDevices()
+        {
+            var commandResult = await mediator.Send(new LogoutAllDevicesCommand());
+            return commandResult.IsSuccess ?
+                NoContent() :
+                this.CommandResultErrorToResponse(commandResult);
         }
     }
 }

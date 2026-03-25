@@ -1,4 +1,4 @@
-﻿namespace PiggyApp.Application.Abstractions.AuthTokens
+﻿namespace PiggyApp.Application.Abstractions.Authentication
 {
     public interface IRefreshTokenService
     {

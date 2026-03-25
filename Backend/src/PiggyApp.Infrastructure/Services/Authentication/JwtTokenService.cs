@@ -1,12 +1,12 @@
 ﻿using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-using PiggyApp.Application.Abstractions.AuthTokens;
+using PiggyApp.Application.Abstractions.Authentication;
 using PiggyApp.Domain.Entities;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 
-namespace PiggyApp.Infrastructure.Services.AuthTokens
+namespace PiggyApp.Infrastructure.Services.Authentication
 {
     internal class JwtTokenService(IOptions<JwtOptions> jwtOptions) : IJwtTokenService
     {
