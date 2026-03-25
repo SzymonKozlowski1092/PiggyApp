@@ -31,7 +31,10 @@ namespace PiggyApp.API
                 // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
+                // /swagger || /openapi/v1.json
                 app.MapOpenApi();
+                app.UseSwagger();
+                app.UseSwaggerUI();
             }
 
             app.UseMiddleware<ErrorHandlingMiddleware>();
