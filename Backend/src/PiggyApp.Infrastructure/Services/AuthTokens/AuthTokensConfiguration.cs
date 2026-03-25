@@ -3,7 +3,7 @@ using PiggyApp.Application.Abstractions.AuthTokens;
 
 namespace PiggyApp.Infrastructure.Services.AuthTokens
 {
-    internal class JwtConfiguration(IOptions<JwtOptions> options) : IJwtConfiguration
+    internal class AuthTokensConfiguration(IOptions<JwtOptions> options) : IAuthTokensConfiguration
     {
         public int AccessTokenExpirationMinutes => options.Value.AccessTokenExpirationMinutes;
         public int RefreshTokenExpirationDays => options.Value.RefreshTokenExpirationDays;

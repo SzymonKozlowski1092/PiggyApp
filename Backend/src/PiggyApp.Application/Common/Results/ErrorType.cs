@@ -4,6 +4,7 @@
     {
         NotFound,
         InvalidCredentials,
+        Unauthorized,
         Forbidden,
         BadRequest,
         Conflict,

@@ -1,6 +1,6 @@
 ﻿namespace PiggyApp.Application.Abstractions.AuthTokens
 {
-    public interface IJwtConfiguration
+    public interface IAuthTokensConfiguration
     {
         int AccessTokenExpirationMinutes { get; }
         int RefreshTokenExpirationDays { get; }

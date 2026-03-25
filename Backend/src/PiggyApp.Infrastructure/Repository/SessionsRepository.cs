@@ -18,6 +18,9 @@ namespace PiggyApp.Infrastructure.Repository
                     s.ExpiresAt > DateTimeOffset.UtcNow, ct);
         }
 
+        public async Task<Session?> GetByRefreshTokenHash(string refreshTokenHash, CancellationToken ct) =>
+            await dbContext.Sessions.FirstOrDefaultAsync(s => s.RefreshTokenHash == refreshTokenHash, ct);
+
         public async Task CreateSessionAsync(Session session, CancellationToken ct) =>
             await dbContext.Sessions.AddAsync(session, ct);
     }

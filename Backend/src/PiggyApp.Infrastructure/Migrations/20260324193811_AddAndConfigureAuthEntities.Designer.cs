@@ -12,7 +12,7 @@ using PiggyApp.Infrastructure.Persistence;
 namespace PiggyApp.Infrastructure.Migrations
 {
     [DbContext(typeof(PiggyAppDbContext))]
-    [Migration("20260324175750_AddAndConfigureAuthEntities")]
+    [Migration("20260324193811_AddAndConfigureAuthEntities")]
     partial class AddAndConfigureAuthEntities
     {
         /// <inheritdoc />
@@ -191,8 +191,9 @@ namespace PiggyApp.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("datetimeoffset");

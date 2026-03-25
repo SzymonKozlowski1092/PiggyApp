@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using PiggyApp.API.Extensions;
 using PiggyApp.Application.Authentication.Commands.ConfirmEmail;
 using PiggyApp.Application.Authentication.Commands.Login;
+using PiggyApp.Application.Authentication.Commands.RefreshSessionCommand;
 using PiggyApp.Application.Authentication.Commands.RegisterUser;
 using PiggyApp.Application.Authentication.Commands.SendEmailVerification;
 using PiggyApp.Application.Authentication.Dtos;
@@ -35,6 +36,18 @@ namespace PiggyApp.API.Controllers
         public async Task<ActionResult<AuthResponseDto>> Login([FromBody] LoginCommand loginCommand)
         {
             var commandResult = await mediator.Send(loginCommand);
+
+            return commandResult.IsSuccess ?
+                Ok(commandResult.Data) :
+                this.TCommandResultErrorToResponse(commandResult);
+        }
+
+        [HttpPost("refresh")]
+        [AllowAnonymous]
+        public async Task<ActionResult<AuthResponseDto>> RefreshSession(
+            [FromBody] RefreshSessionCommand refreshSessionCommand)
+        {
+            var commandResult = await mediator.Send(refreshSessionCommand);
 
             return commandResult.IsSuccess ?
                 Ok(commandResult.Data) :

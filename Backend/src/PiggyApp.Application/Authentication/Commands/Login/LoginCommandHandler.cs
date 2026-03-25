@@ -20,7 +20,7 @@ namespace PiggyApp.Application.Authentication.Commands.Login
         IDateTimeProvider dateTimeProvider,
         IJwtTokenService jwtTokenService,
         IRefreshTokenService refreshTokenService,
-        IJwtConfiguration jwtConfiguration,
+        IAuthTokensConfiguration jwtConfiguration,
         ILogger<LoginCommandHandler> logger) : IRequestHandler<LoginCommand, CommandResult<AuthResponseDto>>
     {
         public async Task<CommandResult<AuthResponseDto>> Handle(LoginCommand request, CancellationToken cancellationToken)

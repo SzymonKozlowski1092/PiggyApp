@@ -165,7 +165,7 @@ namespace PiggyApp.Infrastructure.Extensions
             services.AddScoped<IDateTimeProvider, DateTimeProvider>();
             services.AddScoped<IJwtTokenService, JwtTokenService>();
             services.AddScoped<IRefreshTokenService, RefreshTokenService>();
-            services.AddScoped<IJwtConfiguration, JwtConfiguration>();
+            services.AddScoped<IAuthTokensConfiguration, AuthTokensConfiguration>();
         }
     }
 }
