@@ -1,3 +1,9 @@
+using Microsoft.EntityFrameworkCore;
+using PiggyApp.API.Extensions;
+using PiggyApp.API.Middlewares;
+using PiggyApp.Application.Extensions;
+using PiggyApp.Infrastructure.Extensions;
+using PiggyApp.Infrastructure.Persistence;
 
 namespace PiggyApp.API
 {
@@ -8,18 +14,30 @@ namespace PiggyApp.API
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
+            builder.Services.AddHttpContextAccessor();
 
-            builder.Services.AddControllers();
-            // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-            builder.Services.AddOpenApi();
+            builder.Services.AddApplication();
+            builder.Services.AddInfrastructure(builder.Configuration);
+            builder.AddPresentation();
 
             var app = builder.Build();
 
-            // Configure the HTTP request pipeline.
+            using (var scope = app.Services.CreateScope())
+            {
+                var dbContext = scope.ServiceProvider.GetRequiredService<PiggyAppDbContext>();
+                dbContext.Database.Migrate();
+            }
+
+                // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
+                // /swagger || /openapi/v1.json
                 app.MapOpenApi();
+                app.UseSwagger();
+                app.UseSwaggerUI();
             }
+
+            app.UseMiddleware<ErrorHandlingMiddleware>();
 
             app.UseHttpsRedirection();
 
