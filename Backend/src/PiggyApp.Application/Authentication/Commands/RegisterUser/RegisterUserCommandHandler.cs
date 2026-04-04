@@ -5,6 +5,7 @@ using PiggyApp.Application.Abstractions;
 using PiggyApp.Application.Abstractions.Persistence;
 using PiggyApp.Application.Abstractions.Security;
 using PiggyApp.Application.Common.Results;
+using PiggyApp.Application.Common.Results.CommandErrors.Errors;
 using PiggyApp.Domain.Entities;
 using PiggyApp.Domain.Repositories;
 
@@ -23,12 +24,15 @@ namespace PiggyApp.Application.Authentication.Commands.RegisterUser
             if(await usersRepository.ExistsByEmailAsync(request.Email))
             {
                 logger.LogWarning("Attempt to register with already existing email {Email}", request.Email);
-                return CommandResult<Guid>.Failure("A user with this email already exists.", ErrorType.Conflict);
+                return CommandResult<Guid>.Failure(new Conflict("A user with this email already exists."));
             }
 
             logger.LogInformation("Creating user with email {Email}", request.Email);
+            
             var user = mapper.Map<User>(request);
             user.PasswordHash = passwordHasher.Hash(user, request.Password);
+            user.CreatedAt = dateTimeProvider.UtcNow;
+            user.UpdatedAt = dateTimeProvider.UtcNow;
 
             var userId = await usersRepository.CreateAsync(user);
             logger.LogInformation("User created with ID {UserId}", userId);

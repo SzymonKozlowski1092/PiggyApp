@@ -4,6 +4,7 @@ using PiggyApp.Application.Abstractions;
 using PiggyApp.Application.Abstractions.Authentication;
 using PiggyApp.Application.Abstractions.Persistence;
 using PiggyApp.Application.Common.Results;
+using PiggyApp.Application.Common.Results.CommandErrors.Errors;
 using PiggyApp.Domain.Repositories;
 
 namespace PiggyApp.Application.Authentication.Commands.LogoutAllDevices
@@ -20,7 +21,7 @@ namespace PiggyApp.Application.Authentication.Commands.LogoutAllDevices
             if (!userContext.IsAuthenticated || userContext.UserId is null)
             {
                 logger.LogWarning("Unauthenticated user attempted to execute LogoutAllDevicesCommand");
-                return CommandResult.Failure("Unauthorized", ErrorType.Unauthorized);
+                return CommandResult.Failure(new Unauthorized("Unauthorized"));
             }
 
             logger.LogInformation("Handling {command} for userId: {id}", 

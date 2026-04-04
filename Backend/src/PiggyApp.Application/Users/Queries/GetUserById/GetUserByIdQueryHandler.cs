@@ -2,6 +2,7 @@
 using MediatR;
 using Microsoft.Extensions.Logging;
 using PiggyApp.Application.Common.Results;
+using PiggyApp.Application.Common.Results.CommandErrors.Errors;
 using PiggyApp.Application.Users.Dtos;
 using PiggyApp.Domain.Repositories;
 
@@ -18,7 +19,7 @@ namespace PiggyApp.Application.Users.Queries.GetUserById
             var user = await usersRepository.GetByIdAsync(request.Id);
             
             return user is null ? 
-                CommandResult<UserDto?>.Failure($"User with id: {request.Id} not found", ErrorType.NotFound) : 
+                CommandResult<UserDto?>.Failure(new NotFound($"User with id: {request.Id} not found")) : 
                 CommandResult<UserDto?>.Success(mapper.Map<UserDto>(user));
         }
     }

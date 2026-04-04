@@ -4,6 +4,7 @@ using PiggyApp.Application.Abstractions;
 using PiggyApp.Application.Abstractions.Authentication;
 using PiggyApp.Application.Abstractions.Persistence;
 using PiggyApp.Application.Common.Results;
+using PiggyApp.Application.Common.Results.CommandErrors.Errors;
 using PiggyApp.Domain.Repositories;
 
 namespace PiggyApp.Application.Authentication.Commands.Logout
@@ -22,7 +23,7 @@ namespace PiggyApp.Application.Authentication.Commands.Logout
             if (!userContext.IsAuthenticated || userContext.UserId is null)
             {
                 logger.LogWarning("Unauthenticated user attempted to execute Logout on device: {id}", request.DeviceId);
-                CommandResult.Failure("Unauthorized", ErrorType.Unauthorized);
+                CommandResult.Failure(new Unauthorized("Unauthorized"));
             }
 
             var session = await sessionsRepository.GetActiveByDeviceId(request.DeviceId, cancellationToken);
@@ -38,7 +39,7 @@ namespace PiggyApp.Application.Authentication.Commands.Logout
                     "User {userId} attempted to revoke session for deviceId: {deviceId} owned by another user",
                     userContext.UserId,
                     request.DeviceId);
-                return CommandResult.Failure("Something went wrong :(", ErrorType.Unauthorized);
+                return CommandResult.Failure(new Unauthorized("Something went wrong :("));
             }
 
             var now = dateTimeProvider.UtcNow;

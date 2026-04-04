@@ -6,6 +6,7 @@ using PiggyApp.Application.Abstractions.Persistence;
 using PiggyApp.Application.Abstractions.Security;
 using PiggyApp.Application.Authentication.Dtos;
 using PiggyApp.Application.Common.Results;
+using PiggyApp.Application.Common.Results.CommandErrors.Errors;
 using PiggyApp.Domain.Constants;
 using PiggyApp.Domain.Entities;
 using PiggyApp.Domain.Repositories;
@@ -31,7 +32,8 @@ namespace PiggyApp.Application.Authentication.Commands.Login
             if (user is null) 
             {
                 logger.LogWarning("Login failed: User with email {Email} not found.", request.Email);
-                return CommandResult<AuthResponseDto>.Failure("Invalid email or password.", ErrorType.InvalidCredentials);
+                return CommandResult<AuthResponseDto>
+                    .Failure(new Unauthorized("Invalid email or password."));
             }
             if(!passwordHasherService.Verify(user, user.PasswordHash, request.Password))
             {
@@ -40,14 +42,16 @@ namespace PiggyApp.Application.Authentication.Commands.Login
                 user.FailedLoginAttempts += 1;
                 
                 await unitOfWork.SaveChangesAsync(cancellationToken);
-                return CommandResult<AuthResponseDto>.Failure("Invalid email or password.", ErrorType.InvalidCredentials);
+                return CommandResult<AuthResponseDto>
+                    .Failure(new Unauthorized("Invalid email or password."));
             }
             user.FailedLoginAttempts = 0;
 
             if (user.Status != AccountStatus.Active)
             {
                 logger.LogWarning("Login failed: User with email {Email} is not active.", request.Email);
-                return CommandResult<AuthResponseDto>.Failure($"Account is {user.Status.ToString()}.", ErrorType.Forbidden);
+                return CommandResult<AuthResponseDto>
+                    .Failure(new Forbidden($"Account is {user.Status.ToString()}."));
             }
 
             var now = dateTimeProvider.UtcNow;
