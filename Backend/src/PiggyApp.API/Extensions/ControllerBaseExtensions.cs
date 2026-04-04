@@ -28,7 +28,7 @@ namespace PiggyApp.API.Extensions
         {
             var factory = controller.HttpContext.RequestServices.GetRequiredService<ProblemDetailsFactory>();
 
-            if (error is ValidationCommandError validationError)
+            if (error is ValidationError validationError)
             {
                 var validationProblem = new ValidationProblemDetails(
                     validationError

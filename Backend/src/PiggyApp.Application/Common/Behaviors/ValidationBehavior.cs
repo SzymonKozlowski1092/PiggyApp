@@ -44,7 +44,7 @@ namespace PiggyApp.Application.Common.Behaviors
                     g => g.Select(x => x.ErrorMessage).Distinct().ToArray()
                 );
 
-            var validationError = new ValidationCommandError(
+            var validationError = new ValidationError(
                 "Request validation failed.",
                 errors
             );
@@ -52,7 +52,7 @@ namespace PiggyApp.Application.Common.Behaviors
             return CreateValidationResponse(validationError);
         }
 
-        private static TResponse CreateValidationResponse(ValidationCommandError error)
+        private static TResponse CreateValidationResponse(ValidationError error)
         {
             if (typeof(TResponse) == typeof(CommandResult))
             {
