@@ -8,32 +8,28 @@ namespace PiggyApp.API.Middlewares
         {
             try
             {
-                await next.Invoke(context);
+                await next(context);
             }
-            catch (Exception ex) 
+            catch (Exception ex)
             {
-                logger.LogError(ex, ex.Message);
+                logger.LogError(ex, "Unexpected exception occurred.");
 
                 if (context.Response.HasStarted)
                 {
                     throw;
                 }
 
-                var statusCode = StatusCodes.Status500InternalServerError;
-                var problemDetailsFactory = context.RequestServices.GetRequiredService<ProblemDetailsFactory>();
+                var factory = context.RequestServices.GetRequiredService<ProblemDetailsFactory>();
 
-                var problemDetails = problemDetailsFactory.CreateProblemDetails(
+                var problemDetails = factory.CreateProblemDetails(
                     context,
-                    statusCode: statusCode,
-                    title: "Internal Server Error",
-                    detail: "An unexpected error occurred. Please try again later.",
-                    instance: context.Request.Path
+                    statusCode: StatusCodes.Status500InternalServerError,
+                    title: "InternalServerError",
+                    detail: "An unexpected error occurred. Please try again later."
                 );
 
-                problemDetails.Extensions["httpMethod"] = context.Request.Method;
-
                 context.Response.Clear();
-                context.Response.StatusCode = statusCode;
+                context.Response.StatusCode = StatusCodes.Status500InternalServerError;
                 context.Response.ContentType = "application/problem+json";
 
                 await context.Response.WriteAsJsonAsync(problemDetails);

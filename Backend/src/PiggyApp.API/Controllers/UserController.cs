@@ -1,6 +1,7 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using PiggyApp.API.Extensions;
+using PiggyApp.Application.Authentication.Dtos;
 using PiggyApp.Application.Users.Dtos;
 using PiggyApp.Application.Users.Queries.GetUserById;
 
@@ -16,7 +17,7 @@ namespace PiggyApp.API.Controllers
             var commandResult = await mediator.Send(new GetUserByIdQuery(userId));
             return commandResult.IsSuccess ? 
                 Ok(commandResult.Data) : 
-                this.TCommandResultErrorToResponse<UserDto>(commandResult!);
+                this.ToProblem<UserDto>(commandResult.Error!);
         }
     }
 }

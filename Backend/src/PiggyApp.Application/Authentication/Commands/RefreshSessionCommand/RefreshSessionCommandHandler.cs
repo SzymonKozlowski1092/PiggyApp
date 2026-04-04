@@ -5,6 +5,7 @@ using PiggyApp.Application.Abstractions.Authentication;
 using PiggyApp.Application.Abstractions.Persistence;
 using PiggyApp.Application.Authentication.Dtos;
 using PiggyApp.Application.Common.Results;
+using PiggyApp.Application.Common.Results.CommandErrors.Errors;
 using PiggyApp.Domain.Entities;
 using PiggyApp.Domain.Repositories;
 
@@ -33,13 +34,13 @@ namespace PiggyApp.Application.Authentication.Commands.RefreshSessionCommand
                 existingSession.ExpiresAt <= now) 
             {
                 logger.LogWarning("Session for provided refresh token was not found, revoked, or expired.");
-                return CommandResult<AuthResponseDto>.Failure("Invalid refresh token", ErrorType.Unauthorized);
+                return CommandResult<AuthResponseDto>.Failure(new Unauthorized("Invalid refresh token"));
             }
             var user = await usersRepository.GetByIdAsync(existingSession.UserId, cancellationToken);
             if(user is null)
             {
                 logger.LogWarning("Not found user for requested existingSession");
-                return CommandResult<AuthResponseDto>.Failure("Invalid refresh token", ErrorType.Unauthorized);
+                return CommandResult<AuthResponseDto>.Failure(new Unauthorized("Invalid refresh token"));
             }
 
             var refreshToken = refreshTokenService.GenerateRefreshToken();

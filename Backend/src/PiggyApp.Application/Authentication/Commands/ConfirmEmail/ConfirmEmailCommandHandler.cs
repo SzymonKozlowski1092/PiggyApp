@@ -6,6 +6,8 @@ using PiggyApp.Application.Abstractions.Security;
 using PiggyApp.Application.Authentication.Commands.ConfirmEmail;
 using PiggyApp.Application.Authentication.Dtos;
 using PiggyApp.Application.Common.Results;
+using PiggyApp.Application.Common.Results.CommandErrors;
+using PiggyApp.Application.Common.Results.CommandErrors.Errors;
 using PiggyApp.Domain.Constants;
 using PiggyApp.Domain.Repositories;
 
@@ -30,7 +32,8 @@ internal class ConfirmEmailCommandHandler(
         if (user is null)
         {
             logger.LogWarning("User with email {Email} not found", request.Email);
-            return CommandResult<ConfirmEmailResponseDto>.Failure("User not found", ErrorType.BadRequest);
+            return CommandResult<ConfirmEmailResponseDto>
+                .Failure(new NotFound($"User with email {request.Email} not found"));
         }
 
         if (user.EmailVerifiedAt is not null)
@@ -44,7 +47,8 @@ internal class ConfirmEmailCommandHandler(
         var code = await codesRepository.GetActiveByUserAndType(user.Id, 1, cancellationToken);
         if (code is null)
         {
-            return CommandResult<ConfirmEmailResponseDto>.Failure("Active verification code not found", ErrorType.BadRequest);
+            return CommandResult<ConfirmEmailResponseDto>
+                .Failure(new BadRequest("Active verification code not found"));
         }
 
         code.AttemptCount++;
@@ -52,7 +56,8 @@ internal class ConfirmEmailCommandHandler(
         if (!codeService.VerifyCode(user.Id, request.Code, code.CodeHash))
         {
             await unitOfWork.SaveChangesAsync(cancellationToken);
-            return CommandResult<ConfirmEmailResponseDto>.Failure("Invalid verification code", ErrorType.BadRequest);
+            return CommandResult<ConfirmEmailResponseDto>
+                .Failure(new BadRequest("Invalid verification code"));
         }
 
         var now = dateTimeProvider.UtcNow;

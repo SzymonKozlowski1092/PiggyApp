@@ -18,12 +18,12 @@ namespace PiggyApp.API.Controllers
     public class AuthController(IMediator mediator) : ControllerBase
     {
         [HttpPost("register")]
-        public async Task<ActionResult<Guid>> Register([FromBody] RegisterUserCommand registerUser)
+        public async Task<IActionResult> Register([FromBody] RegisterUserCommand registerUser)
         {
             var commandResult = await mediator.Send(registerUser);
 
             if (commandResult.IsFailure)
-                return this.TCommandResultErrorToResponse(commandResult);
+                return this.ToProblem(commandResult.Error!);
 
             return CreatedAtRoute(
                 "GetUserById",
@@ -38,7 +38,7 @@ namespace PiggyApp.API.Controllers
 
             return commandResult.IsSuccess ?
                 Ok(commandResult.Data) :
-                this.TCommandResultErrorToResponse(commandResult);
+                this.ToProblem<AuthResponseDto>(commandResult.Error!);
         }
 
         [HttpPost("refresh-session")]
@@ -49,7 +49,7 @@ namespace PiggyApp.API.Controllers
 
             return commandResult.IsSuccess ?
                 Ok(commandResult.Data) :
-                this.TCommandResultErrorToResponse(commandResult);
+                this.ToProblem<AuthResponseDto>(commandResult.Error!);
         }
 
         [HttpPost("email-verification/send")]
@@ -60,7 +60,7 @@ namespace PiggyApp.API.Controllers
 
             return commandResult.IsSuccess ?
                 Ok(commandResult.Data) :
-                this.TCommandResultErrorToResponse(commandResult);
+                this.ToProblem<SendEmailVerificationResponseDto>(commandResult.Error!);
         }
 
         [HttpPost("email-verification/confirm")]
@@ -69,7 +69,7 @@ namespace PiggyApp.API.Controllers
             var commandResult = await mediator.Send(confirmEmailCommand);
             return commandResult.IsSuccess ?
                 Ok(commandResult.Data) :
-                this.TCommandResultErrorToResponse(commandResult);
+                this.ToProblem<ConfirmEmailResponseDto>(commandResult.Error!);
         }
 
         [HttpPost("logout")]
@@ -79,7 +79,7 @@ namespace PiggyApp.API.Controllers
             var commandResult = await mediator.Send(loginCommand);
             return commandResult.IsSuccess ?
                 NoContent() :
-                this.CommandResultErrorToResponse(commandResult);
+                this.ToProblem(commandResult.Error!);
         }
 
         [HttpPost("logout-all-devices")]
@@ -89,7 +89,7 @@ namespace PiggyApp.API.Controllers
             var commandResult = await mediator.Send(new LogoutAllDevicesCommand());
             return commandResult.IsSuccess ?
                 NoContent() :
-                this.CommandResultErrorToResponse(commandResult);
+                this.ToProblem(commandResult.Error!);
         }
     }
 }

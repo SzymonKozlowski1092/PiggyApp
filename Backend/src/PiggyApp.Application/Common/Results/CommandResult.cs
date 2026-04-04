@@ -1,44 +1,36 @@
-﻿namespace PiggyApp.Application.Common.Results
+﻿using PiggyApp.Application.Common.Results.CommandErrors.Abstractions;
+
+namespace PiggyApp.Application.Common.Results
 {
-    public class CommandResult<T>
-    {
-        public bool IsSuccess { get; init; }
-        public bool IsFailure => !IsSuccess;
-        public T? Data { get; init; }
-        public string? ErrorMessage { get; init; }
-        public ErrorType? ErrorType { get; init; }
-
-        public static CommandResult<T> Success(T data) => new()
-        {
-            IsSuccess = true,
-            Data = data,
-        };
-
-        public static CommandResult<T> Failure(string errorMessage, ErrorType errorType) => new()
-        {
-            IsSuccess = false,
-            ErrorMessage = errorMessage,
-            ErrorType = errorType
-        };
-    }
-
     public class CommandResult
     {
         public bool IsSuccess { get; init; }
         public bool IsFailure => !IsSuccess;
-        public string? ErrorMessage { get; init; }
-        public ErrorType? ErrorType { get; init; }
+        public ICommandError? Error { get; init; }
 
-        public static CommandResult Success() => new()
+        protected CommandResult(bool isSuccess, ICommandError? error) 
         {
-            IsSuccess = true,
-        };
+            IsSuccess = isSuccess;
+            Error = error;
+        }
 
-        public static CommandResult Failure(string message, ErrorType errorType) => new()
+        public static CommandResult Success() => new CommandResult(true, null);
+        public static CommandResult Failure(ICommandError error) => new CommandResult(false, error);
+    }
+
+    public sealed class CommandResult<T> : CommandResult
+    {
+        public T? Data { get; }
+
+        private CommandResult(bool isSuccess, T? data, ICommandError? error) : 
+            base(isSuccess, error)
         {
-            IsSuccess = false,
-            ErrorMessage = message,
-            ErrorType = errorType
-        };
+            Data = data;
+        }
+
+        public static CommandResult<T> Success(T data) => new CommandResult<T>(true, data, null);
+
+        public static new CommandResult<T> Failure(ICommandError error) => 
+            new CommandResult<T>(false, default, error);
     }
 }
