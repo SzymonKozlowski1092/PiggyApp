@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using PiggyApp.Mobile.Shells;
 
 namespace PiggyApp.Mobile
 {
@@ -11,7 +11,7 @@ namespace PiggyApp.Mobile
 
         protected override Window CreateWindow(IActivationState? activationState)
         {
-            return new Window(new AppShell());
+            return new Window(new AuthShell());
         }
     }
 }

@@ -9,6 +9,8 @@
   <Folder Name="/Backend/tests/" />
   <Folder Name="/Frontend/" />
   <Folder Name="/Frontend/src/">
-    <Project Path="Frontend/src/PiggyApp.Mobile/PiggyApp.Mobile.csproj" />
+    <Project Path="Frontend/src/PiggyApp.Mobile/PiggyApp.Mobile.csproj">
+      <Deploy Solution="Debug|*" />
+    </Project>
   </Folder>
 </Solution>

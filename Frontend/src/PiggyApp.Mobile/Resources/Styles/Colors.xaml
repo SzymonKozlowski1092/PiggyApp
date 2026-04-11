@@ -1,44 +1,85 @@
-﻿<?xml version="1.0" encoding="UTF-8" ?>
-<ResourceDictionary 
-    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
-    <!-- Note: For Android please see also Platforms\Android\Resources\values\colors.xml -->
+    
+    <!--COLORS LIGHT THEME-->
+    <Color x:Key="LightBackgroundColor">#FAFAFA</Color>
+    <Color x:Key="LightAccentColor">#0084FF</Color>
+    <Color x:Key="LightAccentColorTransparent">#4D0084FF</Color>
 
-    <Color x:Key="Primary">#512BD4</Color>
-    <Color x:Key="PrimaryDark">#ac99ea</Color>
-    <Color x:Key="PrimaryDarkText">#242424</Color>
-    <Color x:Key="Secondary">#DFD8F7</Color>
-    <Color x:Key="SecondaryDarkText">#9880e5</Color>
-    <Color x:Key="Tertiary">#2B0B98</Color>
+    <Color x:Key="LightTextColor">#000000</Color>
+    <Color x:Key="LightInfoTextColor">#949494</Color>
+    <Color x:Key="LightPlaceHolderTextColor">#C7C7C7</Color>
 
-    <Color x:Key="White">White</Color>
-    <Color x:Key="Black">Black</Color>
-    <Color x:Key="Magenta">#D600AA</Color>
-    <Color x:Key="MidnightBlue">#190649</Color>
-    <Color x:Key="OffBlack">#1f1f1f</Color>
+    <Color x:Key="LightLinesColor">#949494</Color>
 
-    <Color x:Key="Gray100">#E1E1E1</Color>
-    <Color x:Key="Gray200">#C8C8C8</Color>
-    <Color x:Key="Gray300">#ACACAC</Color>
-    <Color x:Key="Gray400">#919191</Color>
-    <Color x:Key="Gray500">#6E6E6E</Color>
-    <Color x:Key="Gray600">#404040</Color>
-    <Color x:Key="Gray900">#212121</Color>
-    <Color x:Key="Gray950">#141414</Color>
+    <Color x:Key="LightInputBackgroundColor">#E5E5E5</Color>
 
-    <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource Primary}"/>
-    <SolidColorBrush x:Key="SecondaryBrush" Color="{StaticResource Secondary}"/>
-    <SolidColorBrush x:Key="TertiaryBrush" Color="{StaticResource Tertiary}"/>
-    <SolidColorBrush x:Key="WhiteBrush" Color="{StaticResource White}"/>
-    <SolidColorBrush x:Key="BlackBrush" Color="{StaticResource Black}"/>
+    <Color x:Key="LightOverlayPopoutColor">#99000000</Color>
 
-    <SolidColorBrush x:Key="Gray100Brush" Color="{StaticResource Gray100}"/>
-    <SolidColorBrush x:Key="Gray200Brush" Color="{StaticResource Gray200}"/>
-    <SolidColorBrush x:Key="Gray300Brush" Color="{StaticResource Gray300}"/>
-    <SolidColorBrush x:Key="Gray400Brush" Color="{StaticResource Gray400}"/>
-    <SolidColorBrush x:Key="Gray500Brush" Color="{StaticResource Gray500}"/>
-    <SolidColorBrush x:Key="Gray600Brush" Color="{StaticResource Gray600}"/>
-    <SolidColorBrush x:Key="Gray900Brush" Color="{StaticResource Gray900}"/>
-    <SolidColorBrush x:Key="Gray950Brush" Color="{StaticResource Gray950}"/>
+    <Color x:Key="LightRedColor">#E50B0B</Color>
+    <Color x:Key="LightGreenColor">#00B106</Color>
+
+
+    <!--COLORS DARK THEME-->
+
+    <Color x:Key="DarkBackgroundColor">#262424</Color>
+    <Color x:Key="DarkAccentColor">#0084FF</Color>
+    <Color x:Key="DarkAccentColorTransparent">#4D0084FF</Color>
+
+    <Color x:Key="DarkTextColor">#FFFFFF</Color>
+    <Color x:Key="DarkInfoTextColor">#949494</Color>
+    <Color x:Key="DarkPlaceHolderTextColor">#C7C7C7</Color>
+
+    <Color x:Key="DarkLinesColor">#949494</Color>
+
+    <Color x:Key="DarkInputBackgroundColor">#616161</Color>
+
+    <Color x:Key="DarkOverlayPopoutColor">#1FFFFFFF</Color>
+
+    <Color x:Key="DarkRedColor">#E50B0B</Color>
+    <Color x:Key="DarkGreenColor">#00B106</Color>
+
+
+    <!--BRUSHES-->
+    <SolidColorBrush 
+        x:Key="PrimaryBrush" 
+        Color="{AppThemeBinding Light={StaticResource LightBackgroundColor}, Dark={StaticResource DarkBackgroundColor}}" />
+    <SolidColorBrush 
+        x:Key="SecondaryBrush" 
+        Color="{AppThemeBinding Light={StaticResource LightAccentColor}, Dark={StaticResource DarkAccentColor}}" />
+    <SolidColorBrush 
+        x:Key="PrimaryTransparent30Brush" 
+        Color="{AppThemeBinding Light={StaticResource LightAccentColorTransparent}, Dark={StaticResource LightAccentColorTransparent}}" />
+
+    <SolidColorBrush 
+        x:Key="TextBrush" 
+        Color="{AppThemeBinding Light={StaticResource LightTextColor}, Dark={StaticResource DarkTextColor}}" />
+    <SolidColorBrush 
+        x:Key="TextSecondaryBrush" 
+        Color="{AppThemeBinding Light={StaticResource LightInfoTextColor}, Dark={StaticResource DarkInfoTextColor}}" />
+    <SolidColorBrush 
+        x:Key="PlaceHolderTextBrush" 
+        Color="{AppThemeBinding Light={StaticResource LightPlaceHolderTextColor}, Dark={StaticResource LightPlaceHolderTextColor}}" />
+
+    <SolidColorBrush 
+        x:Key="LinesBrush" 
+        Color="{AppThemeBinding Light={StaticResource LightLinesColor}, Dark={StaticResource DarkLinesColor}}" />
+
+    <SolidColorBrush 
+        x:Key="InputBoxesBackgroundBrush" 
+        Color="{AppThemeBinding Light={StaticResource LightInputBackgroundColor}, Dark={StaticResource DarkInputBackgroundColor}}" />
+
+    <SolidColorBrush 
+        x:Key="PopoutOverlayBrush" 
+        Color="{AppThemeBinding Light={StaticResource LightOverlayPopoutColor}, Dark={StaticResource DarkOverlayPopoutColor}}" />
+
+    <SolidColorBrush 
+        x:Key="GreenBrush" 
+        Color="{AppThemeBinding Light={StaticResource LightGreenColor}, Dark={StaticResource DarkGreenColor}}" />
+    <SolidColorBrush 
+        x:Key="RedBrush" 
+        Color="{AppThemeBinding Light={StaticResource LightRedColor}, Dark={StaticResource DarkRedColor}}" />
+
 </ResourceDictionary>
