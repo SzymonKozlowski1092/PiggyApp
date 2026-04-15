@@ -1,17 +1,20 @@
-﻿using PiggyApp.Mobile.Shells;
+﻿using PiggyApp.Mobile.Views;
 
 namespace PiggyApp.Mobile
 {
-    public partial class App : Application
+    public partial class App : Microsoft.Maui.Controls.Application
     {
-        public App()
+        private readonly IServiceProvider _serviceProvider;
+
+        public App(IServiceProvider serviceProvider)
         {
             InitializeComponent();
+            _serviceProvider = serviceProvider;
         }
 
         protected override Window CreateWindow(IActivationState? activationState)
         {
-            return new Window(new AuthShell());
+            return new Window(_serviceProvider.GetRequiredService<StartupPage>());
         }
     }
 }

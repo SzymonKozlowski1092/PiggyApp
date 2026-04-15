@@ -1,8 +1,11 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using CommunityToolkit.Maui;
+using Microsoft.Extensions.Logging;
 using Microsoft.Maui.Controls.Platform;
 using Microsoft.Maui.Handlers;
-using PiggyApp.Core.Extensions;
-using PiggyApp.Infrastructure.Extensions;
+using PiggyApp.Api.Client.Extensions;
+using PiggyApp.Application.Extensions;
+using PiggyApp.Mobile.Extensions;
+using PiggyApp.Mobile.Infrastructure.Extensions;
 
 namespace PiggyApp.Mobile
 {
@@ -13,14 +16,17 @@ namespace PiggyApp.Mobile
             var builder = MauiApp.CreateBuilder();
             builder
                 .UseMauiApp<App>()
+                .UseMauiCommunityToolkit()
                 .ConfigureFonts(fonts =>
                 {
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 });
 
-            builder.Services.AddCore();
-            builder.Services.AddInfrastructure();
+            builder.Services.AddMobile();
+            builder.Services.AddApplication();
+            builder.Services.AddApiClients("http://10.0.2.2:5121/api/");
+            builder.Services.AddMobileInfrastructure();
 
 #if ANDROID
             EntryHandler.Mapper.AppendToMapping("NoUnderline", (handler, view) =>

@@ -6,10 +6,6 @@
              x:Class="PiggyApp.Mobile.Views.LoginPage"
              Title="LoginPage">
 
-    <ContentPage.BindingContext>
-        <viewModels:LoginViewModel/>
-    </ContentPage.BindingContext>
-    
     <VerticalStackLayout BackgroundColor="{AppThemeBinding 
         Light={StaticResource LightBackgroundColor}, 
         Dark={StaticResource DarkBackgroundColor}}">
@@ -77,18 +73,6 @@
             Color="{AppThemeBinding 
             Light={StaticResource LightLinesColor}, 
             Dark= {StaticResource DarkLinesColor}}"/>
-
-        <Label Text="{Binding Login, Mode=TwoWay}">
-        </Label>
-        <Label Text="{Binding Password, Mode=TwoWay}">
-        </Label>
-        <!--<Label
-            FontSize="12"
-            HorizontalOptions="Center"
-            TextColor="{AppThemeBinding 
-            Light={StaticResource LightInfoTextColor},
-            Dark={StaticResource DarkInfoTextColor}}"
-            >Lub</Label>-->
-
+        
     </VerticalStackLayout>
 </ContentPage>
