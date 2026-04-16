@@ -17,20 +17,4 @@ namespace PiggyApp.Application.Common.Results
         public static CommandResult Success() => new CommandResult(true, null);
         public static CommandResult Failure(ICommandError error) => new CommandResult(false, error);
     }
-
-    public sealed class CommandResult<T> : CommandResult
-    {
-        public T? Data { get; }
-
-        private CommandResult(bool isSuccess, T? data, ICommandError? error) : 
-            base(isSuccess, error)
-        {
-            Data = data;
-        }
-
-        public static CommandResult<T> Success(T data) => new CommandResult<T>(true, data, null);
-
-        public static new CommandResult<T> Failure(ICommandError error) => 
-            new CommandResult<T>(false, default, error);
-    }
 }
