@@ -1,0 +1,107 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <Style x:Key="InputBorderStyle" TargetType="Border">
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Stroke"
+                Value="{AppThemeBinding Light={StaticResource LightLinesColor},
+                                        Dark={StaticResource DarkLinesColor}}" />
+        <Setter Property="BackgroundColor"
+                Value="{AppThemeBinding Light={StaticResource LightBackgroundColor},
+                                        Dark={StaticResource DarkBackgroundColor}}"/>
+        <Setter Property="StrokeShape">
+            <Setter.Value>
+                <RoundRectangle CornerRadius="7" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="CodeInputBorderStyle" TargetType="Border">
+        <Setter Property="Stroke" Value="Gray"/>
+
+        <Setter Property="StrokeThickness" Value="1"/>
+
+        <Setter Property="Stroke"
+            Value="{AppThemeBinding
+                Light={StaticResource LightLinesColor},
+                Dark={StaticResource DarkLinesColor}}" />
+
+        <Setter Property="BackgroundColor"
+            Value="{AppThemeBinding
+                Light={StaticResource LightBackgroundColor},
+                Dark={StaticResource DarkBackgroundColor}}" />
+
+        <Setter Property="StrokeShape">
+            <Setter.Value>
+                <RoundRectangle CornerRadius="7"/>
+            </Setter.Value>
+        </Setter>
+
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup Name="CommonStates">
+
+                    <VisualState Name="Normal">
+                        <VisualState.Setters>
+                            <Setter Property="StrokeThickness" Value="1"/>
+                            <Setter Property="Stroke"
+                                Value="{AppThemeBinding
+                                    Light={StaticResource LightLinesColor},
+                                    Dark={StaticResource DarkLinesColor}}"/>
+                        </VisualState.Setters>
+                    </VisualState>
+
+                    <VisualState Name="Focused">
+                        <VisualState.Setters>
+                            <Setter Property="Stroke" Value="{AppThemeBinding 
+                                Light={StaticResource LightAccentColor}, 
+                                Dark={StaticResource DarkAccentColor}}"/>
+                            <Setter Property="StrokeThickness" Value="2"/>
+                        </VisualState.Setters>
+                    </VisualState>
+
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+
+    <Style x:Key="FormInputTextStyle" TargetType="Entry">
+        <Setter Property="TextColor" Value="{AppThemeBinding 
+            Light={StaticResource LightTextColor}, 
+            Dark={StaticResource DarkTextColor}}" />
+
+        <Setter Property="PlaceholderColor" Value="{AppThemeBinding 
+            Light={StaticResource LightPlaceHolderTextColor}, 
+            Dark={StaticResource DarkPlaceHolderTextColor}}" />
+
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding 
+            Light={StaticResource LightBackgroundColor}, 
+            Dark={StaticResource DarkBackgroundColor}}" />
+
+    </Style>
+
+    <Style x:Key="DatePickerStyle" TargetType="DatePicker">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="TextColor" Value="{AppThemeBinding 
+            Light={StaticResource LightPlaceHolderTextColor},
+            Dark={StaticResource DarkPlaceHolderTextColor}}" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="Format" Value="dd-MM-yyyy" />
+    </Style>
+    <Style x:Key="DatePickerBorder" TargetType="Border">
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Stroke"
+            Value="{AppThemeBinding Light={StaticResource LightLinesColor},
+                                    Dark={StaticResource DarkLinesColor}}" />
+        <Setter Property="BackgroundColor"
+            Value="{AppThemeBinding Light={StaticResource LightBackgroundColor},
+                                    Dark={StaticResource DarkBackgroundColor}}"/>
+        <Setter Property="StrokeShape">
+            <Setter.Value>
+                <RoundRectangle CornerRadius="7" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

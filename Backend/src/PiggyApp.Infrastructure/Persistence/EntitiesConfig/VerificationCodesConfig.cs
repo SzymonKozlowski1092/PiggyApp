@@ -8,7 +8,6 @@ namespace PiggyApp.Infrastructure.Persistence.EntitiesConfig
     {
         public void Configure(EntityTypeBuilder<VerificationCode> builder)
         {
-            builder.HasIndex(vc => new { vc.UserId, vc.TypeId }).IsUnique();
         }
     }
 }
