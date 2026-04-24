@@ -272,8 +272,7 @@ namespace PiggyApp.Infrastructure.Migrations
 
                     b.HasIndex("TypeId");
 
-                    b.HasIndex("UserId", "TypeId")
-                        .IsUnique();
+                    b.HasIndex("UserId");
 
                     b.ToTable("VerificationCodes");
                 });

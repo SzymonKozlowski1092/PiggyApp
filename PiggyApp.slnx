@@ -9,12 +9,12 @@
   <Folder Name="/Backend/tests/" />
   <Folder Name="/Frontend/" />
   <Folder Name="/Frontend/src/">
-    <Project Path="Frontend/src/PiggyApp.Api.Client/PiggyApp.Api.Client.csproj" Id="d94d9033-a275-4e1f-b833-c182c1f19ec6" />
-    <Project Path="Frontend/src/PiggyApp.Api.Contracts/PiggyApp.Api.Contracts.csproj" Id="49b559ad-e444-490d-84bf-ff1b6a6926f6" />
-    <Project Path="Frontend/src/PiggyApp.Application/PiggyApp.Application.csproj" />
-    <Project Path="Frontend/src/PiggyApp.Core/PiggyApp.Core.csproj" />
-    <Project Path="Frontend/src/PiggyApp.Mobile.Infrastructure/PiggyApp.Mobile.Infrastructure/PiggyApp.Mobile.Infrastructure.csproj" Id="df983845-3a7c-442d-91a0-2548e782618a" />
-    <Project Path="Frontend/src/PiggyApp.Mobile/PiggyApp.Mobile.csproj">
+    <Project Path="Frontend/src/PiggyApp.Frontend.Application/PiggyApp.Frontend.Application.csproj" />
+    <Project Path="Frontend/src/PiggyApp.Frontend.Contracts/PiggyApp.Frontend.Contracts.csproj" />
+    <Project Path="Frontend/src/PiggyApp.Frontend.Core/PiggyApp.Frontend.Core.csproj" />
+    <Project Path="Frontend/src/PiggyApp.Frontend.Infrastructure/PiggyApp.Frontend.Infrastructure.csproj" />
+    <Project Path="Frontend/src/PiggyApp.Frontend.Mobile.Infrastructure/PiggyApp.Frontend.Mobile.Infrastructure.csproj" />
+    <Project Path="Frontend/src/PiggyApp.Frontend.Mobile/PiggyApp.Frontend.Mobile.csproj">
       <Deploy Solution="Debug|*" />
     </Project>
   </Folder>

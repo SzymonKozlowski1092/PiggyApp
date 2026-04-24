@@ -17,7 +17,7 @@ namespace PiggyApp.API
             builder.Services.AddHttpContextAccessor();
 
             builder.Services.AddApplication();
-            builder.Services.AddInfrastructure(builder.Configuration);
+            builder.Services.AddInfrastructure(builder.Configuration, builder.Environment);
             builder.AddPresentation();
 
             var app = builder.Build();

@@ -1,8 +1,11 @@
-﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
+﻿using FluentValidation;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.IdentityModel.Tokens;
 using PiggyApp.Application.Abstractions;
 using PiggyApp.Application.Abstractions.Authentication;
@@ -45,14 +48,13 @@ namespace PiggyApp.Infrastructure.Extensions
                 new VerificationCodeType { Name = "EmailConfirmation", MaxAttempts = 3 },
             };
 
-        public static void AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
+        public static void AddInfrastructure(this IServiceCollection services, IConfiguration configuration, IWebHostEnvironment environment)
         {
             var connectionString = configuration.GetConnectionString("PiggyAppDb");
 
             services.AddDbContext<PiggyAppDbContext>(options =>
                 options.UseSqlServer(
-                        connectionString,
-                        b => b.MigrationsAssembly(typeof(PiggyAppDbContext).Assembly.FullName))
+                        connectionString)
                     .UseSeeding((dbContext, _) =>
                     {
                         var db = dbContext as PiggyAppDbContext;
@@ -150,16 +152,19 @@ namespace PiggyApp.Infrastructure.Extensions
                 });
             services.AddAuthorization();
 
-            services.AddScoped<IPersonsRepository, PersonsRepository>();
-            services.AddScoped<IUsersRepository, UsersRepository>();
-            services.AddScoped<IUserProfilesRepository, UserProfilesRepository>();
-            services.AddScoped<IUserPreferencesRepository, UserPreferencesRepository>();
-            services.AddScoped<IVerificationCodesRepository, VerificationCodesRepository>();
-            services.AddScoped<ISessionsRepository, SessionsRepository>();
+            RegisterRepositories(services);
 
+            if (environment.IsDevelopment())
+            {
+                services.AddScoped<IEmailSender, MailpitEmailSender>();
+            }
+            else
+            {
+                services.AddScoped<IEmailSender, GmailEmailSender>();
+            }
+            
             services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
             services.AddScoped<IPasswordHasherService, PasswordHasherService>();
-            services.AddScoped<IEmailSender, GmailEmailSender>();
             services.AddScoped<IVerificationCodeService, VerificationCodeService>();
             services.AddScoped<IUnitOfWork, UnitOfWork>();
             services.AddScoped<IDateTimeProvider, DateTimeProvider>();
@@ -167,6 +172,18 @@ namespace PiggyApp.Infrastructure.Extensions
             services.AddScoped<IRefreshTokenService, RefreshTokenService>();
             services.AddScoped<IAuthTokensConfiguration, AuthTokensConfiguration>();
             services.AddScoped<IUserContext, UserContext>();
+
+            
+        }
+
+        private static void RegisterRepositories(IServiceCollection services)
+        {
+            services.AddScoped<IPersonsRepository, PersonsRepository>();
+            services.AddScoped<IUsersRepository, UsersRepository>();
+            services.AddScoped<IUserProfilesRepository, UserProfilesRepository>();
+            services.AddScoped<IUserPreferencesRepository, UserPreferencesRepository>();
+            services.AddScoped<IVerificationCodesRepository, VerificationCodesRepository>();
+            services.AddScoped<ISessionsRepository, SessionsRepository>();
         }
     }
 }
