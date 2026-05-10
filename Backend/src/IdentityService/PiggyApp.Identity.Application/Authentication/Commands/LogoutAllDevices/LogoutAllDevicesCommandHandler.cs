@@ -1,0 +1,46 @@
+﻿using MediatR;
+using Microsoft.Extensions.Logging;
+using PiggyApp.Identity.Application.Abstractions;
+using PiggyApp.Identity.Application.Abstractions.Authentication;
+using PiggyApp.Identity.Application.Abstractions.Persistence;
+using PiggyApp.Identity.Application.Common.Results;
+using PiggyApp.Identity.Application.Common.Results.CommandErrors.Errors;
+using PiggyApp.Identity.Domain.Repositories;
+
+namespace PiggyApp.Identity.Application.Authentication.Commands.LogoutAllDevices
+{
+    internal class LogoutAllDevicesCommandHandler(
+        IUserContext userContext,
+        ISessionsRepository sessionsRepository,
+        IDateTimeProvider dateTimeProvider,
+        IUnitOfWork unitOfWork,
+        ILogger<LogoutAllDevicesCommandHandler> logger) : IRequestHandler<LogoutAllDevicesCommand, CommandResult>
+    {
+        public async Task<CommandResult> Handle(LogoutAllDevicesCommand request, CancellationToken cancellationToken)
+        {
+            if (!userContext.IsAuthenticated || userContext.UserId is null)
+            {
+                logger.LogWarning("Unauthenticated user attempted to execute LogoutAllDevicesCommand");
+                return CommandResult.Failure(new Unauthorized("Unauthorized"));
+            }
+
+            logger.LogInformation("Handling {command} for userId: {id}", 
+                nameof(LogoutAllDevicesCommand),
+                userContext.UserId);
+
+            var now = dateTimeProvider.UtcNow;  
+
+            var sessions = await sessionsRepository.GetAllActiveByUserId(userContext.UserId.Value, cancellationToken);
+            sessions.ForEach(session => session.RevokedAt = now);
+
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+
+            logger.LogInformation(
+                "Revoked {count} active sessions for userId: {userId}",
+                sessions.Count,
+                userContext.UserId);
+
+            return CommandResult.Success();
+        }
+    }
+}

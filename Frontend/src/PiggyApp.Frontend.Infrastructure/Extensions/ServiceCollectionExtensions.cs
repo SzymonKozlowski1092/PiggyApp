@@ -2,7 +2,7 @@
 using PiggyApp.Frontend.Application.Abstractions.Auth;
 using PiggyApp.Frontend.Infrastructure.Api.Auth;
 
-namespace PiggyApp.Api.Client.Extensions
+namespace PiggyApp.Identity.API.Client.Extensions
 {
     public static class ServiceCollectionExtensions
     {
