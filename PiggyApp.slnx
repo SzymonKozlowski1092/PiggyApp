@@ -1,10 +1,11 @@
 <Solution>
   <Folder Name="/Backend/" />
-  <Folder Name="/Backend/src/">
-    <Project Path="Backend/src/PiggyApp.API/PiggyApp.API.csproj" />
-    <Project Path="Backend/src/PiggyApp.Application/PiggyApp.Application.csproj" />
-    <Project Path="Backend/src/PiggyApp.Domain/PiggyApp.Domain.csproj" />
-    <Project Path="Backend/src/PiggyApp.Infrastructure/PiggyApp.Infrastructure.csproj" />
+  <Folder Name="/Backend/src/" />
+  <Folder Name="/Backend/src/IdentityService/">
+    <Project Path="Backend/src/IdentityService/PiggyApp.Identity.API/PiggyApp.Identity.API.csproj" />
+    <Project Path="Backend/src/IdentityService/PiggyApp.Identity.Application/PiggyApp.Identity.Application.csproj" />
+    <Project Path="Backend/src/IdentityService/PiggyApp.Identity.Domain/PiggyApp.Identity.Domain.csproj" />
+    <Project Path="Backend/src/IdentityService/PiggyApp.Identity.Infrastructure/PiggyApp.Identity.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/Backend/tests/" />
   <Folder Name="/Frontend/" />
@@ -13,8 +14,8 @@
     <Project Path="Frontend/src/PiggyApp.Frontend.Contracts/PiggyApp.Frontend.Contracts.csproj" />
     <Project Path="Frontend/src/PiggyApp.Frontend.Core/PiggyApp.Frontend.Core.csproj" />
     <Project Path="Frontend/src/PiggyApp.Frontend.Infrastructure/PiggyApp.Frontend.Infrastructure.csproj" />
-    <Project Path="Frontend/src/PiggyApp.Frontend.Mobile.Infrastructure/PiggyApp.Frontend.Mobile.Infrastructure.csproj" />
-    <Project Path="Frontend/src/PiggyApp.Frontend.Mobile/PiggyApp.Frontend.Mobile.csproj">
+    <Project Path="Frontend/src/PiggyApp.Mobile.Infrastructure/PiggyApp.Mobile.Infrastructure.csproj" />
+    <Project Path="Frontend/src/PiggyApp.Mobile/PiggyApp.Mobile.csproj">
       <Deploy Solution="Debug|*" />
     </Project>
   </Folder>
