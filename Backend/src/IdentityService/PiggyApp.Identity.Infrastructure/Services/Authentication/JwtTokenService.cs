@@ -4,6 +4,7 @@ using PiggyApp.Identity.Application.Abstractions.Authentication;
 using PiggyApp.Identity.Domain.Entities;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 
 namespace PiggyApp.Identity.Infrastructure.Services.Authentication
@@ -12,6 +13,16 @@ namespace PiggyApp.Identity.Infrastructure.Services.Authentication
     {
         public string GenerateAccessToken(User user)
         {
+            var key = File.ReadAllText(jwtOptions.Value.PrivateKeyPath);
+            using var rsa = RSA.Create();
+            rsa.ImportFromPem(key.ToCharArray());
+
+            var signingKey = new RsaSecurityKey(rsa);
+             
+            var credentials = new SigningCredentials(
+                signingKey,
+                SecurityAlgorithms.RsaSha256);
+
             var claims = new[]
             {
                 new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
@@ -21,13 +32,6 @@ namespace PiggyApp.Identity.Infrastructure.Services.Authentication
                 new Claim(ClaimTypes.Email, user.Email),
                 new Claim("AccountStatus", user.Status.ToString())
             };
-
-            var key = new SymmetricSecurityKey(
-            Encoding.UTF8.GetBytes(jwtOptions.Value.SecretKey));
-
-            var credentials = new SigningCredentials(
-                key,
-                SecurityAlgorithms.HmacSha256);
 
             var expires = DateTime.UtcNow.AddMinutes(jwtOptions.Value.AccessTokenExpirationMinutes);
 
