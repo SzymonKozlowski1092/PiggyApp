@@ -1,8 +1,8 @@
-﻿using PiggyApp.Identity.Application.Common.Results.CommandErrors.Abstractions;
+﻿using PiggyApp.Backend.Shared.Results.Application.Errors.Abstractions;
 
-namespace PiggyApp.Identity.Application.Common.Results.CommandErrors.Errors
+namespace PiggyApp.Backend.Shared.Results.Application.Errors
 {
-    public sealed class ValidationError : CommandErrorBase
+    public sealed class ValidationError : ApplicationErrorBase
     {
         public override string Name => "Validation error";
         public override int Status => 400;

@@ -1,10 +1,10 @@
 ﻿using MediatR;
 using PiggyApp.Identity.Application.Authentication.Dtos;
-using PiggyApp.Identity.Application.Common.Results;
+using PiggyApp.Backend.Shared.Results.Application;
 
 namespace PiggyApp.Identity.Application.Authentication.Commands.SendEmailVerification
 {
-    public class SendEmailVerificationCommand(string email) : IRequest<CommandResult<SendEmailVerificationResponseDto>>
+    public class SendEmailVerificationCommand(string email) : IRequest<ApplicationResult<SendEmailVerificationResponseDto>>
     {
         public string Email { get; set; } = email;
     }

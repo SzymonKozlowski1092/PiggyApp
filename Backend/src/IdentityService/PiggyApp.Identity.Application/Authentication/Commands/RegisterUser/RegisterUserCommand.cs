@@ -1,9 +1,9 @@
 ﻿using MediatR;
-using PiggyApp.Identity.Application.Common.Results;
+using PiggyApp.Backend.Shared.Results.Application;
 
 namespace PiggyApp.Identity.Application.Authentication.Commands.RegisterUser
 {
-    public sealed class RegisterUserCommand : IRequest<CommandResult<Guid>>
+    public sealed class RegisterUserCommand : IRequest<ApplicationResult<Guid>>
     {
         public required string Email { get; set; }
         public required string Password { get; set; }

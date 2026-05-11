@@ -1,8 +1,8 @@
 ﻿using FluentValidation;
 using MediatR;
-using PiggyApp.Identity.Application.Common.Results;
-using PiggyApp.Identity.Application.Common.Results.CommandErrors.Abstractions;
-using PiggyApp.Identity.Application.Common.Results.CommandErrors.Errors;
+using PiggyApp.Backend.Shared.Results.Application;
+using PiggyApp.Backend.Shared.Results.Application.Errors;
+using PiggyApp.Backend.Shared.Results.Application.Errors.Abstractions;
 
 namespace PiggyApp.Identity.Application.Common.Behaviors
 {
@@ -54,16 +54,16 @@ namespace PiggyApp.Identity.Application.Common.Behaviors
 
         private static TResponse CreateValidationResponse(ValidationError error)
         {
-            if (typeof(TResponse) == typeof(CommandResult))
+            if (typeof(TResponse) == typeof(ApplicationResult))
             {
-                return (TResponse)(object)CommandResult.Failure(error);
+                return (TResponse)(object)ApplicationResult.Failure(error);
             }
 
             if (typeof(TResponse).IsGenericType &&
-                typeof(TResponse).GetGenericTypeDefinition() == typeof(CommandResult<>))
+                typeof(TResponse).GetGenericTypeDefinition() == typeof(ApplicationResult<>))
             {
                 var responseType = typeof(TResponse);
-                var method = responseType.GetMethod(nameof(CommandResult<object>.Failure), new[] { typeof(ICommandError) });
+                var method = responseType.GetMethod(nameof(ApplicationResult<object>.Failure), new[] { typeof(IApplicationError) });
 
                 if (method is not null)
                 {
@@ -73,7 +73,7 @@ namespace PiggyApp.Identity.Application.Common.Behaviors
             }
 
             throw new InvalidOperationException(
-                $"Response type {typeof(TResponse).Name} is have to be CommandResult or CommandResult<T>.");
+                $"Response type {typeof(TResponse).Name} is have to be ApplicationResult or ApplicationResult<T>.");
         }
     }
 }

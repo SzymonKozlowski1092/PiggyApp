@@ -5,11 +5,11 @@ using PiggyApp.Identity.Application.Abstractions.Persistence;
 using PiggyApp.Identity.Application.Abstractions.Security;
 using PiggyApp.Identity.Application.Authentication.Commands.ConfirmEmail;
 using PiggyApp.Identity.Application.Authentication.Dtos;
-using PiggyApp.Identity.Application.Common.Results;
-using PiggyApp.Identity.Application.Common.Results.CommandErrors;
-using PiggyApp.Identity.Application.Common.Results.CommandErrors.Errors;
+using PiggyApp.Backend.Shared.Results.ApplicationErrors;
+using PiggyApp.Backend.Shared.Results.ApplicationErrors.Errors;
 using PiggyApp.Identity.Domain.Constants;
 using PiggyApp.Identity.Domain.Repositories;
+using PiggyApp.Backend.Shared.Results.Application;
 
 internal class ConfirmEmailCommandHandler(
     IUsersRepository userRepository,
@@ -18,9 +18,9 @@ internal class ConfirmEmailCommandHandler(
     IVerificationCodeService codeService,
     IDateTimeProvider dateTimeProvider,
     ILogger<ConfirmEmailCommandHandler> logger)
-    : IRequestHandler<ConfirmEmailCommand, CommandResult<ConfirmEmailResponseDto>>
+    : IRequestHandler<ConfirmEmailCommand, ApplicationResult<ConfirmEmailResponseDto>>
 {
-    public async Task<CommandResult<ConfirmEmailResponseDto>> Handle(
+    public async Task<ApplicationResult<ConfirmEmailResponseDto>> Handle(
     ConfirmEmailCommand request,
     CancellationToken cancellationToken)
     {
@@ -32,13 +32,13 @@ internal class ConfirmEmailCommandHandler(
         if (user is null)
         {
             logger.LogWarning("User with email {Email} not found", request.Email);
-            return CommandResult<ConfirmEmailResponseDto>
+            return ApplicationResult<ConfirmEmailResponseDto>
                 .Failure(new NotFound($"User with email {request.Email} not found"));
         }
 
         if (user.EmailVerifiedAt is not null)
         {
-            return CommandResult<ConfirmEmailResponseDto>.Success(new ConfirmEmailResponseDto
+            return ApplicationResult<ConfirmEmailResponseDto>.Success(new ConfirmEmailResponseDto
             {
                 Message = "Email is already verified"
             });
@@ -47,7 +47,7 @@ internal class ConfirmEmailCommandHandler(
         var code = await codesRepository.GetActiveByUserAndType(user.Id, 1, cancellationToken);
         if (code is null)
         {
-            return CommandResult<ConfirmEmailResponseDto>
+            return ApplicationResult<ConfirmEmailResponseDto>
                 .Failure(new BadRequest("Active verification code not found"));
         }
 
@@ -56,7 +56,7 @@ internal class ConfirmEmailCommandHandler(
         if (!codeService.VerifyCode(user.Id, request.Code, code.CodeHash))
         {
             await unitOfWork.SaveChangesAsync(cancellationToken);
-            return CommandResult<ConfirmEmailResponseDto>
+            return ApplicationResult<ConfirmEmailResponseDto>
                 .Failure(new BadRequest("Invalid verification code"));
         }
 
@@ -72,7 +72,7 @@ internal class ConfirmEmailCommandHandler(
 
         logger.LogInformation("Email for user {Email} successfully verified", request.Email);
 
-        return CommandResult<ConfirmEmailResponseDto>.Success(new ConfirmEmailResponseDto
+        return ApplicationResult<ConfirmEmailResponseDto>.Success(new ConfirmEmailResponseDto
         {
             Message = "Email successfully verified"
         });

@@ -3,9 +3,9 @@ using Microsoft.Extensions.Logging;
 using PiggyApp.Identity.Application.Abstractions;
 using PiggyApp.Identity.Application.Abstractions.Authentication;
 using PiggyApp.Identity.Application.Abstractions.Persistence;
-using PiggyApp.Identity.Application.Common.Results;
-using PiggyApp.Identity.Application.Common.Results.CommandErrors.Errors;
+using PiggyApp.Backend.Shared.Results.ApplicationErrors.Errors;
 using PiggyApp.Identity.Domain.Repositories;
+using PiggyApp.Backend.Shared.Results.Application;
 
 namespace PiggyApp.Identity.Application.Authentication.Commands.LogoutAllDevices
 {
@@ -14,14 +14,14 @@ namespace PiggyApp.Identity.Application.Authentication.Commands.LogoutAllDevices
         ISessionsRepository sessionsRepository,
         IDateTimeProvider dateTimeProvider,
         IUnitOfWork unitOfWork,
-        ILogger<LogoutAllDevicesCommandHandler> logger) : IRequestHandler<LogoutAllDevicesCommand, CommandResult>
+        ILogger<LogoutAllDevicesCommandHandler> logger) : IRequestHandler<LogoutAllDevicesCommand, ApplicationResult>
     {
-        public async Task<CommandResult> Handle(LogoutAllDevicesCommand request, CancellationToken cancellationToken)
+        public async Task<ApplicationResult> Handle(LogoutAllDevicesCommand request, CancellationToken cancellationToken)
         {
             if (!userContext.IsAuthenticated || userContext.UserId is null)
             {
                 logger.LogWarning("Unauthenticated user attempted to execute LogoutAllDevicesCommand");
-                return CommandResult.Failure(new Unauthorized("Unauthorized"));
+                return ApplicationResult.Failure(new Unauthorized("Unauthorized"));
             }
 
             logger.LogInformation("Handling {command} for userId: {id}", 
@@ -40,7 +40,7 @@ namespace PiggyApp.Identity.Application.Authentication.Commands.LogoutAllDevices
                 sessions.Count,
                 userContext.UserId);
 
-            return CommandResult.Success();
+            return ApplicationResult.Success();
         }
     }
 }

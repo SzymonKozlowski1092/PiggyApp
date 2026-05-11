@@ -1,13 +1,13 @@
-﻿namespace PiggyApp.Identity.Application.Common.Results.CommandErrors.Abstractions
+﻿namespace PiggyApp.Backend.Shared.Results.Application.Errors.Abstractions
 {
-    public abstract class CommandErrorBase : ICommandError
+    public abstract class ApplicationErrorBase : IApplicationError
     {
         public abstract string Name { get; }
         public abstract int Status { get; }
 
         public string Message { get; init; }
 
-        protected CommandErrorBase(string message)
+        protected ApplicationErrorBase(string message)
         {
             Message = message;
         }

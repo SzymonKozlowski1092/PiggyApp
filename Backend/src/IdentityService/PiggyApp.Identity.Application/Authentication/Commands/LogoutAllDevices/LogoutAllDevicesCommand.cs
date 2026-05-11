@@ -1,8 +1,8 @@
 ﻿using MediatR;
-using PiggyApp.Identity.Application.Common.Results;
+using PiggyApp.Backend.Shared.Results.Application;
 
 namespace PiggyApp.Identity.Application.Authentication.Commands.LogoutAllDevices
 {
-    public class LogoutAllDevicesCommand : IRequest<CommandResult>
+    public class LogoutAllDevicesCommand : IRequest<ApplicationResult>
     { }
 }

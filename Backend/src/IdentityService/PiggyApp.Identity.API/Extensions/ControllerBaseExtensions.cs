@@ -1,14 +1,14 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
-using PiggyApp.Identity.Application.Common.Results.CommandErrors.Abstractions;
-using PiggyApp.Identity.Application.Common.Results.CommandErrors.Errors;
+using PiggyApp.Backend.Shared.Results.Application.Errors;
+using PiggyApp.Backend.Shared.Results.Application.Errors.Abstractions;
 using System.Net;
 
 namespace PiggyApp.Identity.API.Extensions
 {
     public static class ControllerBaseExtensions
     {
-        public static ActionResult<T> ToProblem<T>(this ControllerBase controller, ICommandError error)
+        public static ActionResult<T> ToProblem<T>(this ControllerBase controller, IApplicationError error)
         {
             return new ObjectResult(CreateProblemDetails(controller, error))
             {
@@ -16,7 +16,7 @@ namespace PiggyApp.Identity.API.Extensions
             };
         }
 
-        public static IActionResult ToProblem(this ControllerBase controller, ICommandError error)
+        public static IActionResult ToProblem(this ControllerBase controller, IApplicationError error)
         {
             return new ObjectResult(CreateProblemDetails(controller, error))
             {
@@ -24,7 +24,7 @@ namespace PiggyApp.Identity.API.Extensions
             };
         }
 
-        private static ProblemDetails CreateProblemDetails(ControllerBase controller, ICommandError error)
+        private static ProblemDetails CreateProblemDetails(ControllerBase controller, IApplicationError error)
         {
             var factory = controller.HttpContext.RequestServices.GetRequiredService<ProblemDetailsFactory>();
 
