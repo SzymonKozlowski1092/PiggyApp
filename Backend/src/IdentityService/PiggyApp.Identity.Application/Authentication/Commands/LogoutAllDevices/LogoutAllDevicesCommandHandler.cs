@@ -21,7 +21,7 @@ namespace PiggyApp.Identity.Application.Authentication.Commands.LogoutAllDevices
             if (!userContext.IsAuthenticated || userContext.UserId is null)
             {
                 logger.LogWarning("Unauthenticated user attempted to execute LogoutAllDevicesCommand");
-                return ApplicationResult.Failure(new Unauthorized("Unauthorized"));
+                return ApplicationResult.Failure(new Unauthorized("Forbidden"));
             }
 
             logger.LogInformation("Handling {command} for userId: {id}", 

@@ -23,7 +23,7 @@ namespace PiggyApp.Identity.Application.Authentication.Commands.Logout
             if (!userContext.IsAuthenticated || userContext.UserId is null)
             {
                 logger.LogWarning("Unauthenticated user attempted to execute Logout on device: {id}", request.DeviceId);
-                ApplicationResult.Failure(new Unauthorized("Unauthorized"));
+                ApplicationResult.Failure(new Unauthorized("Forbidden"));
             }
 
             var session = await sessionsRepository.GetActiveByDeviceId(request.DeviceId, cancellationToken);

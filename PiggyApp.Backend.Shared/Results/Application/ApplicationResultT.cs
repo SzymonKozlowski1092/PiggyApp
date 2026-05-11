@@ -18,3 +18,4 @@ namespace PiggyApp.Backend.Shared.Results.Application
             new ApplicationResult<T>(false, default, error);
     }
 }
+ 
