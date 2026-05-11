@@ -20,7 +20,7 @@ using PiggyApp.Identity.Infrastructure.Services;
 using PiggyApp.Identity.Infrastructure.Services.Authentication;
 using PiggyApp.Identity.Infrastructure.Services.Email;
 using PiggyApp.Identity.Infrastructure.Services.Security;
-using System.Text;
+using System.Security.Cryptography;
 
 namespace PiggyApp.Identity.Infrastructure.Extensions
 {
@@ -131,6 +131,12 @@ namespace PiggyApp.Identity.Infrastructure.Extensions
             services.Configure<JwtOptions>(configuration.GetSection("Jwt"));
             
             var jwtOptions = (configuration.GetSection("Jwt")).Get<JwtOptions>();
+            
+            var rsa = RSA.Create();
+            rsa.ImportFromPem(File.ReadAllText(jwtOptions!.PublicKeyPath).ToCharArray());
+
+            var key = new RsaSecurityKey(rsa);
+
             services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 .AddJwtBearer(options =>
                 {
@@ -143,8 +149,7 @@ namespace PiggyApp.Identity.Infrastructure.Extensions
                         ValidAudience = jwtOptions.Audience,
 
                         ValidateIssuerSigningKey = true,
-                        IssuerSigningKey = new SymmetricSecurityKey(
-                            Encoding.UTF8.GetBytes(jwtOptions.SecretKey)),
+                        IssuerSigningKey = key,
 
                         ValidateLifetime = true,
                         ClockSkew = TimeSpan.Zero
@@ -172,8 +177,6 @@ namespace PiggyApp.Identity.Infrastructure.Extensions
             services.AddScoped<IRefreshTokenService, RefreshTokenService>();
             services.AddScoped<IAuthTokensConfiguration, AuthTokensConfiguration>();
             services.AddScoped<IUserContext, UserContext>();
-
-            
         }
 
         private static void RegisterRepositories(IServiceCollection services)
