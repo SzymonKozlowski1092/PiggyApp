@@ -12,8 +12,8 @@ using PiggyApp.Identity.Infrastructure.Persistence;
 namespace PiggyApp.Identity.Infrastructure.Migrations
 {
     [DbContext(typeof(IdentityDbContext))]
-    [Migration("20260424193659_DeleteWrongIndexOnVerificationCodesConfig")]
-    partial class DeleteWrongIndexOnVerificationCodesConfig
+    [Migration("20260512221059_InitBaseDomainModel")]
+    partial class InitBaseDomainModel
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -24,93 +24,6 @@ namespace PiggyApp.Identity.Infrastructure.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
-
-            modelBuilder.Entity("PiggyApp.Identity.Domain.Entities.Currency", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Code")
-                        .IsRequired()
-                        .HasMaxLength(3)
-                        .HasColumnType("nvarchar(3)");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(450)");
-
-                    b.Property<string>("Symbol")
-                        .HasMaxLength(6)
-                        .HasColumnType("nvarchar(6)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Code")
-                        .IsUnique();
-
-                    b.HasIndex("Name")
-                        .IsUnique();
-
-                    b.ToTable("Currencies");
-                });
-
-            modelBuilder.Entity("PiggyApp.Identity.Domain.Entities.Language", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Code")
-                        .IsRequired()
-                        .HasMaxLength(2)
-                        .HasColumnType("nvarchar(2)");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(450)");
-
-                    b.Property<string>("NativeName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Code")
-                        .IsUnique();
-
-                    b.HasIndex("Name")
-                        .IsUnique();
-
-                    b.ToTable("Languages");
-                });
-
-            modelBuilder.Entity("PiggyApp.Identity.Domain.Entities.Person", b =>
-                {
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateOnly>("DateOfBirth")
-                        .HasColumnType("date");
-
-                    b.Property<string>("FirstName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("LastName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("UserId");
-
-                    b.ToTable("Persons");
-                });
 
             modelBuilder.Entity("PiggyApp.Identity.Domain.Entities.Session", b =>
                 {
@@ -206,43 +119,6 @@ namespace PiggyApp.Identity.Infrastructure.Migrations
                     b.ToTable("Users");
                 });
 
-            modelBuilder.Entity("PiggyApp.Identity.Domain.Entities.UserPreferences", b =>
-                {
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<int>("CurrencyId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("LanguageId")
-                        .HasColumnType("int");
-
-                    b.HasKey("UserId");
-
-                    b.HasIndex("CurrencyId");
-
-                    b.HasIndex("LanguageId");
-
-                    b.ToTable("UserPreferences");
-                });
-
-            modelBuilder.Entity("PiggyApp.Identity.Domain.Entities.UserProfile", b =>
-                {
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("AvatarUrl")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Username")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("UserId");
-
-                    b.ToTable("UserProfiles");
-                });
-
             modelBuilder.Entity("PiggyApp.Identity.Domain.Entities.VerificationCode", b =>
                 {
                     b.Property<Guid>("Id")
@@ -301,17 +177,14 @@ namespace PiggyApp.Identity.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("VerificationCodeTypes");
-                });
 
-            modelBuilder.Entity("PiggyApp.Identity.Domain.Entities.Person", b =>
-                {
-                    b.HasOne("PiggyApp.Identity.Domain.Entities.User", "User")
-                        .WithOne("Person")
-                        .HasForeignKey("PiggyApp.Identity.Domain.Entities.Person", "UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("User");
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            MaxAttempts = 3,
+                            Name = "EmailConfirmation"
+                        });
                 });
 
             modelBuilder.Entity("PiggyApp.Identity.Domain.Entities.Session", b =>
@@ -319,44 +192,6 @@ namespace PiggyApp.Identity.Infrastructure.Migrations
                     b.HasOne("PiggyApp.Identity.Domain.Entities.User", "User")
                         .WithMany("Sessions")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("PiggyApp.Identity.Domain.Entities.UserPreferences", b =>
-                {
-                    b.HasOne("PiggyApp.Identity.Domain.Entities.Currency", "Currency")
-                        .WithMany()
-                        .HasForeignKey("CurrencyId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("PiggyApp.Identity.Domain.Entities.Language", "Language")
-                        .WithMany()
-                        .HasForeignKey("LanguageId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("PiggyApp.Identity.Domain.Entities.User", "User")
-                        .WithOne("Preferences")
-                        .HasForeignKey("PiggyApp.Identity.Domain.Entities.UserPreferences", "UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Currency");
-
-                    b.Navigation("Language");
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("PiggyApp.Identity.Domain.Entities.UserProfile", b =>
-                {
-                    b.HasOne("PiggyApp.Identity.Domain.Entities.User", "User")
-                        .WithOne("Profile")
-                        .HasForeignKey("PiggyApp.Identity.Domain.Entities.UserProfile", "UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -384,15 +219,6 @@ namespace PiggyApp.Identity.Infrastructure.Migrations
 
             modelBuilder.Entity("PiggyApp.Identity.Domain.Entities.User", b =>
                 {
-                    b.Navigation("Person")
-                        .IsRequired();
-
-                    b.Navigation("Preferences")
-                        .IsRequired();
-
-                    b.Navigation("Profile")
-                        .IsRequired();
-
                     b.Navigation("Sessions");
                 });
 #pragma warning restore 612, 618

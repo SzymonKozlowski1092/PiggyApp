@@ -17,7 +17,7 @@ namespace PiggyApp.UserProfile.Domain.Errors
                 DomainErrorType.Validation);
 
             public static DomainError DateOfBirthValidationError(DomainError dateOfBirthError) => new DomainError(
-                $"Person.DateOfBirth.{dateOfBirthError.Code}",
+                $"Person.{dateOfBirthError.Code}",
                 $"Validation error in Person: {dateOfBirthError.Message}",
                 DomainErrorType.Validation);
         }

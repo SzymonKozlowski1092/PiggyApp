@@ -9,7 +9,7 @@ namespace PiggyApp.Identity.Infrastructure.Persistence.EntitiesConfig
         private static IEnumerable<VerificationCodeType> GetDefaultVerificationCodeTypes() =>
             new List<VerificationCodeType>
             {
-                new VerificationCodeType { Name = "EmailConfirmation", MaxAttempts = 3 },
+                new VerificationCodeType { Id = 1, Name = "EmailConfirmation", MaxAttempts = 3 },
             };
 
         public void Configure(EntityTypeBuilder<VerificationCodeType> builder)

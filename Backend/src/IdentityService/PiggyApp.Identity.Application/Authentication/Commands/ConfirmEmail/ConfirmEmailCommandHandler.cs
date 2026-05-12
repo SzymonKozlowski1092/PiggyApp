@@ -7,8 +7,8 @@ using PiggyApp.Identity.Application.Authentication.Commands.ConfirmEmail;
 using PiggyApp.Identity.Application.Authentication.Dtos;
 using PiggyApp.Identity.Domain.Constants;
 using PiggyApp.Identity.Domain.Repositories;
-using PiggyApp.Backend.Shared.Results.Application.Errors;
 using PiggyApp.Backend.Shared.Results;
+using PiggyApp.Backend.Shared.Results.Errors;
 
 internal class ConfirmEmailCommandHandler(
     IUsersRepository userRepository,

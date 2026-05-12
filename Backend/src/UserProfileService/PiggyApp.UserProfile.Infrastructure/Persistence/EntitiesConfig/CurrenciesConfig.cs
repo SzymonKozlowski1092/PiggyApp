@@ -9,21 +9,34 @@ namespace PiggyApp.UserProfile.Infrastructure.Persistence.EntitiesConfig
         private static IEnumerable<Currency> GetDefaultCurrencies() =>
             new List<Currency>
             {
-                new Currency { Name = "Polish złoty", Code = "PLN", Symbol = "zł" },
-                new Currency { Name = "US Dollar", Code = "USD", Symbol = "$" },
-                new Currency { Name = "Euro", Code = "EUR", Symbol = "€" },
-                new Currency { Name = "British Pound", Code = "GBP", Symbol = "£" },
-                new Currency { Name = "Japanese Yen", Code = "JPY", Symbol = "¥" },
+                Currency.CreateSeed(1, "PLN", "Polish złoty", "zł"),
+                Currency.CreateSeed(2, "USD", "US Dollar", "$"),
+                Currency.CreateSeed(3, "EUR", "Euro", "€"),
+                Currency.CreateSeed(4, "GBP", "British Pound", "£"),
+                Currency.CreateSeed(5, "JPY", "Japanese Yen", "¥"),
             };
 
         public void Configure(EntityTypeBuilder<Currency> builder)
         {
-            builder.Property(c => c.Code).HasMaxLength(3);
-            builder.HasIndex(c => c.Code).IsUnique();
+            builder.HasKey(x => x.Id);
 
-            builder.HasIndex(c => c.Name).IsUnique();
+            builder.Property(x => x.Id)
+                .ValueGeneratedNever();
 
-            builder.Property(c => c.Symbol).HasMaxLength(6);
+            builder.Property(x => x.Code)
+                .HasMaxLength(3)
+                .IsRequired();
+
+            builder.HasIndex(x => x.Code)
+                .IsUnique();
+
+            builder.Property(x => x.Name)
+                .HasMaxLength(100)
+                .IsRequired();
+
+            builder.Property(x => x.Symbol)
+                .HasMaxLength(10)
+                .IsRequired(false);
 
             builder.HasData(GetDefaultCurrencies());
         }
