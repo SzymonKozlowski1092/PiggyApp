@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
-using PiggyApp.Backend.Shared.Results.Application.Errors;
-using PiggyApp.Backend.Shared.Results.Application.Errors.Abstractions;
+using PiggyApp.Backend.Shared.Results.Errors;
+using PiggyApp.Backend.Shared.Results.Errors.Abstractions;
 using System.Net;
 
 namespace PiggyApp.Identity.API.Extensions

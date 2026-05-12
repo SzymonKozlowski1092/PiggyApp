@@ -1,8 +1,8 @@
 ﻿using FluentValidation;
 using MediatR;
-using PiggyApp.Backend.Shared.Results.Application;
-using PiggyApp.Backend.Shared.Results.Application.Errors;
-using PiggyApp.Backend.Shared.Results.Application.Errors.Abstractions;
+using PiggyApp.Backend.Shared.Results;
+using PiggyApp.Backend.Shared.Results.Errors;
+using PiggyApp.Backend.Shared.Results.Errors.Abstractions;
 
 namespace PiggyApp.Identity.Application.Common.Behaviors
 {

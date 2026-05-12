@@ -5,7 +5,7 @@ using PiggyApp.Identity.Infrastructure.Persistence;
 
 namespace PiggyApp.Identity.Infrastructure.Repository
 {
-    internal class VerificationCodesRepository(PiggyAppDbContext dbContext) : IVerificationCodesRepository
+    internal class VerificationCodesRepository(IdentityDbContext dbContext) : IVerificationCodesRepository
     {
         public async Task<VerificationCode?> GetByIdAsync(Guid id, CancellationToken ct) =>
             await dbContext.VerificationCodes.FirstOrDefaultAsync(vc => id == vc.Id, ct);

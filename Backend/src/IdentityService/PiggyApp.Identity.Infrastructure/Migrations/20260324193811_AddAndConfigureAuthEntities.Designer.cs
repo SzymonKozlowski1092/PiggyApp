@@ -11,7 +11,7 @@ using PiggyApp.Identity.Infrastructure.Persistence;
 
 namespace PiggyApp.Identity.Infrastructure.Migrations
 {
-    [DbContext(typeof(PiggyAppDbContext))]
+    [DbContext(typeof(IdentityDbContext))]
     [Migration("20260324193811_AddAndConfigureAuthEntities")]
     partial class AddAndConfigureAuthEntities
     {

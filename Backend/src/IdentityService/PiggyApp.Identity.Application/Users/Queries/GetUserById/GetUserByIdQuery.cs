@@ -1,5 +1,5 @@
 ﻿using MediatR;
-using PiggyApp.Backend.Shared.Results.Application;
+using PiggyApp.Backend.Shared.Results;
 using PiggyApp.Identity.Application.Users.Dtos;
 
 namespace PiggyApp.Identity.Application.Users.Queries.GetUserById

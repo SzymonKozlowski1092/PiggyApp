@@ -10,7 +10,7 @@ using PiggyApp.Identity.Infrastructure.Persistence;
 
 namespace PiggyApp.Identity.Infrastructure.Migrations
 {
-    [DbContext(typeof(PiggyAppDbContext))]
+    [DbContext(typeof(IdentityDbContext))]
     partial class PiggyAppDbContextModelSnapshot : ModelSnapshot
     {
         protected override void BuildModel(ModelBuilder modelBuilder)

@@ -1,6 +1,6 @@
 ﻿using MediatR;
 using PiggyApp.Identity.Application.Authentication.Dtos;
-using PiggyApp.Backend.Shared.Results.Application;
+using PiggyApp.Backend.Shared.Results;
 
 namespace PiggyApp.Identity.Application.Authentication.Commands.SendEmailVerification
 {

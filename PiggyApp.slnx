@@ -1,19 +1,27 @@
 <Solution>
   <Folder Name="/Backend/" />
-  <Folder Name="/Backend/src/">
-    <Project Path="PiggyApp.Backend.Shared/PiggyApp.Backend.Shared.csproj" Id="335b9e51-80d4-4a0b-a32a-20c636b80058" />
-  </Folder>
+  <Folder Name="/Backend/src/" />
   <Folder Name="/Backend/src/IdentityService/">
     <Project Path="Backend/src/IdentityService/PiggyApp.Identity.API/PiggyApp.Identity.API.csproj" />
     <Project Path="Backend/src/IdentityService/PiggyApp.Identity.Application/PiggyApp.Identity.Application.csproj" />
     <Project Path="Backend/src/IdentityService/PiggyApp.Identity.Domain/PiggyApp.Identity.Domain.csproj" />
     <Project Path="Backend/src/IdentityService/PiggyApp.Identity.Infrastructure/PiggyApp.Identity.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/Backend/src/Shared/">
+    <Project Path="Backend/src/Shared/PiggyApp.Backend.Shared.Domain/PiggyApp.Backend.Shared.Domain.csproj" Id="a4c22527-f383-4959-b157-864e05db5792" />
+    <Project Path="Backend/src/Shared/PiggyApp.Backend.Shared/PiggyApp.Backend.Shared.csproj" />
+  </Folder>
   <Folder Name="/Backend/src/ThreadsService/">
     <Project Path="Backend/src/ThreadsService/PiggyApp.Threads.API/PiggyApp.Threads.API.csproj" Id="d3cf41fe-8cd1-49b6-b21f-4f49d1994e1a" />
     <Project Path="Backend/src/ThreadsService/PiggyApp.Threads.Application/PiggyApp.Threads.Application.csproj" Id="a4a16db9-ee7e-47cf-ac44-b50b33892d2a" />
     <Project Path="Backend/src/ThreadsService/PiggyApp.Threads.Domain/PiggyApp.Threads.Domain.csproj" Id="cb5d1708-425a-41e6-b14c-e60b74111876" />
     <Project Path="Backend/src/ThreadsService/PiggyApp.Threads.Infrastructure/PiggyApp.Threads.Infrastructure.csproj" Id="fceccff0-12a3-44d8-b706-78d80215b58d" />
+  </Folder>
+  <Folder Name="/Backend/src/UserProfileService/">
+    <Project Path="Backend/src/UserProfileService/PiggyApp.UserProfile.API/PiggyApp.UserProfile.API.csproj" Id="52d6e12b-64d7-469a-a1c7-f7f553f6c5c8" />
+    <Project Path="Backend/src/UserProfileService/PiggyApp.UserProfile.Application/PiggyApp.UserProfile.Application.csproj" Id="7b7a1df1-d41a-44ec-a8b2-250635eac9e1" />
+    <Project Path="Backend/src/UserProfileService/PiggyApp.UserProfile.Domain/PiggyApp.UserProfile.Domain.csproj" Id="0b6d321b-220f-4a5a-ad38-17f45928c553" />
+    <Project Path="Backend/src/UserProfileService/PiggyApp.UserProfile.Infrastructure/PiggyApp.UserProfile.Infrastructure.csproj" Id="0700210e-6a0f-4976-88ff-b6a1398f775e" />
   </Folder>
   <Folder Name="/Backend/tests/" />
   <Folder Name="/Frontend/" />

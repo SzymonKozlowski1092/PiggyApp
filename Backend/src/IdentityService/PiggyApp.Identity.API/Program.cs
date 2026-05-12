@@ -24,7 +24,7 @@ namespace PiggyApp.Identity.API
 
             using (var scope = app.Services.CreateScope())
             {
-                var dbContext = scope.ServiceProvider.GetRequiredService<PiggyAppDbContext>();
+                var dbContext = scope.ServiceProvider.GetRequiredService<IdentityDbContext>();
                 dbContext.Database.Migrate();
             }
 

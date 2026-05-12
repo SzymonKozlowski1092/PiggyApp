@@ -6,11 +6,11 @@ namespace PiggyApp.Identity.Domain.Entities
     {
         public Guid Id { get; set; }
         
-        public required string Email { get; set; }
+        public string Email { get; set; } = string.Empty;
         public DateTimeOffset? EmailVerifiedAt { get; set; }
 
-        public required string PasswordHash { get; set; }
-        
+        public string PasswordHash { get; set; } = string.Empty;
+
         public AccountStatus Status { get; set; } = AccountStatus.Inactive;
 
         public DateTimeOffset? LastLogin { get; set; }
@@ -20,9 +20,6 @@ namespace PiggyApp.Identity.Domain.Entities
         public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
         public DateTimeOffset? DeletedAt { get; set; }
 
-        public Person Person { get; set; } = null!;
-        public UserProfile Profile { get; set; } = null!;
-        public UserPreferences Preferences { get; set; } = null!;
         public ICollection<Session> Sessions { get; set; } = new List<Session>();
 
     }

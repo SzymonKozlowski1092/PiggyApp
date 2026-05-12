@@ -6,9 +6,17 @@ namespace PiggyApp.Identity.Infrastructure.Persistence.EntitiesConfig
 {
     internal sealed class VerificationCodeTypesConfig : IEntityTypeConfiguration<VerificationCodeType>
     {
+        private static IEnumerable<VerificationCodeType> GetDefaultVerificationCodeTypes() =>
+            new List<VerificationCodeType>
+            {
+                new VerificationCodeType { Name = "EmailConfirmation", MaxAttempts = 3 },
+            };
+
         public void Configure(EntityTypeBuilder<VerificationCodeType> builder)
         {
             builder.HasIndex(vct => vct.Name).IsUnique();
+
+            builder.HasData(GetDefaultVerificationCodeTypes());
         }
     }
 }
