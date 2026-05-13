@@ -1,9 +1,9 @@
-﻿using PiggyApp.Backend.Shared.Domain.Results;
-using PiggyApp.Backend.Shared.Domain.Results.Errors;
-using PiggyApp.Backend.Shared.Results.Errors;
-using PiggyApp.Backend.Shared.Results.Errors.Abstractions;
+﻿using PiggyApp.Backend.Shared.Application.Domain.Results;
+using PiggyApp.Backend.Shared.Application.Domain.Results.Errors;
+using PiggyApp.Backend.Shared.Application.Results.Errors;
+using PiggyApp.Backend.Shared.Application.Results.Errors.Abstractions;
 
-namespace PiggyApp.Backend.Shared.Results
+namespace PiggyApp.Backend.Shared.Application.Results
 {
     public static class DomainResultMapper
     {

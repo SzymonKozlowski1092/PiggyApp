@@ -1,8 +1,8 @@
 ﻿using AutoMapper;
 using MediatR;
 using Microsoft.Extensions.Logging;
-using PiggyApp.Backend.Shared.Results;
-using PiggyApp.Backend.Shared.Results.Errors;
+using PiggyApp.Backend.Shared.Application.Results;
+using PiggyApp.Backend.Shared.Application.Results.Errors;
 using PiggyApp.Identity.Application.Users.Dtos;
 using PiggyApp.Identity.Domain.Repositories;
 

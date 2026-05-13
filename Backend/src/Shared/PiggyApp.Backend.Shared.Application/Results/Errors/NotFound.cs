@@ -1,6 +1,6 @@
-﻿using PiggyApp.Backend.Shared.Results.Errors.Abstractions;
+﻿using PiggyApp.Backend.Shared.Application.Results.Errors.Abstractions;
 
-namespace PiggyApp.Backend.Shared.Results.Errors
+namespace PiggyApp.Backend.Shared.Application.Results.Errors
 {
     public sealed class NotFound : ApplicationErrorBase
     {

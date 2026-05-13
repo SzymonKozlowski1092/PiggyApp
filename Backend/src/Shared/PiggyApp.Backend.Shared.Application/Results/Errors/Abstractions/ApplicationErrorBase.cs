@@ -1,4 +1,4 @@
-﻿namespace PiggyApp.Backend.Shared.Results.Errors.Abstractions
+﻿namespace PiggyApp.Backend.Shared.Application.Results.Errors.Abstractions
 {
     public abstract class ApplicationErrorBase : IApplicationError
     {

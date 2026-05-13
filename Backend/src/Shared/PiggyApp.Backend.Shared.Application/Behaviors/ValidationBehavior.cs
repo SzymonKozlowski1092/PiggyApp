@@ -1,10 +1,10 @@
 ﻿using FluentValidation;
 using MediatR;
-using PiggyApp.Backend.Shared.Results;
-using PiggyApp.Backend.Shared.Results.Errors;
-using PiggyApp.Backend.Shared.Results.Errors.Abstractions;
+using PiggyApp.Backend.Shared.Application.Results;
+using PiggyApp.Backend.Shared.Application.Results.Errors;
+using PiggyApp.Backend.Shared.Application.Results.Errors.Abstractions;
 
-namespace PiggyApp.Identity.Application.Common.Behaviors
+namespace PiggyApp.Backend.Shared.Application.Behaviors
 {
     public class ValidationBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
         where TRequest : notnull

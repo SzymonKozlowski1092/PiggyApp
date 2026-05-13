@@ -1,14 +1,14 @@
 ﻿using MediatR;
 using Microsoft.Extensions.Logging;
-using PiggyApp.Identity.Application.Abstractions;
 using PiggyApp.Identity.Application.Abstractions.Persistence;
 using PiggyApp.Identity.Application.Abstractions.Security;
 using PiggyApp.Identity.Application.Authentication.Commands.ConfirmEmail;
 using PiggyApp.Identity.Application.Authentication.Dtos;
 using PiggyApp.Identity.Domain.Constants;
 using PiggyApp.Identity.Domain.Repositories;
-using PiggyApp.Backend.Shared.Results;
-using PiggyApp.Backend.Shared.Results.Errors;
+using PiggyApp.Backend.Shared.Application.Results;
+using PiggyApp.Backend.Shared.Application.Results.Errors;
+using PiggyApp.Backend.Shared.Application.Services.Abstractions;
 
 internal class ConfirmEmailCommandHandler(
     IUsersRepository userRepository,

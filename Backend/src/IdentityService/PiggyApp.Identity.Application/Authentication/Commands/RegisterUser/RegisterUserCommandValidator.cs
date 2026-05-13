@@ -1,5 +1,5 @@
 ﻿using FluentValidation;
-using PiggyApp.Identity.Application.Abstractions;
+using PiggyApp.Backend.Shared.Application.Services.Abstractions;
 
 namespace PiggyApp.Identity.Application.Authentication.Commands.RegisterUser
 {

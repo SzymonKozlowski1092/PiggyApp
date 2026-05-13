@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using PiggyApp.Backend.Shared.Infrastructure.Extensions;
 using PiggyApp.Identity.API.Extensions;
 using PiggyApp.Identity.API.Middlewares;
 using PiggyApp.Identity.Application.Extensions;
@@ -18,6 +19,8 @@ namespace PiggyApp.Identity.API
 
             builder.Services.AddApplication();
             builder.Services.AddInfrastructure(builder.Configuration, builder.Environment);
+            builder.Services.AddSharedInfrastructure();
+
             builder.AddPresentation();
 
             var app = builder.Build();

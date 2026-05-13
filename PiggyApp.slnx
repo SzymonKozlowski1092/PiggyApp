@@ -8,8 +8,9 @@
     <Project Path="Backend/src/IdentityService/PiggyApp.Identity.Infrastructure/PiggyApp.Identity.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/Backend/src/Shared/">
+    <Project Path="Backend/src/Shared/PiggyApp.Backend.Shared.Application/PiggyApp.Backend.Shared.Application.csproj" Id="d0496e8c-520c-494c-838d-d0c8524ca69c" />
     <Project Path="Backend/src/Shared/PiggyApp.Backend.Shared.Domain/PiggyApp.Backend.Shared.Domain.csproj" Id="a4c22527-f383-4959-b157-864e05db5792" />
-    <Project Path="Backend/src/Shared/PiggyApp.Backend.Shared/PiggyApp.Backend.Shared.csproj" />
+    <Project Path="Backend/src/Shared/PiggyApp.Backend.Shared.Infrastructure/PiggyApp.Backend.Shared.Infrastructure.csproj" Id="fab9a4d5-b91d-4ff5-8791-d843ebb35301" />
   </Folder>
   <Folder Name="/Backend/src/ThreadsService/">
     <Project Path="Backend/src/ThreadsService/PiggyApp.Threads.API/PiggyApp.Threads.API.csproj" Id="d3cf41fe-8cd1-49b6-b21f-4f49d1994e1a" />

@@ -1,5 +1,5 @@
 ﻿using MediatR;
-using PiggyApp.Backend.Shared.Results;
+using PiggyApp.Backend.Shared.Application.Results;
 
 namespace PiggyApp.Identity.Application.Authentication.Commands.Logout
 {

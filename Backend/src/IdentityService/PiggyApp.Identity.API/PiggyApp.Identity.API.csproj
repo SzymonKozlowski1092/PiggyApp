@@ -18,6 +18,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\Shared\PiggyApp.Backend.Shared.Application\PiggyApp.Backend.Shared.Application.csproj" />
+    <ProjectReference Include="..\..\Shared\PiggyApp.Backend.Shared.Infrastructure\PiggyApp.Backend.Shared.Infrastructure.csproj" />
     <ProjectReference Include="..\PiggyApp.Identity.Application\PiggyApp.Identity.Application.csproj" />
     <ProjectReference Include="..\PiggyApp.Identity.Infrastructure\PiggyApp.Identity.Infrastructure.csproj" />
   </ItemGroup>

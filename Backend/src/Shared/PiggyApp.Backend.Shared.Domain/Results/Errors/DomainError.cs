@@ -1,4 +1,4 @@
-﻿namespace PiggyApp.Backend.Shared.Domain.Results.Errors
+﻿namespace PiggyApp.Backend.Shared.Application.Domain.Results.Errors
 {
     public sealed record DomainError(
         string Code,

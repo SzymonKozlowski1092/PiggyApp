@@ -1,4 +1,4 @@
-﻿using PiggyApp.Backend.Shared.Domain.Results;
+﻿using PiggyApp.Backend.Shared.Application.Domain.Results;
 using PiggyApp.UserProfile.Domain.Errors;
 
 namespace PiggyApp.UserProfile.Domain.ValueObjects
@@ -35,6 +35,13 @@ namespace PiggyApp.UserProfile.Domain.ValueObjects
             if(lastName.Length > 100)
             {
                 return DomainResult<FullName>.Failure(DomainErrors.FullName.LastNameTooLong());
+            }
+            if (firstName.Any(@char => !char.IsLetter(@char))) { 
+                return DomainResult<FullName>.Failure(DomainErrors.FullName.FirstNameInvalidCharacters());
+            }
+            if(lastName.Any(@char => !char.IsLetter(@char)))
+            {
+                return DomainResult<FullName>.Failure(DomainErrors.FullName.LastNameInvalidCharacters());
             }
 
             return DomainResult<FullName>.Success(new FullName(firstName, lastName));

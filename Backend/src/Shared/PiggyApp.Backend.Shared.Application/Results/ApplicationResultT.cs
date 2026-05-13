@@ -1,6 +1,6 @@
-﻿using PiggyApp.Backend.Shared.Results.Errors.Abstractions;
+﻿using PiggyApp.Backend.Shared.Application.Results.Errors.Abstractions;
 
-namespace PiggyApp.Backend.Shared.Results
+namespace PiggyApp.Backend.Shared.Application.Results
 {
     public sealed class ApplicationResult<T> : ApplicationResult
     {
