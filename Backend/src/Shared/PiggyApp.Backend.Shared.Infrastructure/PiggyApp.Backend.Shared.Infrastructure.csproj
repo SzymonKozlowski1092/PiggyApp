@@ -7,6 +7,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Grpc.Core.Api" Version="2.80.0" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\PiggyApp.Backend.Shared.Application\PiggyApp.Backend.Shared.Application.csproj" />
   </ItemGroup>
 

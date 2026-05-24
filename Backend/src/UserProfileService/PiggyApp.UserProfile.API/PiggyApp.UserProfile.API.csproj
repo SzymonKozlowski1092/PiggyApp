@@ -13,15 +13,15 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="10.1.7" />
+    <PackageReference Include="Swashbuckle.AspNetCore.Swagger" Version="10.1.7" />
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\PiggyApp.ServiceDefaults\PiggyApp.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\..\Shared\PiggyApp.Backend.Shared.API\PiggyApp.Backend.Shared.API.csproj" />
     <ProjectReference Include="..\PiggyApp.UserProfile.Application\PiggyApp.UserProfile.Application.csproj" />
     <ProjectReference Include="..\PiggyApp.UserProfile.Infrastructure\PiggyApp.UserProfile.Infrastructure.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Controllers\" />
   </ItemGroup>
 
 </Project>

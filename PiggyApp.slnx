@@ -1,6 +1,9 @@
 <Solution>
   <Folder Name="/Backend/" />
-  <Folder Name="/Backend/src/" />
+  <Folder Name="/Backend/src/">
+    <Project Path="Backend/src/PiggyApp.AppHost/PiggyApp.AppHost.csproj" Id="c22b730f-52dc-4ae4-a4fa-957f21e6b8f6" />
+    <Project Path="Backend/src/PiggyApp.ServiceDefaults/PiggyApp.ServiceDefaults.csproj" />
+  </Folder>
   <Folder Name="/Backend/src/IdentityService/">
     <Project Path="Backend/src/IdentityService/PiggyApp.Identity.API/PiggyApp.Identity.API.csproj" />
     <Project Path="Backend/src/IdentityService/PiggyApp.Identity.Application/PiggyApp.Identity.Application.csproj" />
@@ -8,6 +11,7 @@
     <Project Path="Backend/src/IdentityService/PiggyApp.Identity.Infrastructure/PiggyApp.Identity.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/Backend/src/Shared/">
+    <Project Path="Backend/src/Shared/PiggyApp.Backend.Shared.API/PiggyApp.Backend.Shared.API.csproj" Id="6da73b34-6769-4867-bc81-370bc31248fb" />
     <Project Path="Backend/src/Shared/PiggyApp.Backend.Shared.Application/PiggyApp.Backend.Shared.Application.csproj" Id="d0496e8c-520c-494c-838d-d0c8524ca69c" />
     <Project Path="Backend/src/Shared/PiggyApp.Backend.Shared.Domain/PiggyApp.Backend.Shared.Domain.csproj" Id="a4c22527-f383-4959-b157-864e05db5792" />
     <Project Path="Backend/src/Shared/PiggyApp.Backend.Shared.Infrastructure/PiggyApp.Backend.Shared.Infrastructure.csproj" Id="fab9a4d5-b91d-4ff5-8791-d843ebb35301" />

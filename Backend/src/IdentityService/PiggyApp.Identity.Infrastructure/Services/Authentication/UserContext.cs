@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Http;
-using PiggyApp.Identity.Application.Abstractions.Authentication;
+using PiggyApp.Backend.Shared.Application.Abstractions.Auth;
 using System.Security.Claims;
 
 namespace PiggyApp.Identity.Infrastructure.Services.Authentication
@@ -26,5 +26,24 @@ namespace PiggyApp.Identity.Infrastructure.Services.Authentication
 
         public string Email =>
             httpContextAccessor.HttpContext?.User?.FindFirst(ClaimTypes.Email)?.Value!;
+
+        public string? AccessToken
+        {
+            get
+            {
+                var authorizationHeader = httpContextAccessor.HttpContext?
+                    .Request
+                    .Headers
+                    .Authorization
+                    .ToString();
+                if (string.IsNullOrWhiteSpace(authorizationHeader))
+                    return null;
+
+                if (!authorizationHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+                    return null;
+
+                return authorizationHeader["Bearer ".Length..];
+            }
+        }
     }
 }

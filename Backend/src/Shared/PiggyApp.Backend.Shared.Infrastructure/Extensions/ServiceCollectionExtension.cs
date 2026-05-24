@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
+using PiggyApp.Backend.Shared.Application.Abstractions.Services;
 using PiggyApp.Backend.Shared.Application.Services;
-using PiggyApp.Backend.Shared.Application.Services.Abstractions;
 
 namespace PiggyApp.Backend.Shared.Infrastructure.Extensions
 {

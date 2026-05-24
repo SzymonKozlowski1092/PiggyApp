@@ -1,7 +1,7 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using PiggyApp.Identity.API.Extensions;
+using PiggyApp.Backend.Shared.API.Extensions;
 using PiggyApp.Identity.Application.Authentication.Commands.ConfirmEmail;
 using PiggyApp.Identity.Application.Authentication.Commands.Login;
 using PiggyApp.Identity.Application.Authentication.Commands.Logout;

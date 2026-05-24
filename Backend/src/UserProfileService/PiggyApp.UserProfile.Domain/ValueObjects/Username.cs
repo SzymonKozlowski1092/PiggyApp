@@ -24,7 +24,7 @@ namespace PiggyApp.UserProfile.Domain.ValueObjects
 
             value = value.Trim();
 
-            if (value.Length < 3)
+            if (value.Length < 2)
             {
                 return DomainResult<Username>.Failure(
                     DomainErrors.Username.UsernameTooShort());

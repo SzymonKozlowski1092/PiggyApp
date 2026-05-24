@@ -1,10 +1,11 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
+using Microsoft.Extensions.DependencyInjection;
 using PiggyApp.Backend.Shared.Application.Results.Errors;
 using PiggyApp.Backend.Shared.Application.Results.Errors.Abstractions;
 using System.Net;
 
-namespace PiggyApp.Identity.API.Extensions
+namespace PiggyApp.Backend.Shared.API.Extensions
 {
     public static class ControllerBaseExtensions
     {

@@ -1,4 +1,4 @@
-﻿using PiggyApp.Backend.Shared.Application.Services.Abstractions;
+﻿using PiggyApp.Backend.Shared.Application.Abstractions.Services;
 
 namespace PiggyApp.Backend.Shared.Application.Services
 {

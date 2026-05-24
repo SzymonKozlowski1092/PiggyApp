@@ -6,7 +6,7 @@ using PiggyApp.Identity.Domain.Entities;
 using PiggyApp.Identity.Domain.Repositories;
 using PiggyApp.Backend.Shared.Application.Results;
 using PiggyApp.Backend.Shared.Application.Results.Errors;
-using PiggyApp.Backend.Shared.Application.Services.Abstractions;
+using PiggyApp.Backend.Shared.Application.Abstractions.Services;
 
 namespace PiggyApp.Identity.Application.Authentication.Commands.RegisterUser
 {

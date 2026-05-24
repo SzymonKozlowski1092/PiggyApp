@@ -1,8 +1,8 @@
 ﻿using MediatR;
 using Microsoft.Extensions.Logging;
+using PiggyApp.Backend.Shared.Application.Abstractions.Services;
 using PiggyApp.Backend.Shared.Application.Results;
 using PiggyApp.Backend.Shared.Application.Results.Errors;
-using PiggyApp.Backend.Shared.Application.Services.Abstractions;
 using PiggyApp.Identity.Application.Abstractions.Authentication;
 using PiggyApp.Identity.Application.Abstractions.Persistence;
 using PiggyApp.Identity.Application.Abstractions.Security;

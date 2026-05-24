@@ -168,7 +168,7 @@ namespace PiggyApp.UserProfile.Infrastructure.Migrations
                     b.ToTable("Persons");
                 });
 
-            modelBuilder.Entity("PiggyApp.UserProfile.Domain.Entities.Profile", b =>
+            modelBuilder.Entity("PiggyApp.UserProfile.Domain.Entities.Profiles", b =>
                 {
                     b.Property<Guid>("UserId")
                         .HasColumnType("uniqueidentifier");
@@ -178,7 +178,7 @@ namespace PiggyApp.UserProfile.Infrastructure.Migrations
                         .HasColumnType("nvarchar(3000)")
                         .HasColumnName("AvatarUrl");
 
-                    b.ComplexProperty(typeof(Dictionary<string, object>), "Username", "PiggyApp.UserProfile.Domain.Entities.Profile.Username#Username", b1 =>
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Username", "PiggyApp.UserProfile.Domain.Entities.Profiles.Username#Username", b1 =>
                         {
                             b1.IsRequired();
 

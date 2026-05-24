@@ -1,4 +1,4 @@
-﻿namespace PiggyApp.Backend.Shared.Application.Services.Abstractions
+﻿namespace PiggyApp.Backend.Shared.Application.Abstractions.Services
 {
     public interface IDateTimeProvider
     {

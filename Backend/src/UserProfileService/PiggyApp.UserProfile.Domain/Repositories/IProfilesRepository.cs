@@ -2,8 +2,10 @@
 
 namespace PiggyApp.UserProfile.Domain.Repositories
 {
-    public interface IProfileRepository
+    public interface IProfilesRepository
     {
         Task<Profile?> GetByIdAsync(Guid id, CancellationToken ct = default);
+        Task<bool> ExistsByIdAsync(Guid id, CancellationToken ct = default);
+        Task CreateAsync(Profile profile, CancellationToken ct = default);
     }
 }

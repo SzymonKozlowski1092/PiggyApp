@@ -10,7 +10,7 @@ namespace PiggyApp.UserProfile.Domain.Errors
             {
                 return new DomainError(
                     "Username.TooShort",
-                    "Username must be at least 3 characters long.",
+                    "Username must be at least 2 characters long.",
                     DomainErrorType.Validation);
             }
             public static DomainError UsernameTooLong()

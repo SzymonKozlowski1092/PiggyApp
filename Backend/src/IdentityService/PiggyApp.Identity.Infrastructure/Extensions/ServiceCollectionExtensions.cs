@@ -6,6 +6,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.IdentityModel.Tokens;
+using PiggyApp.Backend.Shared.Application.Abstractions.Auth;
 using PiggyApp.Identity.Application.Abstractions.Authentication;
 using PiggyApp.Identity.Application.Abstractions.Email;
 using PiggyApp.Identity.Application.Abstractions.Persistence;
@@ -23,26 +24,43 @@ namespace PiggyApp.Identity.Infrastructure.Extensions
 {
     public static class ServiceCollectionExtensions
     {
-        public static void AddInfrastructure(this IServiceCollection services, IConfiguration configuration, IWebHostEnvironment environment)
+        public static IHostApplicationBuilder AddInfrastructure(this IHostApplicationBuilder builder)
         {
-            var connectionString = configuration.GetConnectionString("PiggyAppDb");
+            builder.Services.AddDbContext<IdentityDbContext>(options =>
+                options.UseSqlServer(builder.Configuration.GetConnectionString("piggyapp-identity")));
+            builder.EnrichSqlServerDbContext<IdentityDbContext>();
 
-            services.AddDbContext<IdentityDbContext>(options =>
-                options.UseSqlServer(
-                        connectionString));
-
-            services.Configure<EmailSettings>(configuration.GetSection("GmailEmailSettings"));
-            services.Configure<VerificationCodeOptions>(configuration.GetSection("VerificationCodes"));
-            services.Configure<JwtOptions>(configuration.GetSection("Jwt"));
+            builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("GmailEmailSettings"));
+            builder.Services.Configure<VerificationCodeOptions>(builder.Configuration.GetSection("VerificationCodes"));
+            builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
             
-            var jwtOptions = (configuration.GetSection("Jwt")).Get<JwtOptions>();
-            
-            var rsa = RSA.Create();
-            rsa.ImportFromPem(File.ReadAllText(jwtOptions!.PublicKeyPath).ToCharArray());
+            var jwtOptions = (builder.Configuration.GetSection("Jwt")).Get<JwtOptions>() 
+                ?? throw new InvalidOperationException("Missing Jwt configuration.");
 
-            var key = new RsaSecurityKey(rsa);
+            var publicRsa = RSA.Create();
+            publicRsa.ImportFromPem(jwtOptions.PublicKeyPem);
 
-            services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+            var validationKey = new RsaSecurityKey(publicRsa) 
+            {
+                KeyId = jwtOptions.KeyId
+            };
+
+            builder.Services.AddSingleton<SigningCredentials>(_ =>
+            {
+                var privateRsa = RSA.Create();
+                privateRsa.ImportFromPem(jwtOptions.PrivateKeyPem);
+
+                var signingKey = new RsaSecurityKey(privateRsa)
+                {
+                    KeyId = jwtOptions.KeyId
+                };
+
+                return new SigningCredentials(
+                    signingKey,
+                    SecurityAlgorithms.RsaSha256);
+            });
+
+            builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 .AddJwtBearer(options =>
                 {
                     options.TokenValidationParameters = new TokenValidationParameters
@@ -54,33 +72,35 @@ namespace PiggyApp.Identity.Infrastructure.Extensions
                         ValidAudience = jwtOptions.Audience,
 
                         ValidateIssuerSigningKey = true,
-                        IssuerSigningKey = key,
+                        IssuerSigningKey = validationKey,
 
                         ValidateLifetime = true,
                         ClockSkew = TimeSpan.Zero
                     };
                 });
-            services.AddAuthorization();
+            builder.Services.AddAuthorization();
 
-            RegisterRepositories(services);
+            RegisterRepositories(builder.Services);
 
-            if (environment.IsDevelopment())
+            if (builder.Environment.IsDevelopment())
             {
-                services.AddScoped<IEmailSender, MailpitEmailSender>();
+                builder.Services.AddScoped<IEmailSender, MailpitEmailSender>();
             }
             else
             {
-                services.AddScoped<IEmailSender, GmailEmailSender>();
+                builder.Services.AddScoped<IEmailSender, GmailEmailSender>();
             }
             
-            services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
-            services.AddScoped<IPasswordHasherService, PasswordHasherService>();
-            services.AddScoped<IVerificationCodeService, VerificationCodeService>();
-            services.AddScoped<IUnitOfWork, UnitOfWork>();
-            services.AddScoped<IJwtTokenService, JwtTokenService>();
-            services.AddScoped<IRefreshTokenService, RefreshTokenService>();
-            services.AddScoped<IAuthTokensConfiguration, AuthTokensConfiguration>();
-            services.AddScoped<IUserContext, UserContext>();
+            builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
+            builder.Services.AddScoped<IPasswordHasherService, PasswordHasherService>();
+            builder.Services.AddScoped<IVerificationCodeService, VerificationCodeService>();
+            builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+            builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
+            builder.Services.AddScoped<IRefreshTokenService, RefreshTokenService>();
+            builder.Services.AddScoped<IAuthTokensConfiguration, AuthTokensConfiguration>();
+            builder.Services.AddScoped<IUserContext, UserContext>();
+
+            return builder;
         }
 
         private static void RegisterRepositories(IServiceCollection services)
