@@ -1,0 +1,44 @@
+using Projects;
+
+var builder = DistributedApplication.CreateBuilder(args);
+
+var jwtPrivateKey = builder.AddParameter("jwt-private-key-pem", secret: true);
+var jwtPublicKey = builder.AddParameter("jwt-public-key-pem");
+var jwtKeyId = builder.AddParameter("jwt-key-id");
+var jwtIssuer = builder.AddParameter("jwt-issuer", secret: true);
+var jwtAudience = builder.AddParameter("jwt-audience", secret: true);
+
+var sql = builder.AddSqlServer("sql")
+    .WithDataVolume()
+    .WithLifetime(ContainerLifetime.Persistent);
+var identityDb = sql.AddDatabase("piggyapp-identity");
+var userProfileDb = sql.AddDatabase("piggyapp-user-profile");
+
+var mailpit = builder.AddContainer("mailpit", "axllent/mailpit")
+    .WithHttpEndpoint(port: 8025, targetPort: 8025, name: "http")
+    .WithEndpoint(port: 1025, targetPort: 1025, name: "smtp");
+
+var identityApi = builder.AddProject<PiggyApp_Identity_Api>("identity-api")
+    .WithHttpsEndpoint(8080, name: "identity-api")
+    .WithReference(identityDb)
+    .WaitFor(identityDb)
+    .WithEnvironment("Mailpit__Smtp__Host", mailpit.GetEndpoint("smtp").Property(EndpointProperty.Host))
+    .WithEnvironment("Mailpit__Smtp__Port", mailpit.GetEndpoint("smtp").Property(EndpointProperty.Port))
+    .WithEnvironment("Jwt__PrivateKeyPem", jwtPrivateKey)
+    .WithEnvironment("Jwt__PublicKeyPem", jwtPublicKey)
+    .WithEnvironment("Jwt__Issuer", jwtIssuer)
+    .WithEnvironment("Jwt__Audience", jwtAudience)
+    .WithEnvironment("Jwt__KeyId", jwtKeyId)
+    .WaitFor(mailpit);
+
+var userProfileApi = builder.AddProject<PiggyApp_UserProfile_Api>("user-profile-api")
+    .WithHttpsEndpoint(8081, name: "user-profile-api")
+    .WithReference(userProfileDb)
+    .WithReference(identityApi)
+    .WithEnvironment("Jwt__PublicKeyPem", jwtPublicKey)
+    .WithEnvironment("Jwt__Issuer", jwtIssuer)
+    .WithEnvironment("Jwt__Audience", jwtAudience)
+    .WaitFor(userProfileDb)
+    .WaitFor(identityApi);
+
+builder.Build().Run();

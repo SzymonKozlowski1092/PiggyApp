@@ -1,19 +1,17 @@
-﻿using AutoMapper;
-using MediatR;
+﻿using MediatR;
 using Microsoft.Extensions.Logging;
-using PiggyApp.Identity.Application.Abstractions;
 using PiggyApp.Identity.Application.Abstractions.Persistence;
 using PiggyApp.Identity.Application.Abstractions.Security;
-using PiggyApp.Backend.Shared.Results.ApplicationErrors.Errors;
 using PiggyApp.Identity.Domain.Entities;
 using PiggyApp.Identity.Domain.Repositories;
-using PiggyApp.Backend.Shared.Results.Application;
+using PiggyApp.Backend.Shared.Application.Results;
+using PiggyApp.Backend.Shared.Application.Results.Errors;
+using PiggyApp.Backend.Shared.Application.Abstractions.Services;
 
 namespace PiggyApp.Identity.Application.Authentication.Commands.RegisterUser
 {
     public sealed class RegisterUserCommandHandler(
         ILogger<RegisterUserCommandHandler> logger,
-        IMapper mapper,
         IUsersRepository usersRepository,
         IUnitOfWork unitOfWork,
         IDateTimeProvider dateTimeProvider,
@@ -28,8 +26,10 @@ namespace PiggyApp.Identity.Application.Authentication.Commands.RegisterUser
             }
 
             logger.LogInformation("Creating user with email {Email}", request.Email);
-            
-            var user = mapper.Map<User>(request);
+
+            var user = new User();
+
+            user.Email = request.Email;
             user.PasswordHash = passwordHasher.Hash(user, request.Password);
             user.CreatedAt = dateTimeProvider.UtcNow;
             user.UpdatedAt = dateTimeProvider.UtcNow;

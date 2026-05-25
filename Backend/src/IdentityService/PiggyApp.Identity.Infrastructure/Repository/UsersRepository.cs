@@ -5,7 +5,7 @@ using PiggyApp.Identity.Infrastructure.Persistence;
 
 namespace PiggyApp.Identity.Infrastructure.Repository
 {
-    internal sealed class UsersRepository(PiggyAppDbContext dbContext) : IUsersRepository
+    internal sealed class UsersRepository(IdentityDbContext dbContext) : IUsersRepository
     {
         public async Task<User?> GetByIdAsync(Guid id, CancellationToken ct) =>
             await dbContext.Users.FirstOrDefaultAsync(u => u.Id == id, ct);

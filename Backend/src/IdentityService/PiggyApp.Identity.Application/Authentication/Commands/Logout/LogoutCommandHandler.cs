@@ -1,11 +1,11 @@
 ﻿using MediatR;
 using Microsoft.Extensions.Logging;
-using PiggyApp.Identity.Application.Abstractions;
-using PiggyApp.Identity.Application.Abstractions.Authentication;
+using PiggyApp.Backend.Shared.Application.Abstractions.Auth;
+using PiggyApp.Backend.Shared.Application.Abstractions.Services;
+using PiggyApp.Backend.Shared.Application.Results;
+using PiggyApp.Backend.Shared.Application.Results.Errors;
 using PiggyApp.Identity.Application.Abstractions.Persistence;
-using PiggyApp.Backend.Shared.Results.ApplicationErrors.Errors;
 using PiggyApp.Identity.Domain.Repositories;
-using PiggyApp.Backend.Shared.Results.Application;
 
 namespace PiggyApp.Identity.Application.Authentication.Commands.Logout
 {

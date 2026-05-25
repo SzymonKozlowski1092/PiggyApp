@@ -4,24 +4,15 @@ using PiggyApp.Identity.Application.Abstractions.Authentication;
 using PiggyApp.Identity.Domain.Entities;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using System.Security.Cryptography;
-using System.Text;
 
 namespace PiggyApp.Identity.Infrastructure.Services.Authentication
 {
-    internal class JwtTokenService(IOptions<JwtOptions> jwtOptions) : IJwtTokenService
+    internal class JwtTokenService(
+        IOptions<JwtOptions> jwtOptions,
+        SigningCredentials signingCredentials) : IJwtTokenService
     {
         public string GenerateAccessToken(User user)
         {
-            var key = File.ReadAllText(jwtOptions.Value.PrivateKeyPath);
-            using var rsa = RSA.Create();
-            rsa.ImportFromPem(key.ToCharArray());
-
-            var signingKey = new RsaSecurityKey(rsa);
-             
-            var credentials = new SigningCredentials(
-                signingKey,
-                SecurityAlgorithms.RsaSha256);
 
             var claims = new[]
             {
@@ -40,7 +31,7 @@ namespace PiggyApp.Identity.Infrastructure.Services.Authentication
                 audience: jwtOptions.Value.Audience,
                 claims: claims,
                 expires: expires,
-                signingCredentials: credentials);
+                signingCredentials: signingCredentials);
 
             return new JwtSecurityTokenHandler().WriteToken(token);
         }

@@ -1,7 +1,6 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Mvc;
-using PiggyApp.Identity.API.Extensions;
-using PiggyApp.Identity.Application.Authentication.Dtos;
+using PiggyApp.Backend.Shared.API.Extensions;
 using PiggyApp.Identity.Application.Users.Dtos;
 using PiggyApp.Identity.Application.Users.Queries.GetUserById;
 

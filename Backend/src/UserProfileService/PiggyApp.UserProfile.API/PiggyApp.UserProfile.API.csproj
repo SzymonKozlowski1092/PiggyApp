@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>2e03bab0-bf47-44a6-8f2a-4c8299275faf</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.6" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.8">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="10.1.7" />
+    <PackageReference Include="Swashbuckle.AspNetCore.Swagger" Version="10.1.7" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\PiggyApp.ServiceDefaults\PiggyApp.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\..\Shared\PiggyApp.Backend.Shared.API\PiggyApp.Backend.Shared.API.csproj" />
+    <ProjectReference Include="..\PiggyApp.UserProfile.Application\PiggyApp.UserProfile.Application.csproj" />
+    <ProjectReference Include="..\PiggyApp.UserProfile.Infrastructure\PiggyApp.UserProfile.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

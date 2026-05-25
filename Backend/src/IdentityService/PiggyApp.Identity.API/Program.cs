@@ -1,9 +1,8 @@
-using Microsoft.EntityFrameworkCore;
+using PiggyApp.Backend.Shared.Infrastructure.Extensions;
 using PiggyApp.Identity.API.Extensions;
 using PiggyApp.Identity.API.Middlewares;
 using PiggyApp.Identity.Application.Extensions;
 using PiggyApp.Identity.Infrastructure.Extensions;
-using PiggyApp.Identity.Infrastructure.Persistence;
 
 namespace PiggyApp.Identity.API
 {
@@ -13,22 +12,23 @@ namespace PiggyApp.Identity.API
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Add services to the container.
+            builder.AddServiceDefaults();
+
             builder.Services.AddHttpContextAccessor();
 
             builder.Services.AddApplication();
-            builder.Services.AddInfrastructure(builder.Configuration, builder.Environment);
+            builder.AddInfrastructure();
+            builder.Services.AddSharedInfrastructure();
+
             builder.AddPresentation();
 
             var app = builder.Build();
 
-            using (var scope = app.Services.CreateScope())
-            {
-                var dbContext = scope.ServiceProvider.GetRequiredService<PiggyAppDbContext>();
-                dbContext.Database.Migrate();
-            }
+            app.MapDefaultEndpoints();
+            app.AddGrpc();
 
-                // Configure the HTTP request pipeline.
+            app.Services.ApplyMigrationsAsync();
+
             if (app.Environment.IsDevelopment())
             {
                 // /swagger || /openapi/v1.json
