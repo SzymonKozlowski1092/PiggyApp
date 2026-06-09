@@ -13,5 +13,6 @@ namespace PiggyApp.Frontend.Application.Abstractions.Storage
         Task<DateTimeOffset?> GetRefreshTokenExpiresAtAsync();
         Task<Guid?> GetSessionIdAsync();
         Task ClearAuthSessionAsync();
+        Task<Guid?> GetUserIdAsync();
     }
 }

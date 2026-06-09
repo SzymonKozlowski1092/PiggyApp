@@ -75,7 +75,7 @@
 	<ItemGroup>
 	  <ProjectReference Include="..\PiggyApp.Frontend.Application\PiggyApp.Frontend.Application.csproj" />
 	  <ProjectReference Include="..\PiggyApp.Frontend.Infrastructure\PiggyApp.Frontend.Infrastructure.csproj" />
-	  <ProjectReference Include="..\PiggyApp.Mobile.Infrastructure\PiggyApp.Mobile.Infrastructure.csproj" />
+	  <ProjectReference Include="..\PiggyApp.Frontend.Presentation\PiggyApp.Frontend.Presentation.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -91,7 +91,10 @@
 	  <MauiXaml Update="Popups\Common\Auth\EmailVerificationInputPopup.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
-	  <MauiXaml Update="Popups\Common\Dialog\PopupDialogInfoPage.xaml">
+	  <MauiXaml Update="Popups\Common\Dialog\DialogConfirmPopup.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
+	  <MauiXaml Update="Popups\Common\Dialog\DialogInfoPopup.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
 	  <MauiXaml Update="Resources\Styles\ButtonStyles.xaml">
@@ -112,13 +115,16 @@
 	  <MauiXaml Update="Views\Auth\VerifyEmailPage.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
-	  <MauiXaml Update="Views\Auth\Registration\RegistrationFirstStepPage.xaml">
+	  <MauiXaml Update="Views\Auth\RegistrationPage.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
-	  <MauiXaml Update="Views\Auth\Registration\RegistrationSecondStepPage.xaml">
+	  <MauiXaml Update="Views\Home\AppStartupPage.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
-	  <MauiXaml Update="Views\Auth\Registration\RegistrationThirdStepPage.xaml">
+	  <MauiXaml Update="Views\UserProfile\Create\CreatePersonPage.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
+	  <MauiXaml Update="Views\UserProfile\Create\CreateProfilePage.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
 	  <MauiXaml Update="Views\StartupPage.xaml">
@@ -130,8 +136,11 @@
 	  <Compile Update="Controls\LabeledFormTextInput.xaml.cs">
 	    <DependentUpon>LabeledFormTextInput.xaml</DependentUpon>
 	  </Compile>
-	  <Compile Update="Views\Auth\Registration\RegistrationFirstStepPage.xaml.cs">
-	    <DependentUpon>RegistrationFirstStepPage.xaml</DependentUpon>
+	  <Compile Update="Popups\Common\Dialog\DialogInfoPopup.xaml.cs">
+	    <DependentUpon>DialogInfoPopup.xaml</DependentUpon>
+	  </Compile>
+	  <Compile Update="Views\Auth\RegistrationPage.xaml.cs">
+	    <DependentUpon>RegistrationPage.xaml</DependentUpon>
 	  </Compile>
 	  <Compile Update="Views\Auth\VerifyEmailPage.xaml.cs">
 	    <DependentUpon>VerifyEmailPage.xaml</DependentUpon>
@@ -141,6 +150,12 @@
 	  </Compile>
 	  <Compile Update="Shells\AuthShell.xaml.cs">
 	    <DependentUpon>AuthShell.xaml</DependentUpon>
+	  </Compile>
+	  <Compile Update="Views\UserProfile\Create\CreatePersonPage.xaml.cs">
+	    <DependentUpon>CreatePersonPage.xaml</DependentUpon>
+	  </Compile>
+	  <Compile Update="Views\UserProfile\Create\CreateProfilePage.xaml.cs">
+	    <DependentUpon>CreateProfilePage.xaml</DependentUpon>
 	  </Compile>
 	</ItemGroup>
 

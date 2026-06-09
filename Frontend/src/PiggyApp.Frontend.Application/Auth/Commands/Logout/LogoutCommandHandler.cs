@@ -1,5 +1,4 @@
-﻿using AutoMapper;
-using MediatR;
+﻿using MediatR;
 using PiggyApp.Frontend.Contracts.Auth.Requests;
 using PiggyApp.Frontend.Application.Abstractions.Auth;
 using PiggyApp.Frontend.Application.Abstractions.Storage;
@@ -16,16 +15,22 @@ namespace PiggyApp.Frontend.Application.Auth.Commands.Logout
             var deviceId = await secureStorage.GetDeviceId();
             if(deviceId is null)
             {
-                return Result.Failure("Not found existing deviceId to logout");
+                return Result.Failure(
+                    new AppError(
+                        -1, 
+                        "Not found existing deviceId to logout"));
             }
 
-            await secureStorage.ClearAuthSessionAsync();
-            
             var result = await apiClient.LogoutAsync(new LogoutRequest(deviceId.Value), ct);
             if(!result.IsSuccess)
             {
-                Result.Failure(result.ErrorResponse?.Detail ?? "Failed to logout from server");
+                return Result.Failure(
+                    new AppError(
+                        result.ErrorResponse?.Status ?? -1, 
+                        result.ErrorResponse?.Detail ?? "Failed to logout from server"));
             }
+
+            await secureStorage.ClearAuthSessionAsync();
 
             return Result.Success();
         }

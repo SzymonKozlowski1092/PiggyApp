@@ -16,7 +16,10 @@ namespace PiggyApp.Frontend.Application.Auth.Commands.SendEmailVerificationCode
             var response = await authApiClient.SendEmailVerificationCodeAsync(apiRequestBody, cancellationToken);
             if (!response.IsSuccess)
             {
-                return Result<string>.Failure(response.ErrorResponse!.Detail ?? "Unexpected error occured, try again later :(");
+                return Result<string>.Failure(
+                    new AppError(
+                        response.ErrorResponse?.Status ?? -1, 
+                        response.ErrorResponse?.Detail ?? "Unexpected error occured, try again later :("));
             }
 
             return Result<string>.Success(response.Data!.Message);

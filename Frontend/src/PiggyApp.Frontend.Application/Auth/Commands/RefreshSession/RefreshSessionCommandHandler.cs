@@ -16,9 +16,10 @@ namespace PiggyApp.Frontend.Application.Auth.Commands.RefreshSession
             var apiResult = await authClient.RefreshSessionAsync(new RefreshSessionRequest(request.RefreshToken), ct);
             if (!apiResult.IsSuccess)
             {
-                return Result.Failure(
-                    $"|{apiResult.ErrorResponse!.Title}| {apiResult.ErrorResponse.Detail}"
-                    ?? "An error occurred during login.");
+                return Result.Failure(new AppError(
+                    apiResult.ErrorResponse?.Status ?? -1,
+                    $"|{apiResult.ErrorResponse?.Title}| {apiResult.ErrorResponse?.Detail}"
+                    ?? "An error occurred during login."));
             }
 
             await secureStorage.SaveAuthSessionAsync(apiResult.Data!);

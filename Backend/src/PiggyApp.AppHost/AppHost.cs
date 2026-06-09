@@ -20,6 +20,7 @@ var mailpit = builder.AddContainer("mailpit", "axllent/mailpit")
 
 var identityApi = builder.AddProject<PiggyApp_Identity_Api>("identity-api")
     .WithHttpsEndpoint(8080, name: "identity-api")
+    .WithHttpEndpoint(8081, name: "identity-api-debug")
     .WithReference(identityDb)
     .WaitFor(identityDb)
     .WithEnvironment("Mailpit__Smtp__Host", mailpit.GetEndpoint("smtp").Property(EndpointProperty.Host))
@@ -32,7 +33,8 @@ var identityApi = builder.AddProject<PiggyApp_Identity_Api>("identity-api")
     .WaitFor(mailpit);
 
 var userProfileApi = builder.AddProject<PiggyApp_UserProfile_Api>("user-profile-api")
-    .WithHttpsEndpoint(8081, name: "user-profile-api")
+    .WithHttpsEndpoint(8082, name: "user-profile-api")
+    .WithHttpEndpoint(8083, name: "user-profile-api-debug")
     .WithReference(userProfileDb)
     .WithReference(identityApi)
     .WithEnvironment("Jwt__PublicKeyPem", jwtPublicKey)

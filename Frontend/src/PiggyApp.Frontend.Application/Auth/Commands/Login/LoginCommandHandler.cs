@@ -21,9 +21,10 @@ namespace PiggyApp.Frontend.Application.Auth.Commands.Login
                     deviceId), ct);
             if (!apiResult.IsSuccess)
             {
-                return Result.Failure(
-                    $"|{apiResult.ErrorResponse!.Title}| {apiResult.ErrorResponse.Detail}"
-                    ?? "An error occurred during login.");
+                return Result.Failure(new AppError(
+                    apiResult.ErrorResponse?.Status ?? -1,
+                    $"|{apiResult.ErrorResponse?.Title}| {apiResult.ErrorResponse?.Detail}"
+                    ?? "An error occurred during login."));
             }
 
             await secureStorage.SaveAuthSessionAsync(apiResult.Data!);

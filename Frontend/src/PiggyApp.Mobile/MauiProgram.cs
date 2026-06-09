@@ -2,10 +2,10 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Maui.Controls.Platform;
 using Microsoft.Maui.Handlers;
-using PiggyApp.Identity.API.Client.Extensions;
 using PiggyApp.Frontend.Application.Extensions;
+using PiggyApp.Frontend.Presentation.Extensions;
+using PiggyApp.Identity.API.Client.Extensions;
 using PiggyApp.Mobile.Extensions;
-using PiggyApp.Mobile.Infrastructure.Extensions;
 
 namespace PiggyApp.Mobile
 {
@@ -25,8 +25,8 @@ namespace PiggyApp.Mobile
 
             builder.Services.AddMobile();
             builder.Services.AddApplication();
-            builder.Services.AddApiClients("http://10.0.2.2:5121/api/");
-            builder.Services.AddMobileInfrastructure();
+            builder.Services.AddApiClients();
+            builder.Services.AddPresentation();
 
 #if ANDROID
             EntryHandler.Mapper.AppendToMapping("NoUnderline", (handler, view) =>

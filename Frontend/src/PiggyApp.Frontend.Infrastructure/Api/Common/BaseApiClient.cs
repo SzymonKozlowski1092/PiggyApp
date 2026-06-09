@@ -12,6 +12,7 @@ internal abstract class BaseApiClient
     protected BaseApiClient(HttpClient httpClient, bool propertyNameCaseInsensitive = true)
     {
         _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
+        _httpClient.Timeout = TimeSpan.FromSeconds(10);
         _jsonOptions = new JsonSerializerOptions
         {
             PropertyNameCaseInsensitive = propertyNameCaseInsensitive

@@ -17,7 +17,10 @@ namespace PiggyApp.Frontend.Application.Auth.Commands.ConfirmEmail
             var apiResponse = await authApiClient.ConfirmEmailAsync(apiRequest, cancellationToken);
             if (!apiResponse.IsSuccess)
             {
-                return Result<string>.Failure(apiResponse.ErrorResponse?.Detail ?? "Unexpected error occured, try again later :(");
+                return Result<string>.Failure(
+                    new AppError(
+                        apiResponse.ErrorResponse?.Status ?? -1, 
+                        apiResponse.ErrorResponse?.Detail ?? "Unexpected error occured, try again later :("));
             }
 
             return Result<string>.Success(apiResponse.Data!.Message);

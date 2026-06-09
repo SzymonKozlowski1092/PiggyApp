@@ -35,7 +35,7 @@
     <Project Path="Frontend/src/PiggyApp.Frontend.Contracts/PiggyApp.Frontend.Contracts.csproj" />
     <Project Path="Frontend/src/PiggyApp.Frontend.Core/PiggyApp.Frontend.Core.csproj" />
     <Project Path="Frontend/src/PiggyApp.Frontend.Infrastructure/PiggyApp.Frontend.Infrastructure.csproj" />
-    <Project Path="Frontend/src/PiggyApp.Mobile.Infrastructure/PiggyApp.Mobile.Infrastructure.csproj" />
+    <Project Path="Frontend/src/PiggyApp.Frontend.Presentation/PiggyApp.Frontend.Presentation.csproj" Id="59e3928f-02f6-42e1-a3f5-1277b116255a" />
     <Project Path="Frontend/src/PiggyApp.Mobile/PiggyApp.Mobile.csproj">
       <Deploy Solution="Debug|*" />
     </Project>

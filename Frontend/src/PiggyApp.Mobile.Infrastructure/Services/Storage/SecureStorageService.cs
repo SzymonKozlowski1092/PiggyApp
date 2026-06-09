@@ -1,4 +1,6 @@
-﻿using PiggyApp.Frontend.Application.Abstractions.Storage;
+﻿using System.Text;
+using System.Text.Json;
+using PiggyApp.Frontend.Application.Abstractions.Storage;
 using PiggyApp.Frontend.Application.Auth.Dtos.Responses;
 
 namespace PiggyApp.Mobile.Infrastructure.Services.Storage
@@ -11,6 +13,8 @@ namespace PiggyApp.Mobile.Infrastructure.Services.Storage
         private const string RefreshTokenExpiresAtKey = "auth_refresh_token_expires_at";
         private const string SessionIdKey = "auth_session_id";
         private const string DeviceIdKey = "auth_device_id";
+        private const string UserIdKey = "auth_user_id";
+        private const string UserIdClaimKey = "sub";
 
         public async Task SaveAuthSessionAsync(AuthResponse authResponse)
         {
@@ -19,6 +23,10 @@ namespace PiggyApp.Mobile.Infrastructure.Services.Storage
             await SecureStorage.Default.SetAsync(AccessTokenExpiresAtKey, authResponse.AccessTokenExpiresAt.ToString("O"));
             await SecureStorage.Default.SetAsync(RefreshTokenExpiresAtKey, authResponse.RefreshTokenExpiresAt.ToString("O"));
             await SecureStorage.Default.SetAsync(SessionIdKey, authResponse.SessionId.ToString());
+
+            var userId = TryGetUserIdFromAccessToken(authResponse.AccessToken);
+            if (userId.HasValue)
+                await SecureStorage.Default.SetAsync(UserIdKey, userId.Value.ToString());
         }
 
         public async Task<Guid> GetOrCreateDeviceId()
@@ -48,7 +56,7 @@ namespace PiggyApp.Mobile.Infrastructure.Services.Storage
         }
 
         public Task<string?> GetAccessTokenAsync()
-        => SecureStorage.Default.GetAsync(AccessTokenKey);
+            => SecureStorage.Default.GetAsync(AccessTokenKey);
 
         public Task<string?> GetRefreshTokenAsync()
             => SecureStorage.Default.GetAsync(RefreshTokenKey);
@@ -78,6 +86,15 @@ namespace PiggyApp.Mobile.Infrastructure.Services.Storage
                 : null;
         }
 
+        public async Task<Guid?> GetUserIdAsync()
+        {
+            var value = await SecureStorage.Default.GetAsync(UserIdKey);
+
+            return Guid.TryParse(value, out var result)
+                ? result
+                : null;
+        }
+
         public Task ClearAuthSessionAsync()
         {
             SecureStorage.Default.Remove(AccessTokenKey);
@@ -85,8 +102,60 @@ namespace PiggyApp.Mobile.Infrastructure.Services.Storage
             SecureStorage.Default.Remove(AccessTokenExpiresAtKey);
             SecureStorage.Default.Remove(RefreshTokenExpiresAtKey);
             SecureStorage.Default.Remove(SessionIdKey);
+            SecureStorage.Default.Remove(UserIdKey);
 
             return Task.CompletedTask;
+        }
+
+        private static Guid? TryGetUserIdFromAccessToken(string? accessToken)
+        {
+            if (string.IsNullOrWhiteSpace(accessToken))
+                return null;
+
+            var parts = accessToken.Split('.');
+            if (parts.Length < 2)
+                return null;
+
+            try
+            {
+                var payloadJson = DecodeBase64Url(parts[1]);
+
+                using var document = JsonDocument.Parse(payloadJson);
+                var root = document.RootElement;
+
+                if (!root.TryGetProperty(UserIdClaimKey, out var userIdClaim))
+                    return null;
+
+                var userIdValue = userIdClaim.GetString();
+
+                return Guid.TryParse(userIdValue, out var userId)
+                    ? userId
+                    : null;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        private static string DecodeBase64Url(string value)
+        {
+            var padded = value
+                .Replace('-', '+')
+                .Replace('_', '/');
+
+            switch (padded.Length % 4)
+            {
+                case 2:
+                    padded += "==";
+                    break;
+                case 3:
+                    padded += "=";
+                    break;
+            }
+
+            var bytes = Convert.FromBase64String(padded);
+            return Encoding.UTF8.GetString(bytes);
         }
     }
 }
