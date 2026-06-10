@@ -29,13 +29,13 @@ public partial class DialogConfirmPopup : Popup
         BindingContext = this;
     }
 
-    private async void OnAcceptClick(object sender, EventArgs e)
+    private async void OnAcceptClick(object? sender, EventArgs e)
     {
         _tcs.TrySetResult(true);
         await this.CloseAsync();
     }
 
-    private async void OnCancelClick(object sender, EventArgs e)
+    private async void OnCancelClick(object? sender, EventArgs e)
     {
         _tcs.TrySetResult(false);
         await this.CloseAsync();

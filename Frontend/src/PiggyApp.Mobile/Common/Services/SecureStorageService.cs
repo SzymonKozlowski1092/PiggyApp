@@ -33,13 +33,15 @@ namespace PiggyApp.Mobile.Common.Services.Storage
         {
             var existingId = await SecureStorage.Default.GetAsync(DeviceIdKey);
 
-            if (!string.IsNullOrWhiteSpace(existingId))
-                return Guid.Parse(existingId);
+            if (Guid.TryParse(existingId, out var deviceId))
+                return deviceId;
 
-            var newId = Guid.NewGuid().ToString("N");
-            await SecureStorage.Default.SetAsync(DeviceIdKey, newId);
+            SecureStorage.Default.Remove(DeviceIdKey);
 
-            return Guid.Parse(newId);
+            var newId = Guid.NewGuid();
+            await SecureStorage.Default.SetAsync(DeviceIdKey, newId.ToString("N"));
+
+            return newId;
         }
 
         /// <summary>
@@ -49,10 +51,10 @@ namespace PiggyApp.Mobile.Common.Services.Storage
         public async Task<Guid?> GetDeviceId()
         {
             var existingId = await SecureStorage.Default.GetAsync(DeviceIdKey);
-            if (string.IsNullOrWhiteSpace(existingId))
-                return null;
 
-            return Guid.Parse(existingId);
+            return Guid.TryParse(existingId, out var deviceId)
+                ? deviceId
+                : null;
         }
 
         public Task<string?> GetAccessTokenAsync()

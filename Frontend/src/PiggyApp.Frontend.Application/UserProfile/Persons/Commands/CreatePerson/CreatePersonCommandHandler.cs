@@ -14,8 +14,15 @@ namespace PiggyApp.Frontend.Application.UserProfile.Persons.Commands.CreatePerso
     {
         public async Task<Result<PersonResponseDto>> Handle(CreatePersonCommand request, CancellationToken cancellationToken)
         {
+            var userId = await secureStorageService.GetUserIdAsync();
+            if (!userId.HasValue)
+            {
+                return Result<PersonResponseDto>.Failure(
+                    new AppError(401, "Sesja wygasła. Zaloguj się ponownie."));
+            }
+
             var createPersonRequest = new CreatePersonRequestDto(
-                (await secureStorageService.GetUserIdAsync()).Value,
+                userId.Value,
                 request.FirstName,
                 request.LastName,
                 request.DateOfBirth);
@@ -28,8 +35,7 @@ namespace PiggyApp.Frontend.Application.UserProfile.Persons.Commands.CreatePerso
                     return Result<PersonResponseDto>.Failure(new AppError(400, validationErrorMessage));
                 }
                 return Result<PersonResponseDto>.Failure(
-                    new AppError(result.ErrorResponse?.Status ?? -1, 
-                    result.ErrorResponse?.Detail ?? "Unexpected error occurred :("));
+                    result.ToAppError("Nie udało się zapisać danych osoby. Spróbuj ponownie za chwilę."));
             }
 
             return Result<PersonResponseDto>.Success(result.Data!);

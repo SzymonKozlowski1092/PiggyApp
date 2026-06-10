@@ -15,8 +15,15 @@ namespace PiggyApp.Frontend.Application.UserProfile.Profile.Commands.CreateProfi
     {
         public async Task<Result<ProfileResponseDto>> Handle(CreateProfileCommand command, CancellationToken cancellationToken)
         {
+            var userId = await secureStorageService.GetUserIdAsync();
+            if (!userId.HasValue)
+            {
+                return Result<ProfileResponseDto>.Failure(
+                    new AppError(401, "Sesja wygasła. Zaloguj się ponownie."));
+            }
+
             var request = new CreateProfileRequestDto(
-                (await secureStorageService.GetUserIdAsync()).Value, 
+                userId.Value, 
                 command.Username, 
                 command.AvatarUrl);
 
@@ -29,9 +36,7 @@ namespace PiggyApp.Frontend.Application.UserProfile.Profile.Commands.CreateProfi
                         new AppError(400, validationErrorsMessage));
                 }
                 return Result<ProfileResponseDto>.Failure(
-                    new AppError(
-                        result.ErrorResponse?.Status ?? -1, 
-                        result.ErrorResponse?.Detail ?? "An error occurred while creating the profile."));
+                    result.ToAppError("Nie udało się utworzyć profilu. Spróbuj ponownie za chwilę."));
             }
 
             return Result<ProfileResponseDto>.Success(result.Data!);

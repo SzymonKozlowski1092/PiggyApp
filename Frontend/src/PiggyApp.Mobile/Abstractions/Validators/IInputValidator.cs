@@ -1,4 +1,4 @@
-﻿namespace PiggyApp.Mobile.Abstractions.Common.Validators
+﻿namespace PiggyApp.Mobile.Abstractions.Validators
 {
     public interface IInputValidator
     {

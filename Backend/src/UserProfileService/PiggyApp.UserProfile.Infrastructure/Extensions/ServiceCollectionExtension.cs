@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
+﻿using IdentityService.Grpc;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -84,6 +85,14 @@ namespace PiggyApp.UserProfile.Infrastructure.Extensions
             builder.Services.AddScoped<IUserContext, UserContext>();
             
             return builder;
+        }
+
+        public static void AddGrpcClients(this IHostApplicationBuilder builder)
+        {
+            builder.Services.AddGrpcClient<UsersGrpc.UsersGrpcClient>(options =>
+            {
+                options.Address = new Uri("https://identity-api");
+            });
         }
     }
 }

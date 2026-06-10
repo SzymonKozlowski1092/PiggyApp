@@ -25,37 +25,57 @@ namespace PiggyApp.Frontend.Presentation.ViewModels.UserProfile.Create
         [RelayCommand]
         private async Task CreateAsync()
         {
-            var isPersonAlreadyCreated = await mediator.Send(new GetLoggedInPersonQuery());
-            if(isPersonAlreadyCreated.IsSuccess) 
+            try
             {
-                await popupService.ShowErrorAsync(
-                    "Błąd", 
-                    "Nie możesz uzupełnić tego formularza jeszcze raz, ale skoro to zrobiłeś to udało ci się znaleźć nasz błąd, :o\nPo prostu idźmy dalej ;)");
+                var isPersonAlreadyCreated = await mediator.Send(new GetLoggedInPersonQuery());
+                if(isPersonAlreadyCreated.IsSuccess) 
+                {
+                    await popupService.ShowErrorAsync(
+                        "Błąd", 
+                        "Dane osoby są już uzupełnione.");
+                    await navigationService.GoToAsync<CreateProfileViewModel>();
+                    return;
+                }
+
+                if (isPersonAlreadyCreated.Error?.Code != 404)
+                {
+                    await popupService.ShowErrorAsync(
+                        "Nie udało się sprawdzić danych osoby",
+                        isPersonAlreadyCreated.Error?.Message ?? "Spróbuj ponownie za chwilę.");
+                    return;
+                }
+
+                if (string.IsNullOrWhiteSpace(FirstName) ||
+                    string.IsNullOrWhiteSpace(LastName)) 
+                {
+                    await popupService.ShowErrorAsync("Błędy w formularzu", "Imię i nazwisko muszą być uzupełnione.");
+                    return;
+                }
+
+                if (DateOfBirth.Date > DateTime.Today) 
+                {
+                    await popupService.ShowErrorAsync("Błędy w formularzu", "Data urodzenia nie może być w przyszłości.");
+                    return;
+                }
+
+                var result = await mediator.Send(new CreatePersonCommand(FirstName, LastName, DateOnly.FromDateTime(DateOfBirth)));
+                if (!result.IsSuccess)
+                {
+                    await popupService.ShowErrorAsync(
+                        "Nie udało się zapisać danych", 
+                        result.Error?.Message ?? "Spróbuj ponownie za chwilę.");
+                    return;
+                }
+
                 await navigationService.GoToAsync<CreateProfileViewModel>();
-                return;
             }
-
-            if (string.IsNullOrWhiteSpace(FirstName) ||
-                string.IsNullOrWhiteSpace(LastName)) 
+            catch (Exception ex)
             {
-                await popupService.ShowErrorAsync("Błędy w formlularzu", "Imię i nazwisko muszą być uzupełnione");
-            }
-
-            if (DateOfBirth > DateTime.UtcNow) 
-            {
-                await popupService.ShowErrorAsync("Błędy w formlularzu", "Data urodzenia nie może być w przyszłości");
-            }
-
-            var result = await mediator.Send(new CreatePersonCommand(FirstName, LastName, DateOnly.FromDateTime(DateOfBirth)));
-            if (!result.IsSuccess)
-            {
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
                 await popupService.ShowErrorAsync(
-                    "Coś poszło nie tak :/", 
-                    "Z jakiegoś powodu nie możesz tego zrobić teraz, ale spróbuj za chwilę, napewno się uda ;)");
-                return;
+                    "Nie udało się zapisać danych",
+                    "Wystąpił nieoczekiwany błąd. Spróbuj ponownie za chwilę.");
             }
-
-            await navigationService.GoToAsync<CreateProfileViewModel>();
         }
     }
 }

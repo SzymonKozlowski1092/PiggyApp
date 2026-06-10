@@ -2,6 +2,7 @@
 using PiggyApp.Frontend.Application.Abstractions.Storage;
 using PiggyApp.Frontend.Application.Abstractions.UserProfile.Profile;
 using PiggyApp.Frontend.Application.Common.Result;
+using PiggyApp.Frontend.Application.Extensions;
 using PiggyApp.Frontend.Contracts.UserProfile.Profile.Responses;
 
 namespace PiggyApp.Frontend.Application.UserProfile.Profile.Queries
@@ -12,21 +13,21 @@ namespace PiggyApp.Frontend.Application.UserProfile.Profile.Queries
     {
         public async Task<Result<ProfileResponseDto>> Handle(GetLoggedInUserProfileQuery request, CancellationToken cancellationToken)
         {
+            var userId = await secureStorageService.GetUserIdAsync();
+            if (!userId.HasValue)
+            {
+                return Result<ProfileResponseDto>.Failure(
+                    new AppError(401, "Sesja wygasła. Zaloguj się ponownie."));
+            }
+
             var result = await profileApiClient.GetByIdAsync(
-                (await secureStorageService.GetUserIdAsync()).Value, 
+                userId.Value, 
                 cancellationToken);
 
             if (!result.IsSuccess)
             {
-                var error = result.ErrorResponse;
-                if (error is null)
-                {
-                    return Result<ProfileResponseDto>.Failure(new AppError(-1, "An unknown error occurred."));
-                }
-
-                return Result<ProfileResponseDto>.Failure(new AppError(
-                    error.Status ?? -1, 
-                    error.Detail ?? "An error occurred."));
+                return Result<ProfileResponseDto>.Failure(
+                    result.ToAppError("Nie udało się pobrać profilu użytkownika. Spróbuj ponownie za chwilę."));
             }
             return Result<ProfileResponseDto>.Success(result.Data!);
         }

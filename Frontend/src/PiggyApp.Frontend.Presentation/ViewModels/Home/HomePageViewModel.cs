@@ -17,16 +17,26 @@ namespace PiggyApp.Frontend.Presentation.ViewModels.MainApp
         [RelayCommand]
         private async Task LogoutAsync()
         {
-            var result = await mediator.Send(new LogoutCommand());
-            if (result.IsSuccess)
+            try
             {
-                await shellService.SwitchToAuthShellAsync();
+                var result = await mediator.Send(new LogoutCommand());
+                if (result.IsSuccess)
+                {
+                    await shellService.SwitchToAuthShellAsync();
+                }
+                else
+                {
+                    await popupService.ShowErrorAsync(
+                        "Nie udało się wylogować",
+                        result.Error?.Message ?? "Spróbuj ponownie za chwilę.");
+                }
             }
-            else
+            catch (Exception ex)
             {
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
                 await popupService.ShowErrorAsync(
-                    result.Error!.Message ?? "Unknown error",
-                    "LogoutAsync Failed");
+                    "Nie udało się wylogować",
+                    "Wystąpił nieoczekiwany błąd. Spróbuj ponownie za chwilę.");
             }
         }
     }

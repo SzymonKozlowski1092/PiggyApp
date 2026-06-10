@@ -22,7 +22,7 @@ public partial class DialogInfoPopup : Popup
         BindingContext = this;
     }
 
-    private async void OnOkClick(object sender, EventArgs e)
+    private async void OnOkClick(object? sender, EventArgs e)
     {
         await this.CloseAsync();
     }

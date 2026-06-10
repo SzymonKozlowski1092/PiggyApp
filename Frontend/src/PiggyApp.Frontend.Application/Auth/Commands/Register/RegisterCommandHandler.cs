@@ -23,9 +23,7 @@ namespace PiggyApp.Frontend.Application.Auth.Commands.Register
                     return Result<string>.Failure(new AppError(400, validationErrorMessage));
                 }
                 return Result<string>.Failure(
-                    new AppError(
-                        result.ErrorResponse?.Status ?? -1, 
-                        result.ErrorResponse?.Detail ?? "Unexpected error occurred :("));
+                    result.ToAppError("Nie udało się zarejestrować konta. Spróbuj ponownie za chwilę."));
             }
 
             return Result<string>.Success(result.Data!.Message);

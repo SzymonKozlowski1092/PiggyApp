@@ -22,21 +22,34 @@ namespace PiggyApp.Frontend.Presentation.ViewModels.Auth
         {
             if (!IsEmailValid(Email))
             {
-                return;
-            }
-
-            var sendEmailResult = await mediator.Send(new SendEmailVerificationCodeCommand(Email));
-            if (!sendEmailResult.IsSuccess)
-            {
-
                 await popupService.ShowErrorAsync(
-                        "Nie można wysłać email :(",
-                        sendEmailResult.Error!.Message ?? "Nie znamy przczyny tego błędu, ale ktoś się tym zajmie (chyba)");
+                    "Niepoprawny adres email",
+                    "Wpisz poprawny adres email.");
                 return;
             }
 
-            await popupController.CloseAsync(Nothing.Value);
-            await navigationService.GoToAsync<VerifyEmailViewModel, EmailToVerifyParameter>(new (Email));
+            try
+            {
+                var sendEmailResult = await mediator.Send(new SendEmailVerificationCodeCommand(Email));
+                if (!sendEmailResult.IsSuccess)
+                {
+
+                    await popupService.ShowErrorAsync(
+                        "Nie udało się wysłać kodu",
+                        sendEmailResult.Error?.Message ?? "Spróbuj ponownie za chwilę.");
+                    return;
+                }
+
+                await popupController.CloseAsync(Nothing.Value);
+                await navigationService.GoToAsync<VerifyEmailViewModel, EmailToVerifyParameter>(new (Email));
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                await popupService.ShowErrorAsync(
+                    "Nie udało się wysłać kodu",
+                    "Wystąpił nieoczekiwany błąd. Spróbuj ponownie za chwilę.");
+            }
         }
 
         [RelayCommand]

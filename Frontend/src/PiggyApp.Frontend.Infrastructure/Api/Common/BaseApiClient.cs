@@ -59,7 +59,7 @@ internal abstract class BaseApiClient
 
             if (!response.IsSuccessStatusCode)
             {
-                return ApiResult<TResponse>.Failure(DeserializeError(content));
+                return ApiResult<TResponse>.Failure(DeserializeError(content, (int)response.StatusCode));
             }
 
             if (string.IsNullOrWhiteSpace(content))
@@ -75,6 +75,10 @@ internal abstract class BaseApiClient
 
             return ApiResult<TResponse>.Success(data);
         }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            return ApiResult<TResponse>.Failure(CreateTimeoutError());
+        }
         catch (OperationCanceledException)
         {
             throw;
@@ -85,7 +89,8 @@ internal abstract class BaseApiClient
         }
         catch (Exception ex)
         {
-            return ApiResult<TResponse>.Failure(ApiError.FromRaw(ex.Message));
+            System.Diagnostics.Debug.WriteLine(ex.ToString());
+            return ApiResult<TResponse>.Failure(CreateUnexpectedClientError());
         }
     }
 
@@ -103,10 +108,14 @@ internal abstract class BaseApiClient
 
             if (!response.IsSuccessStatusCode)
             {
-                return ApiResult.Failure(DeserializeError(content));
+                return ApiResult.Failure(DeserializeError(content, (int)response.StatusCode));
             }
 
             return ApiResult.Success();
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            return ApiResult.Failure(CreateTimeoutError());
         }
         catch (OperationCanceledException)
         {
@@ -118,7 +127,8 @@ internal abstract class BaseApiClient
         }
         catch (Exception ex)
         {
-            return ApiResult.Failure(ApiError.FromRaw(ex.Message));
+            System.Diagnostics.Debug.WriteLine(ex.ToString());
+            return ApiResult.Failure(CreateUnexpectedClientError());
         }
     }
 
@@ -137,18 +147,41 @@ internal abstract class BaseApiClient
         return httpRequest;
     }
 
-    private ApiError DeserializeError(string content)
-        => JsonSerializer.Deserialize<ApiError>(content, _jsonOptions)
-           ?? ApiError.FromRaw("Could not deserialize API error response.");
+    private ApiError DeserializeError(string content, int status)
+    {
+        if (string.IsNullOrWhiteSpace(content))
+        {
+            return ApiError.FromRaw("Serwer zwrócił błąd bez szczegółów.", status);
+        }
+
+        try
+        {
+            return JsonSerializer.Deserialize<ApiError>(content, _jsonOptions)
+                   ?? ApiError.FromRaw("Serwer zwrócił nieczytelną odpowiedź błędu.", status);
+        }
+        catch (JsonException ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex.ToString());
+            return ApiError.FromRaw("Nie udało się odczytać odpowiedzi błędu z serwera.", status);
+        }
+    }
+
+    private static ApiError CreateTimeoutError()
+        => ApiError.FromRaw(
+            "Przekroczono czas oczekiwania na odpowiedź serwera. Spróbuj ponownie za chwilę.",
+            408);
 
     private static ApiError CreateHttpRequestError(HttpRequestException ex)
         => new(
             Type: "http_request_error",
-            Title: "HTTP request error",
+            Title: "Błąd połączenia",
             Status: 0,
-            Detail: ex.Message,
+            Detail: "Nie udało się połączyć z serwerem. Sprawdź połączenie internetowe i spróbuj ponownie.",
             Instance: string.Empty,
             Errors: null,
             TraceId: string.Empty,
             HttpMethod: string.Empty);
+
+    private static ApiError CreateUnexpectedClientError()
+        => ApiError.FromRaw("Wystąpił błąd podczas komunikacji z serwerem. Spróbuj ponownie za chwilę.");
 }

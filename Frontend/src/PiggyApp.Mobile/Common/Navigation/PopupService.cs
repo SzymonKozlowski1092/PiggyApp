@@ -131,7 +131,7 @@ namespace PiggyApp.Mobile.Common.Navigation
             });
         }
 
-        public async Task ShowErrorAsync(string message, string title = "Błąd")
+        public async Task ShowErrorAsync(string title, string message, string buttonText = "OK")
         {
             var mainPage = Application.Current?.Windows.FirstOrDefault()?.Page;
 
@@ -140,7 +140,7 @@ namespace PiggyApp.Mobile.Common.Navigation
                 return;
             }
 
-            var popup = new DialogInfoPopup(title, message);
+            var popup = new DialogInfoPopup(title, message, buttonText);
 
             await MainThread.InvokeOnMainThreadAsync(() =>
             {

@@ -1,4 +1,4 @@
-using PiggyApp.Mobile.Abstractions.Common.Validators;
+using PiggyApp.Mobile.Abstractions.Validators;
 using PiggyApp.Mobile.Controls.Basics;
 
 namespace PiggyApp.Mobile.Controls;

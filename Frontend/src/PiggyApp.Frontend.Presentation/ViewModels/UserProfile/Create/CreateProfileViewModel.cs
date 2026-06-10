@@ -22,37 +22,55 @@ namespace PiggyApp.Frontend.Presentation.ViewModels.UserProfile.Create
         [RelayCommand]
         private async Task CreateAsync()
         {
-            var isProfileAlreadyCreated = await mediator.Send(new GetLoggedInUserProfileQuery());
-            if (isProfileAlreadyCreated.IsSuccess) 
+            try
             {
-                await popupService.ShowErrorAsync(
-                    "Błąd",
-                    "Nie możesz uzupełnić tego formularza jeszcze raz, ale skoro to zrobiłeś to udało ci się znaleźć nasz błąd, :o\nPo prostu idźmy dalej ;)");
+                var isProfileAlreadyCreated = await mediator.Send(new GetLoggedInUserProfileQuery());
+                if (isProfileAlreadyCreated.IsSuccess) 
+                {
+                    await popupService.ShowErrorAsync(
+                        "Błąd",
+                        "Profil jest już uzupełniony.");
+                    await navigationService.GoToAsync<HomeViewModel>();
+                    return;
+                }
+
+                if (isProfileAlreadyCreated.Error?.Code != 404)
+                {
+                    await popupService.ShowErrorAsync(
+                        "Nie udało się sprawdzić profilu",
+                        isProfileAlreadyCreated.Error?.Message ?? "Spróbuj ponownie za chwilę.");
+                    return;
+                }
+
+                if (string.IsNullOrWhiteSpace(Username))
+                {
+                    await popupService.ShowErrorAsync(
+                        "Błędy w formularzu",
+                        "Nazwa użytkownika nie może być pusta.");
+                    return;
+                }
+
+                var result = await mediator.Send(new CreateProfileCommand(Username, AvatarUrl));
+                if (!result.IsSuccess) 
+                {
+                    await popupService.ShowErrorAsync(
+                        "Nie udało się utworzyć profilu",
+                        result.Error?.Message ?? "Spróbuj ponownie za chwilę.");
+                    return;
+                }
+
+                await popupService.ShowInfoAsync(
+                    "Sukces!",
+                    "Profil został utworzony. Możesz korzystać z aplikacji.");
                 await navigationService.GoToAsync<HomeViewModel>();
-                return;
             }
-
-            if (string.IsNullOrWhiteSpace(Username))
+            catch (Exception ex)
             {
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
                 await popupService.ShowErrorAsync(
-                    "Błąd",
-                    "Nazwa użytkownika nie może być pusta.");
-                return;
+                    "Nie udało się utworzyć profilu",
+                    "Wystąpił nieoczekiwany błąd. Spróbuj ponownie za chwilę.");
             }
-
-            var result = await mediator.Send(new CreateProfileCommand(Username, AvatarUrl));
-            if (!result.IsSuccess) 
-            {
-                await popupService.ShowErrorAsync(
-                    "Coś poszło nie tak :/",
-                    "Z jakiegoś powodu nie możesz tego teraz zrobić, ale spróbuj za chwilę, napewno się uda ;)");
-                return;
-            }
-
-            await popupService.ShowInfoAsync(
-                "Sukces!",
-                "Wygląda na to, że to już wszystko. Od teraz możesz korzystać ze wszystkiego co oferujemy, ale nie bój się, nie ma tego za dużo ;)");
-            await navigationService.GoToAsync<HomeViewModel>();
         }
     }
 }

@@ -2,6 +2,7 @@
 using MediatR;
 using PiggyApp.Frontend.Application.Abstractions.Auth;
 using PiggyApp.Frontend.Application.Common.Result;
+using PiggyApp.Frontend.Application.Extensions;
 using PiggyApp.Frontend.Contracts.Auth.Requests;
 
 namespace PiggyApp.Frontend.Application.Auth.Commands.SendEmailVerificationCode
@@ -17,9 +18,7 @@ namespace PiggyApp.Frontend.Application.Auth.Commands.SendEmailVerificationCode
             if (!response.IsSuccess)
             {
                 return Result<string>.Failure(
-                    new AppError(
-                        response.ErrorResponse?.Status ?? -1, 
-                        response.ErrorResponse?.Detail ?? "Unexpected error occured, try again later :("));
+                    response.ToAppError("Nie udało się wysłać kodu weryfikacyjnego. Spróbuj ponownie za chwilę."));
             }
 
             return Result<string>.Success(response.Data!.Message);

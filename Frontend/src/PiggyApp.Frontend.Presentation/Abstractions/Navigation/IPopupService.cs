@@ -16,7 +16,7 @@ namespace PiggyApp.Frontend.Presentation.Abstractions.Navigation
 
         Task ShowInfoAsync(string title, string message, string buttonText = "OK");
 
-        Task ShowErrorAsync(string message, string title = "Błąd");
+        Task ShowErrorAsync(string title, string message, string buttonText = "OK");
 
         Task<bool> ShowConfirmAsync(
             string title,

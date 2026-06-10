@@ -3,6 +3,7 @@ using PiggyApp.Frontend.Contracts.Auth.Requests;
 using PiggyApp.Frontend.Application.Abstractions.Auth;
 using PiggyApp.Frontend.Application.Abstractions.Storage;
 using PiggyApp.Frontend.Application.Common.Result;
+using PiggyApp.Frontend.Application.Extensions;
 
 namespace PiggyApp.Frontend.Application.Auth.Commands.Login
 {
@@ -21,10 +22,8 @@ namespace PiggyApp.Frontend.Application.Auth.Commands.Login
                     deviceId), ct);
             if (!apiResult.IsSuccess)
             {
-                return Result.Failure(new AppError(
-                    apiResult.ErrorResponse?.Status ?? -1,
-                    $"|{apiResult.ErrorResponse?.Title}| {apiResult.ErrorResponse?.Detail}"
-                    ?? "An error occurred during login."));
+                return Result.Failure(apiResult.ToAppError(
+                    "Nie udało się zalogować. Sprawdź dane i spróbuj ponownie."));
             }
 
             await secureStorage.SaveAuthSessionAsync(apiResult.Data!);

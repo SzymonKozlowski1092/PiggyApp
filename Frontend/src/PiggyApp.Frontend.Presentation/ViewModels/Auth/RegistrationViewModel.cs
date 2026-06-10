@@ -22,36 +22,55 @@ namespace PiggyApp.Frontend.Presentation.ViewModels.Auth.Registration
         [RelayCommand]
         private async Task RegisterAsync()
         {
-            var result = accountValidator.Validate(AccountData);
-            if (!result.IsValid)
+            try
             {
-                await popupService.ShowInfoAsync(
-                        "Błędy w formularzu",
-                        string.Join(Environment.NewLine, result.Errors));
-                return;
-            }
+                var result = accountValidator.Validate(AccountData);
+                if (!result.IsValid)
+                {
+                    await popupService.ShowInfoAsync(
+                            "Błędy w formularzu",
+                            string.Join(Environment.NewLine, result.Errors));
+                    return;
+                }
 
-            var registrationResult = await mediator.Send(new RegisterCommand(
-                AccountData.Email,
-                AccountData.Password));
-            if (!registrationResult.IsSuccess)
-            {
+                var registrationResult = await mediator.Send(new RegisterCommand(
+                    AccountData.Email,
+                    AccountData.Password));
+                if (!registrationResult.IsSuccess)
+                {
+                    await popupService.ShowErrorAsync(
+                        "Nie można zarejestrować konta",
+                        registrationResult.Error?.Message ?? "Wystąpił nieznany błąd.");
+                    return;
+                }
+
+                var sendCodeResult = await mediator.Send(new SendEmailVerificationCodeCommand(AccountData.Email));
+
+                await navigationService.GoToAndClearStackAsync<LoginViewModel>();
+                await navigationService.GoToAsync<VerifyEmailViewModel, EmailToVerifyParameter>(new(AccountData.Email));
+
+                if (!sendCodeResult.IsSuccess)
+                {
+                    AccountData = new();
+                    await popupService.ShowErrorAsync(
+                        "Nie udało się wysłać kodu",
+                        $"Konto zostało utworzone, ale nie wysłaliśmy kodu weryfikacyjnego. {sendCodeResult.Error?.Message ?? "Możesz wysłać kod ponownie na ekranie weryfikacji."}");
+                    return;
+                }
+
                 await popupService.ShowInfoAsync(
+                    "Pomyślnie utworzono konto",
+                    "Wysłaliśmy 6-cyfrowy kod na twój adres email w celu weryfikacji.");
+
+                AccountData = new();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                await popupService.ShowErrorAsync(
                     "Nie można zarejestrować konta",
-                    registrationResult.Error!.Message ?? "Wystąpił nieznany błąd");
-                return;
+                    "Wystąpił nieoczekiwany błąd. Spróbuj ponownie za chwilę.");
             }
-
-            await mediator.Send(new SendEmailVerificationCodeCommand(AccountData.Email));
-
-            await navigationService.GoToAndClearStackAsync<LoginViewModel>();
-            await navigationService.GoToAsync<VerifyEmailViewModel, EmailToVerifyParameter>(new(AccountData.Email));
-
-            await popupService.ShowInfoAsync(
-                "Pomyślnie utworzono konto, dziękujemy :)",
-                "Wysłaliśmy 6-cyfrowy kod na twój adres email w celu weryfikacji.");
-
-            AccountData = new();
         }
     }
 }

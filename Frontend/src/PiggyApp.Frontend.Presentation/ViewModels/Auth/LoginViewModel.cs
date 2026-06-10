@@ -22,6 +22,14 @@ namespace PiggyApp.Frontend.Presentation.ViewModels.Auth
         [RelayCommand]
         private async Task SignInAsync()
         {
+            if (string.IsNullOrWhiteSpace(Login) || string.IsNullOrWhiteSpace(Password))
+            {
+                await popupService.ShowErrorAsync(
+                    "Brak danych logowania",
+                    "Podaj email oraz hasło.");
+                return;
+            }
+
             try
             {
                 var result = await mediator.Send(new LoginCommand(Login, Password));
@@ -31,17 +39,17 @@ namespace PiggyApp.Frontend.Presentation.ViewModels.Auth
                 }
                 else
                 {
-                    await popupService.ShowInfoAsync(
-                        "LoginAsync Failed",
-                        result.Error!.Message ?? "Unknown error");
+                    await popupService.ShowErrorAsync(
+                        "Nie udało się zalogować",
+                        result.Error?.Message ?? "Sprawdź dane i spróbuj ponownie.");
                 }
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine(ex.ToString());
-                await popupService.ShowInfoAsync(
-                        "Unexpected Error",
-                        ex.Message ?? "Unknown error");
+                await popupService.ShowErrorAsync(
+                    "Nie udało się zalogować",
+                    "Wystąpił nieoczekiwany błąd. Spróbuj ponownie za chwilę.");
             }
         }
 
