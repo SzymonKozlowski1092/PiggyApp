@@ -1,16 +1,9 @@
-﻿using PiggyApp.Mobile.Abstractions.Common.Navigation;
-using PiggyApp.Mobile.Abstractions.Common.Validators;
+﻿using PiggyApp.Frontend.Application.Abstractions.Storage;
+using PiggyApp.Frontend.Presentation.Abstractions.Navigation;
 using PiggyApp.Mobile.Common.Navigation;
-using PiggyApp.Mobile.Common.Validators;
-using PiggyApp.Mobile.Models.Auth.Registration;
+using PiggyApp.Mobile.Common.Services.Storage;
 using PiggyApp.Mobile.Popups.Common.Auth;
-using PiggyApp.Mobile.Validation;
-using PiggyApp.Mobile.Validation.Validators;
-using PiggyApp.Mobile.Validation.Validators.Auth;
-using PiggyApp.Mobile.ViewModels;
-using PiggyApp.Mobile.ViewModels.Auth;
-using PiggyApp.Mobile.ViewModels.Auth.Registration;
-using PiggyApp.Mobile.ViewModels.MainApp;
+using PiggyApp.Mobile.Shells;
 using PiggyApp.Mobile.Views;
 using PiggyApp.Mobile.Views.Auth;
 using PiggyApp.Mobile.Views.Auth.Registration;
@@ -23,28 +16,19 @@ namespace PiggyApp.Mobile.Extensions
         public static IServiceCollection AddMobile(this IServiceCollection services)
         {
             RegisterServices(services);
-            RegisterViewModels(services);
             RegisterViews(services);
+            services.AddTransient<AppShell>();
+            services.AddTransient<AuthShell>();
 
             return services;
         }
 
         private static void RegisterServices(IServiceCollection services)
         {
-            services.AddSingleton<IRootPageService, RootPageService>();
-            services.AddTransient<IValidator<RegistrationAccountStep>, RegistrationAccountStepValidator>();
-            services.AddTransient<IValidator<RegistrationPersonStep>, RegistrationPersonStepValidator>();
-            services.AddTransient<IValidator<RegistrationProfileStep>, RegistrationProfileStepValidator>();
-        }
-
-        private static void RegisterViewModels(IServiceCollection services)
-        {
-            services.AddTransient<LoginViewModel>();
-            services.AddTransient<HomePageViewModel>();
-            services.AddTransient<StartupViewModel>();  
-            services.AddSingleton<RegistrationViewModel>();
-            services.AddTransient<VerifyEmailViewModel>();
-            //services.AddTransient<EmailVerificationInputViewModel>();
+            services.AddSingleton<IShellService, ShellService>();
+            services.AddSingleton<IPopupService, PopupService>();
+            services.AddSingleton<INavigationService, NavigationService>();
+            services.AddSingleton<ISecureStorageService, SecureStorageService>();
         }
 
         private static void RegisterViews(IServiceCollection services)
@@ -52,11 +36,11 @@ namespace PiggyApp.Mobile.Extensions
             services.AddTransient<LoginPage>();
             services.AddTransient<HomePage>();
             services.AddTransient<StartupPage>();
-            services.AddTransient<RegistrationFirstStepPage>();
-            services.AddTransient<RegistrationSecondStepPage>();
-            services.AddTransient<RegistrationThirdStepPage>();
+            services.AddTransient<RegistrationPage>();
+            //services.AddTransient<RegistrationSecondStepPage>();
+            //services.AddTransient<RegistrationThirdStepPage>();
             services.AddTransient<VerifyEmailPage>();
-            //services.AddTransient<EmailVerificationInputPopup>();
+            services.AddTransient<EmailVerificationInputPopup>();
         }
     }
 }

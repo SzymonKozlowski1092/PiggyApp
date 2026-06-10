@@ -10,9 +10,7 @@ public partial class AuthShell : Shell
 		InitializeComponent();
 		Shell.SetNavBarIsVisible(this, false);
 
-		Routing.RegisterRoute(nameof(RegistrationFirstStepPage), typeof(RegistrationFirstStepPage));
-        Routing.RegisterRoute(nameof(RegistrationSecondStepPage), typeof(RegistrationSecondStepPage));
-        Routing.RegisterRoute(nameof(RegistrationThirdStepPage), typeof(RegistrationThirdStepPage));
+		Routing.RegisterRoute(nameof(RegistrationPage), typeof(RegistrationPage));
         Routing.RegisterRoute(nameof(VerifyEmailPage), typeof(VerifyEmailPage));
     }
 }

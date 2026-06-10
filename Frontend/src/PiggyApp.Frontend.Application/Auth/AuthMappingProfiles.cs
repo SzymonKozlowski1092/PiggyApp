@@ -10,8 +10,7 @@ namespace PiggyApp.Frontend.Application.Auth
     {
         public AuthMappingProfiles()
         {
-            CreateMap<RegisterCommand, RegisterRequest>()
-                .ForMember(d => d.AvatarUrl, opt => opt.Ignore());
+            CreateMap<RegisterCommand, RegisterRequest>();
             
             CreateMap<SendEmailVerificationCodeCommand, SendEmailVerificationCodeRequest>();
             

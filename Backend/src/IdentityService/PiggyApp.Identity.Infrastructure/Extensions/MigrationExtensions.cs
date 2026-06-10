@@ -6,7 +6,7 @@ namespace PiggyApp.Identity.Infrastructure.Extensions
 {
     public static class MigrationExtensions
     {
-        public static void ApplyMigrationsAsync(this IServiceProvider serviceProvider)
+        public static void ApplyMigrations(this IServiceProvider serviceProvider)
         {
             using var scope = serviceProvider.CreateScope();
 

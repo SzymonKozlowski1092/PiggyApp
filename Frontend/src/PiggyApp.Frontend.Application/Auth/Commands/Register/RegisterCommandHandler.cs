@@ -3,6 +3,7 @@ using MediatR;
 using PiggyApp.Frontend.Contracts.Auth.Requests;
 using PiggyApp.Frontend.Application.Abstractions.Auth;
 using PiggyApp.Frontend.Application.Common.Result;
+using PiggyApp.Frontend.Application.Extensions;
 
 namespace PiggyApp.Frontend.Application.Auth.Commands.Register
 {
@@ -17,20 +18,12 @@ namespace PiggyApp.Frontend.Application.Auth.Commands.Register
             var result = await apiClient.RegisterAsync(registerRequest, cancellationToken);
             if (!result.IsSuccess)
             {
-                var error = result.ErrorResponse;
-
-                if (error?.Errors?.Any() == true)
+                if(result.BuildValidationMessage(out var validationErrorMessage))
                 {
-                    var validationMessage = string.Join(
-                        Environment.NewLine,
-                        error.Errors.Select(x =>
-                            $"{x.Key}: {string.Join(", ", x.Value)}"));
-
-                    return Result<string>.Failure(validationMessage);
+                    return Result<string>.Failure(new AppError(400, validationErrorMessage));
                 }
-
                 return Result<string>.Failure(
-                    error?.Detail ?? "Unexpected error occurred :(");
+                    result.ToAppError("Nie udało się zarejestrować konta. Spróbuj ponownie za chwilę."));
             }
 
             return Result<string>.Success(result.Data!.Message);

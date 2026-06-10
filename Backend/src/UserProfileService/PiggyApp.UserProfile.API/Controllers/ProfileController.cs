@@ -24,12 +24,12 @@ namespace PiggyApp.UserProfile.API.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Create(CreateProfileCommand request, CancellationToken ct)
+        public async Task<ActionResult<ProfileResponseDto>> Create(CreateProfileCommand request, CancellationToken ct)
         {
             var result = await mediator.Send(request, ct);
             if (result.IsFailure)
             {
-                return this.ToProblem(result.Error!);
+                return this.ToProblem<ProfileResponseDto>(result.Error!);
             }
             
             return CreatedAtAction(nameof(GetProfileById), new { userId = result.Data!.UserId }, result.Data);

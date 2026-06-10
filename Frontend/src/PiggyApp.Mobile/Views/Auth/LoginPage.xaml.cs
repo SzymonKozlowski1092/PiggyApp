@@ -1,4 +1,4 @@
-using PiggyApp.Mobile.ViewModels.Auth;
+using PiggyApp.Frontend.Presentation.ViewModels.Auth;
 
 namespace PiggyApp.Mobile.Views;
 

@@ -27,7 +27,7 @@ namespace PiggyApp.Identity.API
             app.MapDefaultEndpoints();
             app.AddGrpc();
 
-            app.Services.ApplyMigrationsAsync();
+            app.Services.ApplyMigrations();
 
             if (app.Environment.IsDevelopment())
             {

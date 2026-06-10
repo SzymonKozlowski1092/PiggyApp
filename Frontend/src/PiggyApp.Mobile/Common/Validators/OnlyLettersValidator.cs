@@ -1,4 +1,4 @@
-﻿using PiggyApp.Mobile.Abstractions.Common.Validators;
+﻿using PiggyApp.Mobile.Abstractions.Validators;
 using System.Net.Mail;
 
 namespace PiggyApp.Mobile.Common.Validators

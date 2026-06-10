@@ -1,12 +1,24 @@
-<?xml version="1.0" encoding="UTF-8" ?>
 <Shell
     x:Class="PiggyApp.Mobile.AppShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:views="clr-namespace:PiggyApp.Mobile.Views.Home">
+    xmlns:homeViews="clr-namespace:PiggyApp.Mobile.Views.Home"
+    xmlns:createViews="clr-namespace:PiggyApp.Mobile.Views.Auth.Registration">
 
     <ShellContent
-        ContentTemplate="{DataTemplate views:HomePage}"
-        Route="HomePage" />
+        Route="AppStartupPage"
+        ContentTemplate="{DataTemplate homeViews:AppStartupPage}" />
+
+    <ShellContent
+        Route="CreatePersonPage"
+        ContentTemplate="{DataTemplate createViews:CreatePersonPage}" />
+
+    <ShellContent
+        Route="CreateProfilePage"
+        ContentTemplate="{DataTemplate createViews:CreateProfilePage}" />
+
+    <ShellContent
+        Route="HomePage"
+        ContentTemplate="{DataTemplate homeViews:HomePage}" />
 
 </Shell>

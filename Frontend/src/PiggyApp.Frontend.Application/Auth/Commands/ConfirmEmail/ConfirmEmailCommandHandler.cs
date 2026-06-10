@@ -2,6 +2,7 @@
 using MediatR;
 using PiggyApp.Frontend.Application.Abstractions.Auth;
 using PiggyApp.Frontend.Application.Common.Result;
+using PiggyApp.Frontend.Application.Extensions;
 using PiggyApp.Frontend.Contracts.Auth.Requests;
 
 namespace PiggyApp.Frontend.Application.Auth.Commands.ConfirmEmail
@@ -17,7 +18,8 @@ namespace PiggyApp.Frontend.Application.Auth.Commands.ConfirmEmail
             var apiResponse = await authApiClient.ConfirmEmailAsync(apiRequest, cancellationToken);
             if (!apiResponse.IsSuccess)
             {
-                return Result<string>.Failure(apiResponse.ErrorResponse?.Detail ?? "Unexpected error occured, try again later :(");
+                return Result<string>.Failure(
+                    apiResponse.ToAppError("Nie udało się potwierdzić adresu email. Spróbuj ponownie za chwilę."));
             }
 
             return Result<string>.Success(apiResponse.Data!.Message);

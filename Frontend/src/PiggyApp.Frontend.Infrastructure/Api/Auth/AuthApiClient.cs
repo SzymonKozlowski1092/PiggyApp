@@ -22,7 +22,7 @@ namespace PiggyApp.Frontend.Infrastructure.Api.Auth
             SendAsync<AuthResponse, RefreshSessionRequest>(HttpMethod.Post, "auth/refresh-session", request, ct);
 
         public Task<ApiResult> LogoutAsync(LogoutRequest request, CancellationToken ct) =>
-            SendAsync(HttpMethod.Post, "auth/logout", request);
+            SendAsync(HttpMethod.Post, "auth/logout", request, ct);
 
         public Task<ApiResult<RegisterResponse>> RegisterAsync(RegisterRequest request, CancellationToken ct) =>
             SendAsync<RegisterResponse, RegisterRequest>(HttpMethod.Post, "auth/register", request, ct);

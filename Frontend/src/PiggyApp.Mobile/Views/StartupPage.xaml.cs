@@ -1,4 +1,4 @@
-using PiggyApp.Mobile.ViewModels;
+using PiggyApp.Frontend.Presentation.ViewModels;
 
 namespace PiggyApp.Mobile.Views;
 

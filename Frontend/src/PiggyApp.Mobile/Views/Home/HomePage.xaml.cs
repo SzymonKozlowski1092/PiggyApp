@@ -1,10 +1,10 @@
-﻿using PiggyApp.Mobile.ViewModels.MainApp;
+﻿using PiggyApp.Frontend.Presentation.ViewModels.MainApp;
 
 namespace PiggyApp.Mobile.Views.Home
 {
     public partial class HomePage : ContentPage
     {
-        public HomePage(HomePageViewModel viewModel)
+        public HomePage(HomeViewModel viewModel)
         {
             InitializeComponent();
             BindingContext = viewModel;
