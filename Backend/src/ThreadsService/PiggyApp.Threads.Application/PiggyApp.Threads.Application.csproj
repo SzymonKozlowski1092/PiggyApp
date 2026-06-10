@@ -6,4 +6,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\Shared\PiggyApp.Backend.Shared.Application\PiggyApp.Backend.Shared.Application.csproj" />
+    <ProjectReference Include="..\PiggyApp.Threads.Domain\PiggyApp.Threads.Domain.csproj" />
+  </ItemGroup>
+
 </Project>

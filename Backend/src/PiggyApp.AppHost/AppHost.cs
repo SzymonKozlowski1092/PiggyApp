@@ -13,6 +13,7 @@ var sql = builder.AddSqlServer("sql")
     .WithLifetime(ContainerLifetime.Persistent);
 var identityDb = sql.AddDatabase("piggyapp-identity");
 var userProfileDb = sql.AddDatabase("piggyapp-user-profile");
+var threadsDb = sql.AddDatabase("piggyapp-threads");
 
 var mailpit = builder.AddContainer("mailpit", "axllent/mailpit")
     .WithHttpEndpoint(port: 8025, targetPort: 8025, name: "http")
@@ -41,6 +42,17 @@ var userProfileApi = builder.AddProject<PiggyApp_UserProfile_Api>("user-profile-
     .WithEnvironment("Jwt__Issuer", jwtIssuer)
     .WithEnvironment("Jwt__Audience", jwtAudience)
     .WaitFor(userProfileDb)
+    .WaitFor(identityApi);
+
+var threadsApi = builder.AddProject<PiggyApp_Threads_API>("threads-api")
+    .WithHttpsEndpoint(8084, name: "threads-api")
+    .WithHttpEndpoint(8085, name: "threads-api-debug")
+    .WithReference(threadsDb)
+    .WithReference(identityApi)
+    .WithEnvironment("Jwt__PublicKeyPem", jwtPublicKey)
+    .WithEnvironment("Jwt__Issuer", jwtIssuer)
+    .WithEnvironment("Jwt__Audience", jwtAudience)
+    .WaitFor(threadsDb)
     .WaitFor(identityApi);
 
 builder.Build().Run();

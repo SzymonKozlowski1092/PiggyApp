@@ -1,0 +1,56 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using PiggyApp.Threads.Domain.Entities;
+using PiggyApp.Threads.Domain.ValueObjects;
+
+namespace PiggyApp.Threads.Infrastructure.Persistance.EntitiesConfig
+{
+    internal sealed class ThreadMembersConfig : IEntityTypeConfiguration<ThreadMember>
+    {
+        public void Configure(EntityTypeBuilder<ThreadMember> builder)
+        {
+            builder.HasKey(x => x.Id);
+            builder.Property(x => x.Id)
+                .ValueGeneratedOnAdd();
+
+            builder.Property(x => x.DisplayName)
+                .HasConversion(
+                    displayName => displayName.Value,
+                    value => ThreadMemberDisplayName.Create(value).Value!)
+                .HasColumnName("DisplayName")
+                .HasMaxLength(ThreadMemberDisplayName.MaxLength)
+                .IsRequired();
+
+            builder.Property(x => x.JoinedAt)
+                .IsRequired();
+
+            builder.Property(x => x.LeftAt)
+                .IsRequired(false);
+
+            builder.Property(x => x.RoleId)
+                .IsRequired();
+
+            builder.Property(x => x.ThreadId)
+                .IsRequired();
+
+            builder.Property(x => x.ProfileId)
+                .IsRequired(false);
+
+            builder.HasIndex(x => x.RoleId);
+
+            builder.HasIndex(x => x.ThreadId);
+
+            builder.HasIndex(x => x.ProfileId);
+
+            builder.HasOne<ThreadMemberRole>()
+                .WithMany()
+                .HasForeignKey(x => x.RoleId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasOne<Domain.Entities.Thread>()
+                .WithMany()
+                .HasForeignKey(x => x.ThreadId)
+                .OnDelete(DeleteBehavior.Restrict);
+        }
+    }
+}

@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\IdentityService\PiggyApp.Identity.Api\PiggyApp.Identity.Api.csproj" />
+    <ProjectReference Include="..\ThreadsService\PiggyApp.Threads.API\PiggyApp.Threads.API.csproj" />
     <ProjectReference Include="..\UserProfileService\PiggyApp.UserProfile.Api\PiggyApp.UserProfile.Api.csproj" />
   </ItemGroup>
 

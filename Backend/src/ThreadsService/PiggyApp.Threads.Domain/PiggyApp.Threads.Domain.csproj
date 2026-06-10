@@ -6,4 +6,15 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\Shared\PiggyApp.Backend.Shared.Domain\PiggyApp.Backend.Shared.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Errors\Entities\" />
+    <Folder Include="Errors\ValueObjects\" />
+    <Folder Include="ValueObjects\" />
+    <Folder Include="Repositories\" />
+  </ItemGroup>
+
 </Project>

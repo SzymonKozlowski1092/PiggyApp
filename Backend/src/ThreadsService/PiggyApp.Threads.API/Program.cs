@@ -1,4 +1,9 @@
 
+using PiggyApp.Backend.Shared.Infrastructure.Extensions;
+using PiggyApp.Threads.API.Extensions;
+using PiggyApp.Threads.API.Middlewares;
+using PiggyApp.Threads.Infrastructure.Extensions;
+
 namespace PiggyApp.Threads.API
 {
     public class Program
@@ -7,24 +12,39 @@ namespace PiggyApp.Threads.API
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Add services to the container.
+            builder.AddServiceDefaults();
+            builder.Services.AddHttpContextAccessor();
+
+            builder.AddPresentation();
+            builder.AddInfrastructure();
+            builder.Services.AddSharedInfrastructure();
 
             builder.Services.AddControllers();
-            // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
 
             var app = builder.Build();
 
-            // Configure the HTTP request pipeline.
+            app.MapDefaultEndpoints();
+
+            app.Services.ApplyMigrations();
+
             if (app.Environment.IsDevelopment())
             {
+                // /swagger || /openapi/v1.json
                 app.MapOpenApi();
+                app.UseSwagger();
+                app.UseSwaggerUI();
             }
 
-            app.UseHttpsRedirection();
+            app.UseMiddleware<ErrorHandlingMiddleware>();
 
+            if (!app.Environment.IsDevelopment())
+            {
+                app.UseHttpsRedirection();
+            }
+
+            app.UseAuthentication();
             app.UseAuthorization();
-
 
             app.MapControllers();
 
