@@ -11,7 +11,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Errors\Entities\" />
     <Folder Include="Errors\ValueObjects\" />
     <Folder Include="ValueObjects\" />
     <Folder Include="Repositories\" />
