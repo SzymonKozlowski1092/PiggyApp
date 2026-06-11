@@ -43,6 +43,9 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
                     b.Property<DateTimeOffset>("ExpiresAt")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<int>("MaxUses")
+                        .HasColumnType("int");
+
                     b.Property<DateTimeOffset?>("RevokedAt")
                         .HasColumnType("datetimeoffset");
 
@@ -112,6 +115,9 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetimeoffset");
+
                     b.Property<string>("DisplayName")
                         .IsRequired()
                         .HasMaxLength(80)
@@ -165,6 +171,9 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
             modelBuilder.Entity("PiggyApp.Threads.Domain.Entities.ThreadType", b =>
                 {
                     b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<int>("InviteCodeLifetimeMinutes")
                         .HasColumnType("int");
 
                     b.Property<int>("InviteCodeMaxUses")

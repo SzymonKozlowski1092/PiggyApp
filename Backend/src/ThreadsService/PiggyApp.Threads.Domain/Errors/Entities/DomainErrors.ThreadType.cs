@@ -30,6 +30,14 @@ namespace PiggyApp.Threads.Domain.Errors
                     "InviteCodeMaxUses is required for ThreadType.",
                     DomainErrorType.Validation);
             }
+
+            public static DomainError InviteCodeLifetimeMinutesIsRequired()
+            {
+                return new DomainError(
+                    "ThreadType.InviteCodeLifetimeMinutesIsRequired",
+                    "InviteCodeLifetimeMinutes is required for ThreadType.",
+                    DomainErrorType.Validation);
+            }
         }
     }
 }

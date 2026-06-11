@@ -27,6 +27,9 @@ namespace PiggyApp.Threads.Infrastructure.Persistance.EntitiesConfig
             builder.Property(x => x.LeftAt)
                 .IsRequired(false);
 
+            builder.Property(x => x.DeletedAt)
+                .IsRequired(false);
+
             builder.Property(x => x.RoleId)
                 .IsRequired();
 

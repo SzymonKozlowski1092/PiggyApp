@@ -28,6 +28,9 @@ namespace PiggyApp.Threads.Infrastructure.Persistance.EntitiesConfig
                 .IsRequired()
                 .HasDefaultValue(0);
 
+            builder.Property(x => x.MaxUses)
+                .IsRequired();
+
             builder.Property(x => x.ExpiresAt)
                 .IsRequired();
 

@@ -8,17 +8,19 @@ namespace PiggyApp.Threads.Domain.Entities
         public int Id { get; private set; }
         public string Name { get; private set; } = null!; //Uniqe
         public int InviteCodeMaxUses { get; private set; }
+        public int InviteCodeLifetimeMinutes { get; private set; }
 
         private ThreadType() { }
 
-        private ThreadType(int id, string name, int inviteCodeMaxUses)
+        private ThreadType(int id, string name, int inviteCodeMaxUses, int inviteCodeLifetimeMinutes)
         {
             Id = id;
             Name = name;
             InviteCodeMaxUses = inviteCodeMaxUses;
+            InviteCodeLifetimeMinutes = inviteCodeLifetimeMinutes;
         }
 
-        public static DomainResult<ThreadType> Create(int id, string name, int inviteCodeMaxUses)
+        public static DomainResult<ThreadType> Create(int id, string name, int inviteCodeMaxUses, int inviteCodeLifetimeMinutes)
         {
             if (id < 1)
             {
@@ -35,11 +37,16 @@ namespace PiggyApp.Threads.Domain.Entities
                 return DomainResult<ThreadType>
                     .Failure(DomainErrors.ThreadType.InviteCodeMaxUsesIsRequired());
             }
-            
-            return DomainResult<ThreadType>.Success(new ThreadType(id, name, inviteCodeMaxUses));
+            if (inviteCodeLifetimeMinutes < 1)
+            {
+                return DomainResult<ThreadType>
+                    .Failure(DomainErrors.ThreadType.InviteCodeLifetimeMinutesIsRequired());
+            }
+
+            return DomainResult<ThreadType>.Success(new ThreadType(id, name, inviteCodeMaxUses, inviteCodeLifetimeMinutes));
         }
 
-        public static ThreadType CreateSeed(int id, string name, int inviteCodeMaxUses)
+        public static ThreadType CreateSeed(int id, string name, int inviteCodeMaxUses, int inviteCodeLifetimeMinutes)
         {
             if (id < 1)
             {
@@ -53,8 +60,12 @@ namespace PiggyApp.Threads.Domain.Entities
             {
                 throw new ArgumentException("InviteCodeMaxUses must be greater than 0.", nameof(inviteCodeMaxUses));
             }
-            
-            return new ThreadType(id, name, inviteCodeMaxUses);
+            if (inviteCodeLifetimeMinutes < 1)
+            {
+                throw new ArgumentException("InviteCodeLifetimeMinutes must be greater than 0.", nameof(inviteCodeLifetimeMinutes));
+            }
+
+            return new ThreadType(id, name, inviteCodeMaxUses, inviteCodeLifetimeMinutes);
         }
     }
 }
