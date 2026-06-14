@@ -19,9 +19,12 @@ namespace PiggyApp.Threads.Domain.Entities
         public DateTimeOffset? LeftAt { get; private set; }
         public DateTimeOffset? DeletedAt { get; private set; }
 
-        public int RoleId { get; private set; }
-        public Guid ThreadId { get; private set; }
         public Guid? ProfileId { get; private set; }
+
+        public int RoleId { get; private set; }
+        public ThreadMemberRole Role { get; private set; } = null!;
+
+        public Guid ThreadId { get; private set; }
 
         public bool IsActive() => !DeletedAt.HasValue;
         public bool IsMock() => !ProfileId.HasValue && IsActive();
@@ -43,7 +46,7 @@ namespace PiggyApp.Threads.Domain.Entities
             ProfileId = profileId;
         }
 
-        public static DomainResult<ThreadMember> Create(
+        internal static DomainResult<ThreadMember> Create(
             string displayName,
             int roleId,
             Guid threadId,
@@ -198,7 +201,7 @@ namespace PiggyApp.Threads.Domain.Entities
             return DomainResult<ThreadMember>.Success(this);
         }
 
-        public DomainResult<ThreadMember> Delete(DateTimeOffset? deletedAt = null)
+        internal DomainResult<ThreadMember> Delete(DateTimeOffset? deletedAt = null)
         {
             if (!IsActive())
             {

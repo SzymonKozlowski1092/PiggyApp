@@ -50,6 +50,27 @@ namespace PiggyApp.Threads.Domain.Errors
                     "Thread.NotDeleted",
                     "Thread is not deleted.");
             }
+
+            public static DomainError CannotAddMember(DomainError memberError)
+            {
+                return new DomainError(
+                    "Thread.CannotAddMember",
+                    $"Cannot add member to the thread. Reason: {memberError.Message}");
+            }
+
+            public static DomainError MemberNotFound(Guid memberId)
+            {
+                return new DomainError(
+                    "Thread.MemberNotFound",
+                    $"Thread member with ID {memberId} was not found.");
+            }
+
+            public static DomainError CannotDeleteMember(DomainError memberError)
+            {
+                return new DomainError(
+                    "Thread.CannotDeleteMember",
+                    $"Cannot remove member from the thread. Reason: {memberError.Message}");
+            }
         }
     }
 }

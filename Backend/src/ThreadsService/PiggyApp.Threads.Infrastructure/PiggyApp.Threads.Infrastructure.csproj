@@ -8,6 +8,12 @@
 
   <ItemGroup>
     <PackageReference Include="Aspire.Microsoft.EntityFrameworkCore.SqlServer" Version="13.3.1" />
+    <PackageReference Include="Google.Protobuf" Version="3.21.5" />
+    <PackageReference Include="Grpc.Net.ClientFactory" Version="2.65.0" />
+    <PackageReference Include="Grpc.Tools" Version="2.65.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.8" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.9">
       <PrivateAssets>all</PrivateAssets>
@@ -16,11 +22,18 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\Shared\PiggyApp.Backend.Shared.Infrastructure\PiggyApp.Backend.Shared.Infrastructure.csproj" />
     <ProjectReference Include="..\PiggyApp.Threads.Application\PiggyApp.Threads.Application.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <Folder Include="Persistance\EntitiesConfig\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Protobuf Include="..\..\UserProfileService\PiggyApp.UserProfile.API\Protos\profiles.proto" GrpcServices="Client">
+      <Link>Protos\profiles.proto</Link>
+    </Protobuf>
   </ItemGroup>
 
 </Project>

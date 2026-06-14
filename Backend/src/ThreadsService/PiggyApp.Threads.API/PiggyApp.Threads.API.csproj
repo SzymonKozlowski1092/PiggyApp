@@ -18,10 +18,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Controllers\" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\..\PiggyApp.ServiceDefaults\PiggyApp.ServiceDefaults.csproj" />
     <ProjectReference Include="..\..\Shared\PiggyApp.Backend.Shared.API\PiggyApp.Backend.Shared.API.csproj" />
     <ProjectReference Include="..\..\Shared\PiggyApp.Backend.Shared.Infrastructure\PiggyApp.Backend.Shared.Infrastructure.csproj" />

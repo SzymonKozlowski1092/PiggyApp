@@ -45,13 +45,13 @@ namespace PiggyApp.Threads.Infrastructure.Persistance.EntitiesConfig
 
             builder.HasIndex(x => x.ProfileId);
 
-            builder.HasOne<ThreadMemberRole>()
+            builder.HasOne(x => x.Role)
                 .WithMany()
                 .HasForeignKey(x => x.RoleId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne<Domain.Entities.Thread>()
-                .WithMany()
+                .WithMany(x => x.ThreadMembers)
                 .HasForeignKey(x => x.ThreadId)
                 .OnDelete(DeleteBehavior.Restrict);
         }

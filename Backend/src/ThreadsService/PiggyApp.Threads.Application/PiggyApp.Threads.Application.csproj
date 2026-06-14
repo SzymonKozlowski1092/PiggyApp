@@ -11,4 +11,15 @@
     <ProjectReference Include="..\PiggyApp.Threads.Domain\PiggyApp.Threads.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Threads\Contacts\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AutoMapper" Version="16.1.1" />
+    <PackageReference Include="FluentValidation" Version="12.1.1" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.1.1" />
+    <PackageReference Include="MediatR" Version="14.1.0" />
+  </ItemGroup>
+
 </Project>

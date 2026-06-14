@@ -4,8 +4,16 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.IdentityModel.Tokens;
+using PiggyApp.Backend.Shared.Application.Abstractions.Auth;
+using PiggyApp.Threads.Application.Abstractions.Persistance;
+using PiggyApp.Threads.Application.Abstractions.Services.GrpcClients;
+using PiggyApp.Threads.Domain.Repositories;
 using PiggyApp.Threads.Infrastructure.Persistance;
+using PiggyApp.Threads.Infrastructure.Repositories;
+using PiggyApp.Threads.Infrastructure.Services.Auth;
+using PiggyApp.Threads.Infrastructure.Services.GrpcClients;
 using System.Security.Cryptography;
+using UserProfile.Grpc;
 
 namespace PiggyApp.Threads.Infrastructure.Extensions
 {
@@ -16,6 +24,10 @@ namespace PiggyApp.Threads.Infrastructure.Extensions
             builder.Services.AddDbContext<ThreadsDbContext>(options =>
                 options.UseSqlServer(builder.Configuration.GetConnectionString("piggyapp-threads")));
             builder.EnrichSqlServerDbContext<ThreadsDbContext>();
+
+            builder.Services.AddPersistance();
+            builder.Services.AddServices();
+            builder.AddGrpcClients();
 
             var publicKeyPem = builder.Configuration["Jwt:PublicKeyPem"];
 
@@ -46,6 +58,31 @@ namespace PiggyApp.Threads.Infrastructure.Extensions
             builder.Services.AddAuthorization();
 
             return builder;
+        }
+
+        private static IServiceCollection AddPersistance(this IServiceCollection services)
+        {
+            services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+            services.AddScoped<IThreadRepository, ThreadRepository>();
+            services.AddScoped<IThreadTypeRepository, ThreadTypeRepository>();
+            return services;
+        }
+
+        private static IServiceCollection AddServices(this IServiceCollection services)
+        {
+            services.AddScoped<IProfileService, ProfileService>();
+            services.AddScoped<IUserContext, UserContext>();
+
+            return services;
+        }
+
+        public static void AddGrpcClients(this IHostApplicationBuilder builder)
+        {
+            builder.Services.AddGrpcClient<ProfilesGrpc.ProfilesGrpcClient>(options =>
+            {
+                options.Address = new Uri("https://user-profile-api");
+            });
         }
     }
 }

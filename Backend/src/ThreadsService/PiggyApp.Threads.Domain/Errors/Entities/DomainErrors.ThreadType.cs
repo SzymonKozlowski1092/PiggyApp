@@ -10,32 +10,40 @@ namespace PiggyApp.Threads.Domain.Errors
             public static DomainError IdIsRequired()
             {
                 return new DomainError(
-                    "ThreadType.IdIsRequired",
-                    "Id is required for ThreadType.",
+                    "ThreadTypeConstants.IdIsRequired",
+                    "Id is required for ThreadTypeConstants.",
                     DomainErrorType.Validation);
             }
 
             public static DomainError NameIsRequired()
             {
                 return new DomainError(
-                    "ThreadType.NameIsRequired",
-                    "Name is required for ThreadType.",
+                    "ThreadTypeConstants.NameIsRequired",
+                    "Name is required for ThreadTypeConstants.",
+                    DomainErrorType.Validation);
+            }
+
+            public static DomainError CodeIsRequired()
+            {
+                return new DomainError(
+                    "ThreadTypeConstants.CodeIsRequired",
+                    "Code is required for ThreadTypeConstants.",
                     DomainErrorType.Validation);
             }
 
             public static DomainError InviteCodeMaxUsesIsRequired()
             {
                 return new DomainError(
-                    "ThreadType.InviteCodeMaxUsesIsRequired",
-                    "InviteCodeMaxUses is required for ThreadType.",
+                    "ThreadTypeConstants.InviteCodeMaxUsesIsRequired",
+                    "InviteCodeMaxUses is required for ThreadTypeConstants.",
                     DomainErrorType.Validation);
             }
 
             public static DomainError InviteCodeLifetimeMinutesIsRequired()
             {
                 return new DomainError(
-                    "ThreadType.InviteCodeLifetimeMinutesIsRequired",
-                    "InviteCodeLifetimeMinutes is required for ThreadType.",
+                    "ThreadTypeConstants.InviteCodeLifetimeMinutesIsRequired",
+                    "InviteCodeLifetimeMinutes is required for ThreadTypeConstants.",
                     DomainErrorType.Validation);
             }
         }

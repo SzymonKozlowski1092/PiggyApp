@@ -56,7 +56,7 @@ namespace PiggyApp.Threads.Infrastructure.Persistance.EntitiesConfig
                 .HasForeignKey(x => x.ThreadId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasOne<ThreadType>()
+            builder.HasOne(x => x.ThreadType)
                 .WithMany()
                 .HasForeignKey(x => x.ThreadTypeId)
                 .OnDelete(DeleteBehavior.Restrict);

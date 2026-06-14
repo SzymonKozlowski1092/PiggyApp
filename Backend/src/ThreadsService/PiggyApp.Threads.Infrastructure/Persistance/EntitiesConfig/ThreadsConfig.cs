@@ -42,10 +42,13 @@ namespace PiggyApp.Threads.Infrastructure.Persistance.EntitiesConfig
 
             builder.HasIndex(x => x.ThreadTypeId);
 
-            builder.HasOne<Domain.Entities.ThreadType>()
+            builder.HasOne(x => x.ThreadType)
                 .WithMany()
                 .HasForeignKey(x => x.ThreadTypeId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Navigation(x => x.ThreadMembers)
+                .UsePropertyAccessMode(PropertyAccessMode.Field);
         }
     }
 }

@@ -16,9 +16,11 @@ namespace PiggyApp.Threads.Domain.Entities
         public DateTimeOffset CreatedAt { get; private set; }
         public DateTimeOffset? RevokedAt { get; private set; }
 
-        public int ThreadTypeId { get; private set; }
         public Guid CreatedByProfileId { get; private set; }
         public Guid ThreadId { get; private set; }
+
+        public int ThreadTypeId { get; private set; }
+        public ThreadType ThreadType { get; private set; } = null!;
 
         public bool IsRevoked() => RevokedAt.HasValue;
 

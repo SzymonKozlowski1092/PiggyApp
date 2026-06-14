@@ -9,15 +9,23 @@ namespace PiggyApp.Threads.Domain.Errors
             public static DomainError IdIsRequired()
             {
                 return new DomainError(
-                    "ThreadMemberRole.IdIsRequired",
-                    "Id is required for ThreadMemberRole.",
+                    "ThreadMemberRoleConstants.IdIsRequired",
+                    "Id is required for ThreadMemberRoleConstants.",
                     DomainErrorType.Validation);
             }
             public static DomainError NameIsRequired()
             {
                 return new DomainError(
-                    "ThreadMemberRole.NameIsRequired",
-                    "Name is required for ThreadMemberRole.",
+                    "ThreadMemberRoleConstants.NameIsRequired",
+                    "Name is required for ThreadMemberRoleConstants.",
+                    DomainErrorType.Validation);
+            }
+
+            public static DomainError CodeIsRequired()
+            {
+                return new DomainError(
+                    "ThreadMemberRoleConstants.CodeIsRequired",
+                    "Code is required for ThreadMemberRoleConstants.",
                     DomainErrorType.Validation);
             }
         }

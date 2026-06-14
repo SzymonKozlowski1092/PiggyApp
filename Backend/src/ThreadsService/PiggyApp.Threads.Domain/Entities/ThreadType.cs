@@ -6,26 +6,38 @@ namespace PiggyApp.Threads.Domain.Entities
     public class ThreadType
     {
         public int Id { get; private set; }
+        public string Code { get; private set; } = null!;
         public string Name { get; private set; } = null!; //Uniqe
         public int InviteCodeMaxUses { get; private set; }
         public int InviteCodeLifetimeMinutes { get; private set; }
 
         private ThreadType() { }
 
-        private ThreadType(int id, string name, int inviteCodeMaxUses, int inviteCodeLifetimeMinutes)
+        private ThreadType(int id, string code, string name, int inviteCodeMaxUses, int inviteCodeLifetimeMinutes)
         {
             Id = id;
+            Code = code;
             Name = name;
             InviteCodeMaxUses = inviteCodeMaxUses;
             InviteCodeLifetimeMinutes = inviteCodeLifetimeMinutes;
         }
 
-        public static DomainResult<ThreadType> Create(int id, string name, int inviteCodeMaxUses, int inviteCodeLifetimeMinutes)
+        public static DomainResult<ThreadType> Create(
+            int id,
+            string code,
+            string name,
+            int inviteCodeMaxUses,
+            int inviteCodeLifetimeMinutes)
         {
             if (id < 1)
             {
                 return DomainResult<ThreadType>
                     .Failure(DomainErrors.ThreadType.IdIsRequired());
+            }
+            if (string.IsNullOrWhiteSpace(code))
+            {
+                return DomainResult<ThreadType>
+                    .Failure(DomainErrors.ThreadType.CodeIsRequired());
             }
             if (string.IsNullOrWhiteSpace(name))
             {
@@ -43,14 +55,24 @@ namespace PiggyApp.Threads.Domain.Entities
                     .Failure(DomainErrors.ThreadType.InviteCodeLifetimeMinutesIsRequired());
             }
 
-            return DomainResult<ThreadType>.Success(new ThreadType(id, name, inviteCodeMaxUses, inviteCodeLifetimeMinutes));
+            return DomainResult<ThreadType>.Success(
+                new ThreadType(id, code, name, inviteCodeMaxUses, inviteCodeLifetimeMinutes));
         }
 
-        public static ThreadType CreateSeed(int id, string name, int inviteCodeMaxUses, int inviteCodeLifetimeMinutes)
+        public static ThreadType CreateSeed(
+            int id,
+            string code,
+            string name,
+            int inviteCodeMaxUses,
+            int inviteCodeLifetimeMinutes)
         {
             if (id < 1)
             {
                 throw new ArgumentException("Id must be greater than 0.", nameof(id));
+            }
+            if (string.IsNullOrWhiteSpace(code))
+            {
+                throw new ArgumentException("Code cannot be null or whitespace.", nameof(code));
             }
             if (string.IsNullOrWhiteSpace(name))
             {
@@ -65,7 +87,7 @@ namespace PiggyApp.Threads.Domain.Entities
                 throw new ArgumentException("InviteCodeLifetimeMinutes must be greater than 0.", nameof(inviteCodeLifetimeMinutes));
             }
 
-            return new ThreadType(id, name, inviteCodeMaxUses, inviteCodeLifetimeMinutes);
+            return new ThreadType(id, code, name, inviteCodeMaxUses, inviteCodeLifetimeMinutes);
         }
     }
 }

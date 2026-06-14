@@ -12,7 +12,7 @@ using PiggyApp.Threads.Infrastructure.Persistance;
 namespace PiggyApp.Threads.Infrastructure.Migrations
 {
     [DbContext(typeof(ThreadsDbContext))]
-    [Migration("20260610234442_Init")]
+    [Migration("20260614135751_Init")]
     partial class Init
     {
         /// <inheritdoc />
@@ -45,6 +45,9 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
 
                     b.Property<DateTimeOffset>("ExpiresAt")
                         .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("MaxUses")
+                        .HasColumnType("int");
 
                     b.Property<DateTimeOffset?>("RevokedAt")
                         .HasColumnType("datetimeoffset");
@@ -115,6 +118,9 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetimeoffset");
+
                     b.Property<string>("DisplayName")
                         .IsRequired()
                         .HasMaxLength(80)
@@ -152,6 +158,11 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
                     b.Property<int>("Id")
                         .HasColumnType("int");
 
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -159,15 +170,46 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Code")
+                        .IsUnique();
+
                     b.HasIndex("Name")
                         .IsUnique();
 
                     b.ToTable("ThreadMemberRoles");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Code = "OWNER",
+                            Name = "Owner"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Code = "ADMIN",
+                            Name = "Admin"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Code = "MEMBER",
+                            Name = "Member"
+                        });
                 });
 
             modelBuilder.Entity("PiggyApp.Threads.Domain.Entities.ThreadType", b =>
                 {
                     b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("InviteCodeLifetimeMinutes")
                         .HasColumnType("int");
 
                     b.Property<int>("InviteCodeMaxUses")
@@ -180,10 +222,31 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Code")
+                        .IsUnique();
+
                     b.HasIndex("Name")
                         .IsUnique();
 
                     b.ToTable("ThreadTypes");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Code = "GROUP",
+                            InviteCodeLifetimeMinutes = 15,
+                            InviteCodeMaxUses = 25,
+                            Name = "Group"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Code = "CONTACT",
+                            InviteCodeLifetimeMinutes = 15,
+                            InviteCodeMaxUses = 1,
+                            Name = "Contact"
+                        });
                 });
 
             modelBuilder.Entity("PiggyApp.Threads.Domain.Entities.InviteCode", b =>
@@ -194,35 +257,46 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("PiggyApp.Threads.Domain.Entities.ThreadType", null)
+                    b.HasOne("PiggyApp.Threads.Domain.Entities.ThreadType", "ThreadType")
                         .WithMany()
                         .HasForeignKey("ThreadTypeId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("ThreadType");
                 });
 
             modelBuilder.Entity("PiggyApp.Threads.Domain.Entities.Thread", b =>
                 {
-                    b.HasOne("PiggyApp.Threads.Domain.Entities.ThreadType", null)
+                    b.HasOne("PiggyApp.Threads.Domain.Entities.ThreadType", "ThreadType")
                         .WithMany()
                         .HasForeignKey("ThreadTypeId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("ThreadType");
                 });
 
             modelBuilder.Entity("PiggyApp.Threads.Domain.Entities.ThreadMember", b =>
                 {
-                    b.HasOne("PiggyApp.Threads.Domain.Entities.ThreadMemberRole", null)
+                    b.HasOne("PiggyApp.Threads.Domain.Entities.ThreadMemberRole", "Role")
                         .WithMany()
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("PiggyApp.Threads.Domain.Entities.Thread", null)
-                        .WithMany()
+                        .WithMany("ThreadMembers")
                         .HasForeignKey("ThreadId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Role");
+                });
+
+            modelBuilder.Entity("PiggyApp.Threads.Domain.Entities.Thread", b =>
+                {
+                    b.Navigation("ThreadMembers");
                 });
 #pragma warning restore 612, 618
         }

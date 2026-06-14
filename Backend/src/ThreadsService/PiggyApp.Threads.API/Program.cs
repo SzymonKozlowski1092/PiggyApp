@@ -1,7 +1,7 @@
-
 using PiggyApp.Backend.Shared.Infrastructure.Extensions;
 using PiggyApp.Threads.API.Extensions;
 using PiggyApp.Threads.API.Middlewares;
+using PiggyApp.Threads.Application.Extensions;
 using PiggyApp.Threads.Infrastructure.Extensions;
 
 namespace PiggyApp.Threads.API
@@ -16,6 +16,7 @@ namespace PiggyApp.Threads.API
             builder.Services.AddHttpContextAccessor();
 
             builder.AddPresentation();
+            builder.Services.AddApplication();
             builder.AddInfrastructure();
             builder.Services.AddSharedInfrastructure();
 

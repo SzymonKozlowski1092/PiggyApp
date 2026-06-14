@@ -13,6 +13,8 @@ namespace PiggyApp.Identity.API.Extensions
             builder.Services.AddSharedProblemDetails();
             builder.Services.AddGrpc();
 
+            builder.Services.AddHttpContextAccessor();
+
             builder.Services.AddScoped<ErrorHandlingMiddleware>();
 
             builder.Services.AddOpenApi();

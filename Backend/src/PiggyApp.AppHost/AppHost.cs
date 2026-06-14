@@ -7,8 +7,9 @@ var jwtPublicKey = builder.AddParameter("jwt-public-key-pem");
 var jwtKeyId = builder.AddParameter("jwt-key-id");
 var jwtIssuer = builder.AddParameter("jwt-issuer", secret: true);
 var jwtAudience = builder.AddParameter("jwt-audience", secret: true);
+var sqlPassword = builder.AddParameter("sql-password", secret: true);
 
-var sql = builder.AddSqlServer("sql")
+var sql = builder.AddSqlServer("sql", password: sqlPassword, port: 14333)
     .WithDataVolume()
     .WithLifetime(ContainerLifetime.Persistent);
 var identityDb = sql.AddDatabase("piggyapp-identity");
@@ -49,10 +50,12 @@ var threadsApi = builder.AddProject<PiggyApp_Threads_API>("threads-api")
     .WithHttpEndpoint(8085, name: "threads-api-debug")
     .WithReference(threadsDb)
     .WithReference(identityApi)
+    .WithReference(userProfileApi)
     .WithEnvironment("Jwt__PublicKeyPem", jwtPublicKey)
     .WithEnvironment("Jwt__Issuer", jwtIssuer)
     .WithEnvironment("Jwt__Audience", jwtAudience)
     .WaitFor(threadsDb)
-    .WaitFor(identityApi);
+    .WaitFor(identityApi)
+    .WaitFor(userProfileApi);
 
 builder.Build().Run();

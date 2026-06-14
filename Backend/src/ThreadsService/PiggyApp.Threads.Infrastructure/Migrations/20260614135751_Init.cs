@@ -3,6 +3,8 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
+#pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
+
 namespace PiggyApp.Threads.Infrastructure.Migrations
 {
     /// <inheritdoc />
@@ -16,6 +18,7 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false),
+                    Code = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     Name = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false)
                 },
                 constraints: table =>
@@ -28,8 +31,10 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false),
+                    Code = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     Name = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    InviteCodeMaxUses = table.Column<int>(type: "int", nullable: false)
+                    InviteCodeMaxUses = table.Column<int>(type: "int", nullable: false),
+                    InviteCodeLifetimeMinutes = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -66,12 +71,13 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Code = table.Column<string>(type: "nvarchar(8)", maxLength: 8, nullable: false),
                     UsesCount = table.Column<int>(type: "int", nullable: false, defaultValue: 0),
+                    MaxUses = table.Column<int>(type: "int", nullable: false),
                     ExpiresAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
                     CreatedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
                     RevokedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
-                    ThreadTypeId = table.Column<int>(type: "int", nullable: false),
                     CreatedByProfileId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    ThreadId = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
+                    ThreadId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    ThreadTypeId = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -98,9 +104,10 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
                     DisplayName = table.Column<string>(type: "nvarchar(80)", maxLength: 80, nullable: false),
                     JoinedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
                     LeftAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
+                    DeletedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
+                    ProfileId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
                     RoleId = table.Column<int>(type: "int", nullable: false),
-                    ThreadId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    ProfileId = table.Column<Guid>(type: "uniqueidentifier", nullable: true)
+                    ThreadId = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -119,6 +126,25 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
                         onDelete: ReferentialAction.Restrict);
                 });
 
+            migrationBuilder.InsertData(
+                table: "ThreadMemberRoles",
+                columns: new[] { "Id", "Code", "Name" },
+                values: new object[,]
+                {
+                    { 1, "OWNER", "Owner" },
+                    { 2, "ADMIN", "Admin" },
+                    { 3, "MEMBER", "Member" }
+                });
+
+            migrationBuilder.InsertData(
+                table: "ThreadTypes",
+                columns: new[] { "Id", "Code", "InviteCodeLifetimeMinutes", "InviteCodeMaxUses", "Name" },
+                values: new object[,]
+                {
+                    { 1, "GROUP", 15, 25, "Group" },
+                    { 2, "CONTACT", 15, 1, "Contact" }
+                });
+
             migrationBuilder.CreateIndex(
                 name: "IX_InviteCodes_Code",
                 table: "InviteCodes",
@@ -134,6 +160,12 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
                 name: "IX_InviteCodes_ThreadTypeId",
                 table: "InviteCodes",
                 column: "ThreadTypeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ThreadMemberRoles_Code",
+                table: "ThreadMemberRoles",
+                column: "Code",
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_ThreadMemberRoles_Name",
@@ -160,6 +192,12 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
                 name: "IX_Threads_ThreadTypeId",
                 table: "Threads",
                 column: "ThreadTypeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ThreadTypes_Code",
+                table: "ThreadTypes",
+                column: "Code",
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_ThreadTypes_Name",

@@ -6,6 +6,8 @@ namespace PiggyApp.Threads.Domain.Entities
 {
     public sealed class Thread
     {
+        private readonly List<ThreadMember> _threadMembers = new();
+
         public Guid Id { get; private set; }
         public ThreadName Name { get; private set; } = null!;
 
@@ -14,11 +16,13 @@ namespace PiggyApp.Threads.Domain.Entities
         public DateTimeOffset? DeletedAt { get; private set; }
 
         public CurrencyCode CurrencyCode { get; private set; } = null!;
-        public int ThreadTypeId { get; private set; } = 0;
 
-        private Thread()
-        {
-        }
+        public int ThreadTypeId { get; private set; } = 0;
+        public ThreadType ThreadType { get; private set; } = null!;
+
+        public IReadOnlyCollection<ThreadMember> ThreadMembers => _threadMembers;
+
+        private Thread() { }
 
         private Thread(
             ThreadName name,
@@ -66,6 +70,42 @@ namespace PiggyApp.Threads.Domain.Entities
                     currencyCodeResult.Value!,
                     threadTypeId,
                     createdAt ?? DateTimeOffset.UtcNow));
+        }
+
+        public DomainResult<Thread> AddMember(string displayName, int roleId, Guid? profileId = null, DateTimeOffset? joinedAt = null)
+        {
+            var createMemberResult = ThreadMember.Create(displayName, roleId, this.Id, profileId, joinedAt);
+            if (createMemberResult.IsFailure)
+            {
+                return DomainResult<Thread>.Failure(
+                    DomainErrors.Thread.CannotAddMember(createMemberResult.Error!));
+            }
+
+            _threadMembers.Add(createMemberResult.Value!);
+            Touch(joinedAt);
+
+            return DomainResult<Thread>.Success(this);
+        }
+
+        public DomainResult<Thread> DeleteMember(Guid memberId, DateTimeOffset? removedAt = null)
+        {
+            var member = _threadMembers.FirstOrDefault(m => m.Id == memberId);
+            if (member is null)
+            {
+                return DomainResult<Thread>.Failure(
+                    DomainErrors.Thread.MemberNotFound(memberId));
+            }
+            
+            var deleteMemberResult = member.Delete(removedAt);
+            if (deleteMemberResult.IsFailure)
+            {
+                return DomainResult<Thread>.Failure(
+                    DomainErrors.Thread.CannotDeleteMember(deleteMemberResult.Error!));
+            }
+            
+            Touch(removedAt);
+
+            return DomainResult<Thread>.Success(this);
         }
 
         public DomainResult<Thread> ChangeDisplayName(string name, DateTimeOffset? updatedAt = null)
