@@ -7,45 +7,35 @@ namespace PiggyApp.Threads.Domain.Errors
     {
         public static class ThreadType
         {
-            public static DomainError IdIsRequired()
-            {
-                return new DomainError(
+            public static DomainError IdIsRequired() =>
+                new DomainError(
                     "ThreadTypeConstants.IdIsRequired",
                     "Id is required for ThreadTypeConstants.",
                     DomainErrorType.Validation);
-            }
 
-            public static DomainError NameIsRequired()
-            {
-                return new DomainError(
+            public static DomainError NameIsRequired() =>
+                new DomainError(
                     "ThreadTypeConstants.NameIsRequired",
                     "Name is required for ThreadTypeConstants.",
                     DomainErrorType.Validation);
-            }
 
-            public static DomainError CodeIsRequired()
-            {
-                return new DomainError(
+            public static DomainError CodeIsRequired() =>
+                new DomainError(
                     "ThreadTypeConstants.CodeIsRequired",
                     "Code is required for ThreadTypeConstants.",
                     DomainErrorType.Validation);
-            }
 
-            public static DomainError InviteCodeMaxUsesIsRequired()
-            {
-                return new DomainError(
+            public static DomainError InviteCodeMaxUsesIsRequired() =>
+                new DomainError(
                     "ThreadTypeConstants.InviteCodeMaxUsesIsRequired",
                     "InviteCodeMaxUses is required for ThreadTypeConstants.",
                     DomainErrorType.Validation);
-            }
 
-            public static DomainError InviteCodeLifetimeMinutesIsRequired()
-            {
-                return new DomainError(
+            public static DomainError InviteCodeLifetimeMinutesIsRequired() =>
+                new DomainError(
                     "ThreadTypeConstants.InviteCodeLifetimeMinutesIsRequired",
                     "InviteCodeLifetimeMinutes is required for ThreadTypeConstants.",
                     DomainErrorType.Validation);
-            }
         }
     }
 }

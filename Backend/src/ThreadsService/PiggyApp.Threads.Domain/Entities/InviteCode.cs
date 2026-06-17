@@ -23,6 +23,7 @@ namespace PiggyApp.Threads.Domain.Entities
         public ThreadType ThreadType { get; private set; } = null!;
 
         public bool IsRevoked() => RevokedAt.HasValue;
+        public bool IsExpired(DateTimeOffset? now = null) => ExpiresAt <= (now ?? DateTimeOffset.UtcNow);
 
         private InviteCode() { }
 
@@ -99,8 +100,6 @@ namespace PiggyApp.Threads.Domain.Entities
                     threadId));
         }
 
-        public bool IsExpired(DateTimeOffset? now = null) => ExpiresAt <= (now ?? DateTimeOffset.UtcNow);
-
         public bool HasReachedUsageLimit() => UsesCount >= MaxUses;
 
         public DomainResult<InviteCode> Use(DateTimeOffset? usedAt = null)
@@ -147,7 +146,7 @@ namespace PiggyApp.Threads.Domain.Entities
             return DomainResult<InviteCode>.Success(this);
         }
 
-        private DomainResult<InviteCode> CanBeUsed(DateTimeOffset? now = null)
+        public DomainResult<InviteCode> CanBeUsed(DateTimeOffset? now = null)
         {
             if (IsRevoked())
             {

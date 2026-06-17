@@ -56,7 +56,7 @@ namespace PiggyApp.Backend.Shared.Infrastructure.Grpc
                 Unauthorized =>
                     StatusCode.Unauthenticated,
 
-                UnknownProblem =>
+                InternalServerError =>
                     StatusCode.Internal,
 
                 _ =>

@@ -1,4 +1,6 @@
-﻿using PiggyApp.Threads.Application.Abstractions.Persistance;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using PiggyApp.Threads.Application.Abstractions.Persistance;
 
 namespace PiggyApp.Threads.Infrastructure.Persistance
 {

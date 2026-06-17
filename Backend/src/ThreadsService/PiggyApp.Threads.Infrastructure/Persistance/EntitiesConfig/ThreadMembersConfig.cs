@@ -11,7 +11,7 @@ namespace PiggyApp.Threads.Infrastructure.Persistance.EntitiesConfig
         {
             builder.HasKey(x => x.Id);
             builder.Property(x => x.Id)
-                .ValueGeneratedOnAdd();
+                .ValueGeneratedNever();
 
             builder.Property(x => x.DisplayName)
                 .HasConversion(
@@ -45,13 +45,17 @@ namespace PiggyApp.Threads.Infrastructure.Persistance.EntitiesConfig
 
             builder.HasIndex(x => x.ProfileId);
 
+            builder.HasIndex(x => new { x.ProfileId, x.ThreadId })
+                .IsUnique()
+                .HasFilter("[ProfileId] IS NOT NULL"); ;
+
             builder.HasOne(x => x.Role)
                 .WithMany()
                 .HasForeignKey(x => x.RoleId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne<Domain.Entities.Thread>()
-                .WithMany(x => x.ThreadMembers)
+                .WithMany(x => x.Members)
                 .HasForeignKey(x => x.ThreadId)
                 .OnDelete(DeleteBehavior.Restrict);
         }

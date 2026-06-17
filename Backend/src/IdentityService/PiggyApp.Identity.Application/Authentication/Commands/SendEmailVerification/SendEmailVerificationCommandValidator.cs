@@ -2,7 +2,7 @@
 
 namespace PiggyApp.Identity.Application.Authentication.Commands.SendEmailVerification
 {
-    internal class SendEmailVerificationCommandValidator : AbstractValidator<SendEmailVerificationCommand>
+    public class SendEmailVerificationCommandValidator : AbstractValidator<SendEmailVerificationCommand>
     {
         public SendEmailVerificationCommandValidator()
         {

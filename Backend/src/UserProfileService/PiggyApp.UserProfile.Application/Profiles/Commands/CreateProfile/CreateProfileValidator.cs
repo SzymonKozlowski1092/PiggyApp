@@ -2,7 +2,7 @@
 
 namespace PiggyApp.UserProfile.Application.Profiles.Commands.CreateProfile
 {
-    internal sealed class CreateProfileValidator : AbstractValidator<CreateProfileCommand>
+    public sealed class CreateProfileValidator : AbstractValidator<CreateProfileCommand>
     {
         public CreateProfileValidator()
         {

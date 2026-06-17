@@ -35,7 +35,7 @@ namespace PiggyApp.Threads.Application.Threads.Groups.Commands.CreateGroup
                     .Failure(new Unauthorized("You do not have permission to perform this operation."));
             }
 
-            var getCreatorProfileResult = await profileService.GetProfileByUserId(userContext.UserId.Value.ToString("N"));
+            var getCreatorProfileResult = await profileService.GetProfileByUserId(userContext.UserId.Value.ToString("N"), cancellationToken);
             if (getCreatorProfileResult.IsFailure)
             {
                 logger.LogWarning(
@@ -52,7 +52,7 @@ namespace PiggyApp.Threads.Application.Threads.Groups.Commands.CreateGroup
                 logger.LogError(
                     "Get creator profile returned success, but returned value was null. Profile id: {profileId}",
                     userContext.UserId);
-                return ApplicationResult<ThreadPreviewResponseDto>.Failure(new UnknownProblem("An unexpected error occurred while creating the group."));
+                return ApplicationResult<ThreadPreviewResponseDto>.Failure(new InternalServerError("An unexpected error occurred while creating the group."));
             }
 
             if (request.ThreadTypeId != ThreadTypeConstants.GroupId)
@@ -75,7 +75,7 @@ namespace PiggyApp.Threads.Application.Threads.Groups.Commands.CreateGroup
                     userContext.UserId.Value);
 
                 return ApplicationResult<ThreadPreviewResponseDto>
-                    .Failure(new UnknownProblem("An unexpected error occurred while creating the group."));
+                    .Failure(new InternalServerError("An unexpected error occurred while creating the group."));
             }
 
             var createThreadResult = Domain.Entities.Thread.Create(request.Name, request.CurrencyCode, request.ThreadTypeId, dateTimeProvider.UtcNow);
@@ -92,16 +92,21 @@ namespace PiggyApp.Threads.Application.Threads.Groups.Commands.CreateGroup
                     request.Name,
                     request.CurrencyCode,
                     request.ThreadTypeId);
-                return ApplicationResult<ThreadPreviewResponseDto>.Failure(new UnknownProblem("An unexpected error occurred while creating the group."));
+                return ApplicationResult<ThreadPreviewResponseDto>.Failure(new InternalServerError("An unexpected error occurred while creating the group."));
             }
 
             await threadRepository.CreateAsync(thread);
 
-            thread.AddMember(
+            var addOwnerResult = thread.AddMember(
                 creatorProfile.Username,
                 ThreadMemberRoleConstants.OwnerId,
                 creatorProfile.UserId,
                 dateTimeProvider.UtcNow);
+            if (addOwnerResult.IsFailure)
+            {
+                logger.LogInformation("CODE: {code}, || MESSAGE: {message}", addOwnerResult.Error!.Code, addOwnerResult.Error.Message);
+                return ApplicationResult<ThreadPreviewResponseDto>.Failure(addOwnerResult.Error.ToApplicationError());
+            }
 
             await unitOfWork.SaveChangesAsync(cancellationToken);
 

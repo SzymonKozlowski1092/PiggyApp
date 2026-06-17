@@ -6,7 +6,7 @@ namespace PiggyApp.Threads.Domain.Entities
 {
     public sealed class Thread
     {
-        private readonly List<ThreadMember> _threadMembers = new();
+        private readonly List<ThreadMember> _members = new();
 
         public Guid Id { get; private set; }
         public ThreadName Name { get; private set; } = null!;
@@ -20,7 +20,7 @@ namespace PiggyApp.Threads.Domain.Entities
         public int ThreadTypeId { get; private set; } = 0;
         public ThreadType ThreadType { get; private set; } = null!;
 
-        public IReadOnlyCollection<ThreadMember> ThreadMembers => _threadMembers;
+        public IReadOnlyCollection<ThreadMember> Members => _members;
 
         private Thread() { }
 
@@ -81,7 +81,13 @@ namespace PiggyApp.Threads.Domain.Entities
                     DomainErrors.Thread.CannotAddMember(createMemberResult.Error!));
             }
 
-            _threadMembers.Add(createMemberResult.Value!);
+            if(profileId.HasValue && _members.Any(m => m.ProfileId == profileId))
+            {
+                return DomainResult<Thread>.Failure(
+                    DomainErrors.Thread.IsAlreadyMember(profileId.Value, this.Id));
+            }
+
+            _members.Add(createMemberResult.Value!);
             Touch(joinedAt);
 
             return DomainResult<Thread>.Success(this);
@@ -89,7 +95,7 @@ namespace PiggyApp.Threads.Domain.Entities
 
         public DomainResult<Thread> DeleteMember(Guid memberId, DateTimeOffset? removedAt = null)
         {
-            var member = _threadMembers.FirstOrDefault(m => m.Id == memberId);
+            var member = _members.FirstOrDefault(m => m.Id == memberId);
             if (member is null)
             {
                 return DomainResult<Thread>.Failure(

@@ -179,6 +179,13 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
                 column: "ProfileId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_ThreadMembers_ProfileId_ThreadId",
+                table: "ThreadMembers",
+                columns: new[] { "ProfileId", "ThreadId" },
+                unique: true,
+                filter: "[ProfileId] IS NOT NULL");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_ThreadMembers_RoleId",
                 table: "ThreadMembers",
                 column: "RoleId");

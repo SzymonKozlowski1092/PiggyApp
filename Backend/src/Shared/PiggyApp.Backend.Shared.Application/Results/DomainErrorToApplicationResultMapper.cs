@@ -63,7 +63,7 @@ namespace PiggyApp.Backend.Shared.Application.Results
                     new Forbidden(domainError.Message),
 
                 _ =>
-                    new UnknownProblem(domainError.Message)
+                    new InternalServerError(domainError.Message)
             };
         }
     }

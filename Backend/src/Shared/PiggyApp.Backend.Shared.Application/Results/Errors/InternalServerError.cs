@@ -2,11 +2,11 @@
 
 namespace PiggyApp.Backend.Shared.Application.Results.Errors
 {
-    public class UnknownProblem : ApplicationErrorBase
+    public class InternalServerError : ApplicationErrorBase
     {
         public override string Name => "Unknown problem";
         public override int Status => 500;
 
-        public UnknownProblem(string message) : base(message) { }
+        public InternalServerError(string message) : base(message) { }
     }
 }

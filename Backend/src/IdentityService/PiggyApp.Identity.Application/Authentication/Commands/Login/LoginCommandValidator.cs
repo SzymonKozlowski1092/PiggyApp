@@ -2,7 +2,7 @@
 
 namespace PiggyApp.Identity.Application.Authentication.Commands.Login
 {
-    internal class LoginCommandValidator : AbstractValidator<LoginCommand>
+    public class LoginCommandValidator : AbstractValidator<LoginCommand>
     {
         public LoginCommandValidator()
         {

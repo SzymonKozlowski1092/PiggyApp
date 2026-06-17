@@ -31,7 +31,7 @@ namespace PiggyApp.Threads.Infrastructure.Services.GrpcClients
 
                 if(!Guid.TryParse(response.UserId, out var profileId))
                 {
-                    return ApplicationResult<ProfilePreviewResponse>.Failure(new UnknownProblem("Something went wrong, sorry :("));
+                    return ApplicationResult<ProfilePreviewResponse>.Failure(new InternalServerError("Something went wrong, sorry :("));
                 }
 
                 return ApplicationResult<ProfilePreviewResponse>
@@ -49,7 +49,7 @@ namespace PiggyApp.Threads.Infrastructure.Services.GrpcClients
                 logger.LogError(
                     "An error occurred while checking if user exists with ID: {UserId} | {Message} |",
                     userId, ex.Message);
-                return ApplicationResult<ProfilePreviewResponse>.Failure(new UnknownProblem("Something went wrong"));
+                return ApplicationResult<ProfilePreviewResponse>.Failure(new InternalServerError("Something went wrong"));
             }
         }
     }

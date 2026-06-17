@@ -12,7 +12,7 @@ using PiggyApp.Threads.Infrastructure.Persistance;
 namespace PiggyApp.Threads.Infrastructure.Migrations
 {
     [DbContext(typeof(ThreadsDbContext))]
-    [Migration("20260614135751_Init")]
+    [Migration("20260617220848_Init")]
     partial class Init
     {
         /// <inheritdoc />
@@ -115,7 +115,6 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
             modelBuilder.Entity("PiggyApp.Threads.Domain.Entities.ThreadMember", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTimeOffset?>("DeletedAt")
@@ -149,6 +148,10 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
                     b.HasIndex("RoleId");
 
                     b.HasIndex("ThreadId");
+
+                    b.HasIndex("ProfileId", "ThreadId")
+                        .IsUnique()
+                        .HasFilter("[ProfileId] IS NOT NULL");
 
                     b.ToTable("ThreadMembers");
                 });
@@ -286,7 +289,7 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
                         .IsRequired();
 
                     b.HasOne("PiggyApp.Threads.Domain.Entities.Thread", null)
-                        .WithMany("ThreadMembers")
+                        .WithMany("Members")
                         .HasForeignKey("ThreadId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -296,7 +299,7 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
 
             modelBuilder.Entity("PiggyApp.Threads.Domain.Entities.Thread", b =>
                 {
-                    b.Navigation("ThreadMembers");
+                    b.Navigation("Members");
                 });
 #pragma warning restore 612, 618
         }

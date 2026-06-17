@@ -7,11 +7,13 @@ using Microsoft.IdentityModel.Tokens;
 using PiggyApp.Backend.Shared.Application.Abstractions.Auth;
 using PiggyApp.Threads.Application.Abstractions.Persistance;
 using PiggyApp.Threads.Application.Abstractions.Services.GrpcClients;
+using PiggyApp.Threads.Application.Abstractions.Services.Policies;
 using PiggyApp.Threads.Domain.Repositories;
 using PiggyApp.Threads.Infrastructure.Persistance;
 using PiggyApp.Threads.Infrastructure.Repositories;
 using PiggyApp.Threads.Infrastructure.Services.Auth;
 using PiggyApp.Threads.Infrastructure.Services.GrpcClients;
+using PiggyApp.Threads.Infrastructure.Services.Policies;
 using System.Security.Cryptography;
 using UserProfile.Grpc;
 
@@ -54,7 +56,7 @@ namespace PiggyApp.Threads.Infrastructure.Extensions
                         ClockSkew = TimeSpan.Zero
                     };
                 });
-            
+
             builder.Services.AddAuthorization();
 
             return builder;
@@ -66,6 +68,8 @@ namespace PiggyApp.Threads.Infrastructure.Extensions
 
             services.AddScoped<IThreadRepository, ThreadRepository>();
             services.AddScoped<IThreadTypeRepository, ThreadTypeRepository>();
+            services.AddScoped<IInviteCodeRepository, InviteCodeRepository>();
+
             return services;
         }
 
@@ -73,6 +77,7 @@ namespace PiggyApp.Threads.Infrastructure.Extensions
         {
             services.AddScoped<IProfileService, ProfileService>();
             services.AddScoped<IUserContext, UserContext>();
+            services.AddScoped<IThreadAuthorizationService, ThreadAuthorizationService>();
 
             return services;
         }

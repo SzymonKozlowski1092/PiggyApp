@@ -47,7 +47,7 @@ namespace PiggyApp.Threads.Infrastructure.Persistance.EntitiesConfig
                 .HasForeignKey(x => x.ThreadTypeId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.Navigation(x => x.ThreadMembers)
+            builder.Navigation(x => x.Members)
                 .UsePropertyAccessMode(PropertyAccessMode.Field);
         }
     }
