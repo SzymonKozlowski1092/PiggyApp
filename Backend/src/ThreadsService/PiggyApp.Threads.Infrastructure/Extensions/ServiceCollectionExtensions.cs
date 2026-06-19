@@ -66,7 +66,8 @@ namespace PiggyApp.Threads.Infrastructure.Extensions
         {
             services.AddScoped<IUnitOfWork, UnitOfWork>();
 
-            services.AddScoped<IThreadRepository, ThreadRepository>();
+            services.AddScoped<IGroupThreadRepository, GroupThreadRepository>();
+            services.AddScoped<IContactThreadRepository, ContactThreadRepository>();
             services.AddScoped<IThreadTypeRepository, ThreadTypeRepository>();
             services.AddScoped<IInviteCodeRepository, InviteCodeRepository>();
 
@@ -77,7 +78,7 @@ namespace PiggyApp.Threads.Infrastructure.Extensions
         {
             services.AddScoped<IProfileService, ProfileService>();
             services.AddScoped<IUserContext, UserContext>();
-            services.AddScoped<IThreadAuthorizationService, ThreadAuthorizationService>();
+            services.AddScoped<IGroupThreadAuthorizationService, GroupThreadAuthorizationService>();
 
             return services;
         }

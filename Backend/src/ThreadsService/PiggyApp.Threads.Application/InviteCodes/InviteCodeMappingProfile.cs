@@ -9,7 +9,10 @@ namespace PiggyApp.Threads.Application.InviteCodes
         public InviteCodeMappingProfile()
         {
             CreateMap<InviteCode, InviteCodeResponseDto>()
-                .ForMember(dest => dest.Code, c => c.MapFrom(src => src.Code.Value));
+                .ForMember(destination => destination.Code, options => options.MapFrom(source => source.Code.Value))
+                .ForMember(
+                    destination => destination.CurrencyCode,
+                    options => options.MapFrom(source => source.CurrencyCode == null ? null : source.CurrencyCode.Value));
         }
     }
 }

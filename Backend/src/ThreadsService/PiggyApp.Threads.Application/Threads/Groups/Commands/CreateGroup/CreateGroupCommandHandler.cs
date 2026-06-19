@@ -7,31 +7,32 @@ using PiggyApp.Backend.Shared.Application.Results;
 using PiggyApp.Backend.Shared.Application.Results.Errors;
 using PiggyApp.Threads.Application.Abstractions.Persistance;
 using PiggyApp.Threads.Application.Abstractions.Services.GrpcClients;
-using PiggyApp.Threads.Application.Threads.Dtos.Responses;
+using PiggyApp.Threads.Application.Threads.Groups.Dtos.Responses;
 using PiggyApp.Threads.Application.ThreadTypes.Dtos.Responses;
 using PiggyApp.Threads.Domain.Constants;
+using PiggyApp.Threads.Domain.Entities;
 using PiggyApp.Threads.Domain.Repositories;
 
 namespace PiggyApp.Threads.Application.Threads.Groups.Commands.CreateGroup
 {
     internal class CreateGroupCommandHandler(
-        IThreadRepository threadRepository,
+        IGroupThreadRepository groupThreadRepository,
         IThreadTypeRepository threadTypeRepository,
         IUnitOfWork unitOfWork,
         IProfileService profileService,
         IUserContext userContext,
         IMapper mapper,
         IDateTimeProvider dateTimeProvider,
-        ILogger<CreateGroupCommandHandler> logger) : IRequestHandler<CreateGroupCommand, ApplicationResult<ThreadPreviewResponseDto>>
+        ILogger<CreateGroupCommandHandler> logger) : IRequestHandler<CreateGroupCommand, ApplicationResult<GroupThreadPreviewResponseDto>>
     {
-        public async Task<ApplicationResult<ThreadPreviewResponseDto>> Handle(CreateGroupCommand request, CancellationToken cancellationToken)
+        public async Task<ApplicationResult<GroupThreadPreviewResponseDto>> Handle(CreateGroupCommand request, CancellationToken cancellationToken)
         {
             logger.LogInformation("Handling {CommandName}", nameof(CreateGroupCommand));
 
             if (!userContext.IsAuthenticated || !userContext.UserId.HasValue) 
             {
                 logger.LogWarning("Unauthorized attempt to create a group");
-                return ApplicationResult<ThreadPreviewResponseDto>
+                return ApplicationResult<GroupThreadPreviewResponseDto>
                     .Failure(new Unauthorized("You do not have permission to perform this operation."));
             }
 
@@ -43,7 +44,7 @@ namespace PiggyApp.Threads.Application.Threads.Groups.Commands.CreateGroup
                     userContext.UserId.Value,
                     getCreatorProfileResult.Error!.Message);
 
-                return ApplicationResult<ThreadPreviewResponseDto>
+                return ApplicationResult<GroupThreadPreviewResponseDto>
                     .Failure(getCreatorProfileResult.Error!);
             }
             var creatorProfile = getCreatorProfileResult.Data;
@@ -52,71 +53,62 @@ namespace PiggyApp.Threads.Application.Threads.Groups.Commands.CreateGroup
                 logger.LogError(
                     "Get creator profile returned success, but returned value was null. Profile id: {profileId}",
                     userContext.UserId);
-                return ApplicationResult<ThreadPreviewResponseDto>.Failure(new InternalServerError("An unexpected error occurred while creating the group."));
+                return ApplicationResult<GroupThreadPreviewResponseDto>.Failure(new InternalServerError("An unexpected error occurred while creating the group."));
             }
 
-            if (request.ThreadTypeId != ThreadTypeConstants.GroupId)
-            {
-                logger.LogWarning(
-                    "Invalid thread type ID for group creation. Expected ThreadTypeId: {ExpectedThreadTypeId}, Actual ThreadTypeId: {ActualThreadTypeId}, UserId: {UserId}",
-                    ThreadTypeConstants.GroupId,
-                    request.ThreadTypeId,
-                    userContext.UserId.Value);
-
-                return ApplicationResult<ThreadPreviewResponseDto>
-                    .Failure(new UnprocessableEntity("Invalid thread type for group creation."));
-            }
-            var threadType = await threadTypeRepository.GetByIdAsync(request.ThreadTypeId, cancellationToken);
+            var threadType = await threadTypeRepository.GetByIdAsync(ThreadTypeConstants.GroupId, cancellationToken);
             if (threadType is null)
             {
                 logger.LogError(
                     "Thread type with ID {ThreadTypeId} was not found while creating a group. UserId: {UserId}",
-                    request.ThreadTypeId,
+                    ThreadTypeConstants.GroupId,
                     userContext.UserId.Value);
 
-                return ApplicationResult<ThreadPreviewResponseDto>
+                return ApplicationResult<GroupThreadPreviewResponseDto>
                     .Failure(new InternalServerError("An unexpected error occurred while creating the group."));
             }
 
-            var createThreadResult = Domain.Entities.Thread.Create(request.Name, request.CurrencyCode, request.ThreadTypeId, dateTimeProvider.UtcNow);
+            var createThreadResult = GroupThread.Create(
+                request.Name,
+                request.CurrencyCode,
+                request.AvatarUrl,
+                dateTimeProvider.UtcNow);
             if(createThreadResult.IsFailure)
             {
                 logger.LogWarning("Failed to create thread: {ErrorMessage}", createThreadResult.Error!.Message);
-                return createThreadResult.ToFailureApplicationResult<ThreadPreviewResponseDto>();
+                return createThreadResult.ToFailureApplicationResult<GroupThreadPreviewResponseDto>();
             }
             var thread = createThreadResult.Value;
             if (thread is null)
             {
                 logger.LogError(
-                    "Thread creation returned success, but thread value was null. Name: {Name}, CurrencyCode: {CurrencyCode}, ThreadTypeId:{ThreadTypeId}",
+                    "Group thread creation returned success, but thread value was null. Name: {Name}, CurrencyCode: {CurrencyCode}",
                     request.Name,
-                    request.CurrencyCode,
-                    request.ThreadTypeId);
-                return ApplicationResult<ThreadPreviewResponseDto>.Failure(new InternalServerError("An unexpected error occurred while creating the group."));
+                    request.CurrencyCode);
+                return ApplicationResult<GroupThreadPreviewResponseDto>.Failure(new InternalServerError("An unexpected error occurred while creating the group."));
             }
-
-            await threadRepository.CreateAsync(thread);
 
             var addOwnerResult = thread.AddMember(
                 creatorProfile.Username,
-                ThreadMemberRoleConstants.OwnerId,
+                GroupThreadMemberRoleConstants.OwnerId,
                 creatorProfile.UserId,
                 dateTimeProvider.UtcNow);
             if (addOwnerResult.IsFailure)
             {
                 logger.LogInformation("CODE: {code}, || MESSAGE: {message}", addOwnerResult.Error!.Code, addOwnerResult.Error.Message);
-                return ApplicationResult<ThreadPreviewResponseDto>.Failure(addOwnerResult.Error.ToApplicationError());
+                return ApplicationResult<GroupThreadPreviewResponseDto>.Failure(addOwnerResult.Error.ToApplicationError());
             }
 
+            await groupThreadRepository.CreateAsync(thread, cancellationToken);
             await unitOfWork.SaveChangesAsync(cancellationToken);
 
             logger.LogInformation(
                 "Group created successfully by user ID {UserId}", 
                 creatorProfile.UserId);
 
-            var threadDto = mapper.Map<ThreadPreviewResponseDto>(thread);
+            var threadDto = mapper.Map<GroupThreadPreviewResponseDto>(thread);
 
-            return ApplicationResult<ThreadPreviewResponseDto>
+            return ApplicationResult<GroupThreadPreviewResponseDto>
                 .Success(threadDto with { ThreadType = mapper.Map<ThreadTypePreviewDto>(threadType)});
         }
     }

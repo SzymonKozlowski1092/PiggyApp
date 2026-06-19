@@ -1,24 +1,20 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using PiggyApp.Threads.Domain.Entities;
 using PiggyApp.Threads.Domain.ValueObjects;
+using DomainThread = PiggyApp.Threads.Domain.Entities.Thread;
 
 namespace PiggyApp.Threads.Infrastructure.Persistance.EntitiesConfig
 {
-    internal sealed class ThreadsConfig : IEntityTypeConfiguration<Domain.Entities.Thread>
+    internal sealed class ThreadsConfig : IEntityTypeConfiguration<DomainThread>
     {
-        public void Configure(EntityTypeBuilder<Domain.Entities.Thread> builder)
+        public void Configure(EntityTypeBuilder<DomainThread> builder)
         {
+            builder.ToTable("Threads");
+
             builder.HasKey(x => x.Id);
             builder.Property(x => x.Id)
-                .ValueGeneratedOnAdd();
-
-            builder.Property(x => x.Name)
-                .HasConversion(
-                    name => name.Value,
-                    value => ThreadName.Create(value).Value!)
-                .HasColumnName("Name")
-                .HasMaxLength(ThreadName.MaxLength)
-                .IsRequired();
+                .ValueGeneratedNever();
 
             builder.Property(x => x.CreatedAt)
                 .IsRequired();
@@ -46,9 +42,6 @@ namespace PiggyApp.Threads.Infrastructure.Persistance.EntitiesConfig
                 .WithMany()
                 .HasForeignKey(x => x.ThreadTypeId)
                 .OnDelete(DeleteBehavior.Restrict);
-
-            builder.Navigation(x => x.Members)
-                .UsePropertyAccessMode(PropertyAccessMode.Field);
         }
     }
 }

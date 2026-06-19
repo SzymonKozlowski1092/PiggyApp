@@ -1,4 +1,5 @@
 using PiggyApp.Backend.Shared.Application.Domain.Results;
+using PiggyApp.Threads.Domain.Constants;
 using PiggyApp.Threads.Domain.Errors;
 using PiggyApp.Threads.Domain.ValueObjects;
 
@@ -17,7 +18,8 @@ namespace PiggyApp.Threads.Domain.Entities
         public DateTimeOffset? RevokedAt { get; private set; }
 
         public Guid CreatedByProfileId { get; private set; }
-        public Guid ThreadId { get; private set; }
+        public Guid? GroupThreadId { get; private set; }
+        public CurrencyCode? CurrencyCode { get; private set; }
 
         public int ThreadTypeId { get; private set; }
         public ThreadType ThreadType { get; private set; } = null!;
@@ -33,7 +35,8 @@ namespace PiggyApp.Threads.Domain.Entities
             int maxUses,
             int threadTypeId,
             Guid createdByProfileId,
-            Guid threadId)
+            Guid? groupThreadId,
+            CurrencyCode? currencyCode)
         {
             Id = Guid.NewGuid();
             Code = InviteCodeValue.Generate();
@@ -42,29 +45,66 @@ namespace PiggyApp.Threads.Domain.Entities
             MaxUses = maxUses;
             ThreadTypeId = threadTypeId;
             CreatedByProfileId = createdByProfileId;
-            ThreadId = threadId;
+            GroupThreadId = groupThreadId;
+            CurrencyCode = currencyCode;
         }
 
-        public static DomainResult<InviteCode> Create(
-            Guid threadId,
-            int threadTypeId,
+        public static DomainResult<InviteCode> CreateForGroup(
+            Guid groupThreadId,
             Guid createdByProfileId,
             int maxUses,
             DateTimeOffset expiresAt,
             DateTimeOffset? now = null)
         {
-            if (threadId == Guid.Empty)
+            if (groupThreadId == Guid.Empty)
             {
                 return DomainResult<InviteCode>.Failure(
-                    DomainErrors.InviteCode.ThreadIdRequired());
+                    DomainErrors.InviteCode.GroupThreadIdRequired());
             }
 
-            if (threadTypeId < 1)
+            return Create(
+                groupThreadId,
+                ThreadTypeConstants.GroupId,
+                createdByProfileId,
+                maxUses,
+                expiresAt,
+                null,
+                now);
+        }
+
+        public static DomainResult<InviteCode> CreateForContact(
+            Guid createdByProfileId,
+            string currencyCode,
+            int maxUses,
+            DateTimeOffset expiresAt,
+            DateTimeOffset? now = null)
+        {
+            var currencyCodeResult = CurrencyCode.Create(currencyCode);
+            if (currencyCodeResult.IsFailure)
             {
                 return DomainResult<InviteCode>.Failure(
-                    DomainErrors.InviteCode.ThreadTypeIdRequired());
+                    DomainErrors.InviteCode.CurrencyCodeValidationError(currencyCodeResult.Error!));
             }
 
+            return Create(
+                null,
+                ThreadTypeConstants.ContactId,
+                createdByProfileId,
+                maxUses,
+                expiresAt,
+                currencyCodeResult.Value,
+                now);
+        }
+
+        private static DomainResult<InviteCode> Create(
+            Guid? groupThreadId,
+            int threadTypeId,
+            Guid createdByProfileId,
+            int maxUses,
+            DateTimeOffset expiresAt,
+            CurrencyCode? currencyCode,
+            DateTimeOffset? now)
+        {
             if (createdByProfileId == Guid.Empty)
             {
                 return DomainResult<InviteCode>.Failure(
@@ -97,7 +137,8 @@ namespace PiggyApp.Threads.Domain.Entities
                     maxUses,
                     threadTypeId,
                     createdByProfileId,
-                    threadId));
+                    groupThreadId,
+                    currencyCode));
         }
 
         public bool HasReachedUsageLimit() => UsesCount >= MaxUses;

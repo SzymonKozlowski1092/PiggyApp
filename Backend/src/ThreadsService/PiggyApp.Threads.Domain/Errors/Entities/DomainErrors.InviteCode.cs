@@ -12,22 +12,22 @@ namespace PiggyApp.Threads.Domain.Errors
                     "Invite code is required.",
                     DomainErrorType.Validation);
 
-            public static DomainError ThreadIdRequired() => 
+            public static DomainError GroupThreadIdRequired() =>
                 new DomainError(
-                    "InviteCode.ThreadIdRequired",
-                    "Thread ID is required.",
-                    DomainErrorType.Validation);
-
-            public static DomainError ThreadTypeIdRequired() => 
-                new DomainError(
-                    "InviteCode.ThreadTypeIdRequired",
-                    "Thread type ID is required.",
+                    "InviteCode.GroupThreadIdRequired",
+                    "Group thread ID is required.",
                     DomainErrorType.Validation);
 
             public static DomainError CreatedByProfileIdRequired() => 
                 new DomainError(
                     "InviteCode.CreatedByProfileIdRequired",
                     "Creator profile ID is required.",
+                    DomainErrorType.Validation);
+
+            public static DomainError CurrencyCodeValidationError(DomainError currencyCodeError) =>
+                new(
+                    $"InviteCode.{currencyCodeError.Code}",
+                    $"Contact invite currency code validation error: {currencyCodeError.Message}",
                     DomainErrorType.Validation);
 
             public static DomainError CodeValidationError(DomainError codeError) =>

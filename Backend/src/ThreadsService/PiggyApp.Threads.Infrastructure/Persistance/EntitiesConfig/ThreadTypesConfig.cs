@@ -45,6 +45,9 @@ namespace PiggyApp.Threads.Infrastructure.Persistance.EntitiesConfig
             builder.Property(x => x.InviteCodeMaxUses)
                 .IsRequired();
 
+            builder.Property(x => x.InviteCodeLifetimeMinutes)
+                .IsRequired();
+
             builder.HasData(SeedData());
         }
     }

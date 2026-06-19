@@ -26,6 +26,7 @@ namespace PiggyApp.Threads.Infrastructure.Persistance.EntitiesConfig
 
             builder.Property(x => x.UsesCount)
                 .IsRequired()
+                .IsConcurrencyToken()
                 .HasDefaultValue(0);
 
             builder.Property(x => x.MaxUses)
@@ -44,16 +45,21 @@ namespace PiggyApp.Threads.Infrastructure.Persistance.EntitiesConfig
                 .IsRequired();
             builder.HasIndex(x => x.ThreadTypeId);
 
-            builder.Property(x => x.ThreadId)
-                .IsRequired();
-            builder.HasIndex(x => x.ThreadId);
+            builder.HasIndex(x => x.GroupThreadId);
 
             builder.Property(x => x.CreatedByProfileId)
                 .IsRequired();
 
+            builder.Property(x => x.CurrencyCode)
+                .HasConversion(
+                    currencyCode => currencyCode == null ? null : currencyCode.Value,
+                    value => value == null ? null : CurrencyCode.Create(value).Value!)
+                .HasMaxLength(CurrencyCode.Length)
+                .IsRequired(false);
+
             builder.HasOne<Domain.Entities.Thread>()
                 .WithMany()
-                .HasForeignKey(x => x.ThreadId)
+                .HasForeignKey(x => x.GroupThreadId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(x => x.ThreadType)

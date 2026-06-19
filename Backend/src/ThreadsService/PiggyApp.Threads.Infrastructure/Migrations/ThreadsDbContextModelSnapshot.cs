@@ -22,94 +22,7 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("PiggyApp.Threads.Domain.Entities.InviteCode", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("Code")
-                        .IsRequired()
-                        .HasMaxLength(8)
-                        .HasColumnType("nvarchar(8)")
-                        .HasColumnName("Code");
-
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<Guid>("CreatedByProfileId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTimeOffset>("ExpiresAt")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<int>("MaxUses")
-                        .HasColumnType("int");
-
-                    b.Property<DateTimeOffset?>("RevokedAt")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<Guid>("ThreadId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<int>("ThreadTypeId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("UsesCount")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasDefaultValue(0);
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Code")
-                        .IsUnique();
-
-                    b.HasIndex("ThreadId");
-
-                    b.HasIndex("ThreadTypeId");
-
-                    b.ToTable("InviteCodes");
-                });
-
-            modelBuilder.Entity("PiggyApp.Threads.Domain.Entities.Thread", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<string>("CurrencyCode")
-                        .IsRequired()
-                        .HasMaxLength(3)
-                        .HasColumnType("nvarchar(3)")
-                        .HasColumnName("CurrencyCode");
-
-                    b.Property<DateTimeOffset?>("DeletedAt")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)")
-                        .HasColumnName("Name");
-
-                    b.Property<int>("ThreadTypeId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("datetimeoffset");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ThreadTypeId");
-
-                    b.ToTable("Threads");
-                });
-
-            modelBuilder.Entity("PiggyApp.Threads.Domain.Entities.ThreadMember", b =>
+            modelBuilder.Entity("PiggyApp.Threads.Domain.Entities.GroupThreadMember", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uniqueidentifier");
@@ -123,6 +36,9 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
                         .HasColumnType("nvarchar(80)")
                         .HasColumnName("DisplayName");
 
+                    b.Property<Guid>("GroupThreadId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<DateTimeOffset>("JoinedAt")
                         .HasColumnType("datetimeoffset");
 
@@ -135,25 +51,22 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
                     b.Property<int>("RoleId")
                         .HasColumnType("int");
 
-                    b.Property<Guid>("ThreadId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.HasKey("Id");
+
+                    b.HasIndex("GroupThreadId");
 
                     b.HasIndex("ProfileId");
 
                     b.HasIndex("RoleId");
 
-                    b.HasIndex("ThreadId");
-
-                    b.HasIndex("ProfileId", "ThreadId")
+                    b.HasIndex("ProfileId", "GroupThreadId")
                         .IsUnique()
                         .HasFilter("[ProfileId] IS NOT NULL");
 
-                    b.ToTable("ThreadMembers");
+                    b.ToTable("GroupThreadMembers", (string)null);
                 });
 
-            modelBuilder.Entity("PiggyApp.Threads.Domain.Entities.ThreadMemberRole", b =>
+            modelBuilder.Entity("PiggyApp.Threads.Domain.Entities.GroupThreadMemberRole", b =>
                 {
                     b.Property<int>("Id")
                         .HasColumnType("int");
@@ -176,7 +89,7 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("ThreadMemberRoles");
+                    b.ToTable("GroupThreadMemberRoles", (string)null);
 
                     b.HasData(
                         new
@@ -197,6 +110,93 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
                             Code = "MEMBER",
                             Name = "Member"
                         });
+                });
+
+            modelBuilder.Entity("PiggyApp.Threads.Domain.Entities.InviteCode", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)")
+                        .HasColumnName("Code");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("CreatedByProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CurrencyCode")
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid?>("GroupThreadId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("MaxUses")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("RevokedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("ThreadTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UsesCount")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("GroupThreadId");
+
+                    b.HasIndex("ThreadTypeId");
+
+                    b.ToTable("InviteCodes");
+                });
+
+            modelBuilder.Entity("PiggyApp.Threads.Domain.Entities.Thread", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("CurrencyCode")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)")
+                        .HasColumnName("CurrencyCode");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("ThreadTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ThreadTypeId");
+
+                    b.ToTable("Threads", (string)null);
+
+                    b.UseTptMappingStrategy();
                 });
 
             modelBuilder.Entity("PiggyApp.Threads.Domain.Entities.ThreadType", b =>
@@ -249,52 +249,122 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
                         });
                 });
 
-            modelBuilder.Entity("PiggyApp.Threads.Domain.Entities.InviteCode", b =>
+            modelBuilder.Entity("PiggyApp.Threads.Domain.Entities.ContactThread", b =>
                 {
-                    b.HasOne("PiggyApp.Threads.Domain.Entities.Thread", null)
-                        .WithMany()
-                        .HasForeignKey("ThreadId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                    b.HasBaseType("PiggyApp.Threads.Domain.Entities.Thread");
 
-                    b.HasOne("PiggyApp.Threads.Domain.Entities.ThreadType", "ThreadType")
-                        .WithMany()
-                        .HasForeignKey("ThreadTypeId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                    b.Property<string>("CustomNameForHigherUser")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
-                    b.Navigation("ThreadType");
+                    b.Property<string>("CustomNameForLowerUser")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<Guid>("UserHigherId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("UserLowerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasIndex("UserHigherId", "UserLowerId")
+                        .IsUnique()
+                        .HasFilter("[UserHigherId] IS NOT NULL AND [UserLowerId] IS NOT NULL");
+
+                    b.ToTable("ContactThreads", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ContactThreads_DistinctUsers", "[UserHigherId] <> [UserLowerId]");
+
+                            t.Property("Id")
+                                .HasColumnName("ThreadId");
+                        });
                 });
 
-            modelBuilder.Entity("PiggyApp.Threads.Domain.Entities.Thread", b =>
+            modelBuilder.Entity("PiggyApp.Threads.Domain.Entities.GroupThread", b =>
                 {
-                    b.HasOne("PiggyApp.Threads.Domain.Entities.ThreadType", "ThreadType")
-                        .WithMany()
-                        .HasForeignKey("ThreadTypeId")
+                    b.HasBaseType("PiggyApp.Threads.Domain.Entities.Thread");
+
+                    b.Property<string>("AvatarUrl")
+                        .HasMaxLength(3000)
+                        .HasColumnType("nvarchar(3000)")
+                        .HasColumnName("AvatarUrl");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("Name");
+
+                    b.ToTable("GroupThreads", null, t =>
+                        {
+                            t.Property("Id")
+                                .HasColumnName("ThreadId");
+                        });
+                });
+
+            modelBuilder.Entity("PiggyApp.Threads.Domain.Entities.GroupThreadMember", b =>
+                {
+                    b.HasOne("PiggyApp.Threads.Domain.Entities.GroupThread", null)
+                        .WithMany("Members")
+                        .HasForeignKey("GroupThreadId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("ThreadType");
-                });
-
-            modelBuilder.Entity("PiggyApp.Threads.Domain.Entities.ThreadMember", b =>
-                {
-                    b.HasOne("PiggyApp.Threads.Domain.Entities.ThreadMemberRole", "Role")
+                    b.HasOne("PiggyApp.Threads.Domain.Entities.GroupThreadMemberRole", "Role")
                         .WithMany()
                         .HasForeignKey("RoleId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("PiggyApp.Threads.Domain.Entities.Thread", null)
-                        .WithMany("Members")
-                        .HasForeignKey("ThreadId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Role");
                 });
 
+            modelBuilder.Entity("PiggyApp.Threads.Domain.Entities.InviteCode", b =>
+                {
+                    b.HasOne("PiggyApp.Threads.Domain.Entities.Thread", null)
+                        .WithMany()
+                        .HasForeignKey("GroupThreadId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("PiggyApp.Threads.Domain.Entities.ThreadType", "ThreadType")
+                        .WithMany()
+                        .HasForeignKey("ThreadTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ThreadType");
+                });
+
             modelBuilder.Entity("PiggyApp.Threads.Domain.Entities.Thread", b =>
+                {
+                    b.HasOne("PiggyApp.Threads.Domain.Entities.ThreadType", "ThreadType")
+                        .WithMany()
+                        .HasForeignKey("ThreadTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ThreadType");
+                });
+
+            modelBuilder.Entity("PiggyApp.Threads.Domain.Entities.ContactThread", b =>
+                {
+                    b.HasOne("PiggyApp.Threads.Domain.Entities.Thread", null)
+                        .WithOne()
+                        .HasForeignKey("PiggyApp.Threads.Domain.Entities.ContactThread", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PiggyApp.Threads.Domain.Entities.GroupThread", b =>
+                {
+                    b.HasOne("PiggyApp.Threads.Domain.Entities.Thread", null)
+                        .WithOne()
+                        .HasForeignKey("PiggyApp.Threads.Domain.Entities.GroupThread", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PiggyApp.Threads.Domain.Entities.GroupThread", b =>
                 {
                     b.Navigation("Members");
                 });
