@@ -48,19 +48,19 @@ namespace PiggyApp.Backend.Shared.Infrastructure.Grpc
                     new BadRequest(message),
 
                 StatusCode.DeadlineExceeded =>
-                    new UnknownProblem(message),
+                    new InternalServerError(message),
 
                 StatusCode.Cancelled =>
-                    new UnknownProblem(message),
+                    new InternalServerError(message),
 
                 StatusCode.Unavailable =>
-                    new UnknownProblem(message),
+                    new InternalServerError(message),
 
                 StatusCode.Internal =>
-                    new UnknownProblem(message),
+                    new InternalServerError(message),
 
                 _ =>
-                    new UnknownProblem(message)
+                    new InternalServerError(message)
             };
         }
 

@@ -13,14 +13,16 @@ namespace PiggyApp.Identity.API
             var builder = WebApplication.CreateBuilder(args);
 
             builder.AddServiceDefaults();
+            builder.Services.AddServiceDiscovery();
+            builder.Services.ConfigureHttpClientDefaults(http =>
+            {
+                http.AddServiceDiscovery();
+            });
 
-            builder.Services.AddHttpContextAccessor();
-
+            builder.AddPresentation();
             builder.Services.AddApplication();
             builder.AddInfrastructure();
             builder.Services.AddSharedInfrastructure();
-
-            builder.AddPresentation();
 
             var app = builder.Build();
 

@@ -2,7 +2,7 @@
 
 namespace PiggyApp.UserProfile.Application.UserPreferences.Commands
 {
-    internal sealed class CreateUserPreferencesCommandValidator : AbstractValidator<CreateUserPreferencesCommand>
+    public sealed class CreateUserPreferencesCommandValidator : AbstractValidator<CreateUserPreferencesCommand>
     {
         public CreateUserPreferencesCommandValidator()
         {

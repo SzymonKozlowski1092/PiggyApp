@@ -2,7 +2,7 @@
 
 namespace PiggyApp.Identity.Application.Authentication.Commands.ConfirmEmail
 {
-    internal class ConfirmEmailCommandValidator : AbstractValidator<ConfirmEmailCommand>
+    public class ConfirmEmailCommandValidator : AbstractValidator<ConfirmEmailCommand>
     {
         public ConfirmEmailCommandValidator()
         {

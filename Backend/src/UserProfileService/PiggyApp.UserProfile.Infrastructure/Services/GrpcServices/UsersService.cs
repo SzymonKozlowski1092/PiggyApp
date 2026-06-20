@@ -30,7 +30,7 @@ namespace PiggyApp.UserProfile.Infrastructure.Services.GrpcServices
 
                 if(string.IsNullOrEmpty(response.UserId))
                 {
-                    return ApplicationResult.Failure(new UnknownProblem("User not found"));
+                    return ApplicationResult.Failure(new InternalServerError("User not found"));
                 } 
 
                 return ApplicationResult.Success();
@@ -47,7 +47,7 @@ namespace PiggyApp.UserProfile.Infrastructure.Services.GrpcServices
                 logger.LogError(
                     "An error occurred while checking if user exists with ID: {UserId} | {Message} |",
                     userId, ex.Message);
-                return ApplicationResult.Failure(new UnknownProblem("Something went wrong"));
+                return ApplicationResult.Failure(new InternalServerError("Something went wrong"));
             }
         }
     }

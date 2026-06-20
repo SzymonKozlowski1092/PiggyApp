@@ -1,5 +1,6 @@
 ﻿using Microsoft.OpenApi;
 using PiggyApp.Backend.Shared.API.Extensions;
+using PiggyApp.UserProfile.API.GrpcServices;
 using PiggyApp.UserProfile.API.Middlewares;
 
 namespace PiggyApp.UserProfile.API.Extensions
@@ -34,6 +35,15 @@ namespace PiggyApp.UserProfile.API.Extensions
                     [new OpenApiSecuritySchemeReference("Bearer", document)] = []
                 });
             });
+        }
+
+        public static WebApplication AddGrpc(this WebApplication app)
+        {
+            app.MapGrpcService<ProfileGrpcService>();
+
+            app.MapGet("/", () => "gRPC ProfileService is running");
+
+            return app;
         }
     }
 }

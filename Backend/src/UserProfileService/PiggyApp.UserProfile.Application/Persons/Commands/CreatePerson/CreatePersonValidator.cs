@@ -2,7 +2,7 @@
 
 namespace PiggyApp.UserProfile.Application.Persons.Commands.CreatePerson
 {
-    internal class CreatePersonValidator : AbstractValidator<CreatePersonCommand>
+    public class CreatePersonValidator : AbstractValidator<CreatePersonCommand>
     {
         public CreatePersonValidator()
         {

@@ -7,7 +7,6 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.IdentityModel.Tokens;
 using PiggyApp.Backend.Shared.Application.Abstractions.Auth;
 using PiggyApp.Identity.Infrastructure.Repository;
-using PiggyApp.UserProfile.API.Extensions;
 using PiggyApp.UserProfile.Application.Abstractions.Persistence;
 using PiggyApp.UserProfile.Application.Abstractions.Services;
 using PiggyApp.UserProfile.Domain.Repositories;
@@ -53,26 +52,8 @@ namespace PiggyApp.UserProfile.Infrastructure.Extensions
                         ValidateLifetime = true,
                         ClockSkew = TimeSpan.Zero
                     };
-
-                    options.Events = new JwtBearerEvents
-                    {
-                        OnAuthenticationFailed = context =>
-                        {
-                            Console.WriteLine($"JWT auth failed: {context.Exception.Message}");
-                            return Task.CompletedTask;
-                        },
-                        OnTokenValidated = context =>
-                        {
-                            Console.WriteLine("JWT token validated successfully");
-                            return Task.CompletedTask;
-                        },
-                        OnMessageReceived = context =>
-                        {
-                            Console.WriteLine($"Authorization header: {context.Request.Headers.Authorization}");
-                            return Task.CompletedTask;
-                        }
-                    };
                 });
+
             builder.Services.AddAuthorization();
 
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();

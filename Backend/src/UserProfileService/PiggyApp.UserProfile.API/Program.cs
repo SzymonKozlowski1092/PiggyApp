@@ -31,6 +31,7 @@ namespace PiggyApp.UserProfile.API
             var app = builder.Build();
 
             app.MapDefaultEndpoints();
+            app.AddGrpc();
 
             app.Services.ApplyMigrationsAsync();
 

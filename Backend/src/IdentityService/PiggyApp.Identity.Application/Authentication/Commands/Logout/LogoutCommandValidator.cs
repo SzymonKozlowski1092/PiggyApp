@@ -2,7 +2,7 @@
 
 namespace PiggyApp.Identity.Application.Authentication.Commands.Logout
 {
-    internal class LogoutCommandValidator : AbstractValidator<LogoutCommand>
+    public class LogoutCommandValidator : AbstractValidator<LogoutCommand>
     {
         public LogoutCommandValidator()
         {

@@ -2,7 +2,7 @@
 
 namespace PiggyApp.Identity.Application.Authentication.Commands.RefreshSessionCommand
 {
-    internal sealed class RefreshSessionCommandValidator : AbstractValidator<RefreshSessionCommand>
+    public sealed class RefreshSessionCommandValidator : AbstractValidator<RefreshSessionCommand>
     {
         public RefreshSessionCommandValidator()
         {
