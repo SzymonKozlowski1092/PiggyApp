@@ -20,11 +20,10 @@ namespace PiggyApp.Threads.Application.Threads.Groups.Queries.GetPagedMyGroups
                         value is null ||
                         value == nameof(GroupThread.UpdatedAt) ||
                         value == nameof(GroupThread.Name))
-                   .WithMessage("Unsupported SortBy value");
+                   .WithMessage("Unsupported SortBy value.\nValid values are 'UpdatedAt' and 'Name'.");
 
             RuleFor(q => q.SortDirection)
                 .IsInEnum();
-
         }
     }
 }

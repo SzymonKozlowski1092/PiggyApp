@@ -2,7 +2,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
-    
     <!--COLORS LIGHT THEME-->
     <Color x:Key="LightBackgroundColor">#FAFAFA</Color>
     <Color x:Key="LightAccentColor">#0084FF</Color>
@@ -23,7 +22,6 @@
 
 
     <!--COLORS DARK THEME-->
-
     <Color x:Key="DarkBackgroundColor">#262424</Color>
     <Color x:Key="DarkAccentColor">#0084FF</Color>
     <Color x:Key="DarkAccentColorTransparent">#4D0084FF</Color>

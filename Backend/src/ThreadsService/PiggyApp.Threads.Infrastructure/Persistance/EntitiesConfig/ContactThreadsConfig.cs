@@ -17,7 +17,7 @@ namespace PiggyApp.Threads.Infrastructure.Persistance.EntitiesConfig
                         .HasColumnName("ThreadId");
                     tableBuilder.HasCheckConstraint(
                         "CK_ContactThreads_DistinctUsers",
-                        "[UserHigherId] <> [UserLowerId]");
+                        $"[{nameof(ContactThread.UserHigherId)}] <> [{nameof(ContactThread.UserLowerId)}]");
                 });
 
             builder.Property(x => x.UserHigherId)
@@ -26,18 +26,26 @@ namespace PiggyApp.Threads.Infrastructure.Persistance.EntitiesConfig
             builder.Property(x => x.UserLowerId)
                 .IsRequired();
 
-            builder.Property(x => x.CustomNameForHigherUser)
-                .HasConversion(
-                    name => name == null ? null : name.Value,
-                    value => value == null ? null : ContactName.Create(value).Value!)
-                .HasMaxLength(ContactName.MaxLength)
+            builder.OwnsOne(x => x.CustomNameForHigherUser, nameBuilder =>
+            {
+                nameBuilder.Property(name => name.Value)
+                    .HasColumnName(nameof(ContactThread.CustomNameForHigherUser))
+                    .HasMaxLength(ContactName.MaxLength)
+                    .IsRequired(false);
+            });
+
+            builder.Navigation(x => x.CustomNameForHigherUser)
                 .IsRequired(false);
 
-            builder.Property(x => x.CustomNameForLowerUser)
-                .HasConversion(
-                    name => name == null ? null : name.Value,
-                    value => value == null ? null : ContactName.Create(value).Value!)
-                .HasMaxLength(ContactName.MaxLength)
+            builder.OwnsOne(x => x.CustomNameForLowerUser, nameBuilder =>
+            {
+                nameBuilder.Property(name => name.Value)
+                    .HasColumnName(nameof(ContactThread.CustomNameForLowerUser))
+                    .HasMaxLength(ContactName.MaxLength)
+                    .IsRequired(false);
+            });
+
+            builder.Navigation(x => x.CustomNameForLowerUser)
                 .IsRequired(false);
 
             builder.HasIndex(x => new { x.UserHigherId, x.UserLowerId })

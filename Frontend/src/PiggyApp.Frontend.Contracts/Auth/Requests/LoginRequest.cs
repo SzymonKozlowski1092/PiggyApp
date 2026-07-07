@@ -1,4 +1,4 @@
-﻿using PiggyApp.Frontend.Core.Constants;
+﻿using PiggyApp.Frontend.Core.Constants.Auth;
 
 namespace PiggyApp.Frontend.Contracts.Auth.Requests
 {

@@ -1,4 +1,4 @@
-﻿namespace PiggyApp.Frontend.Core.Constants
+﻿namespace PiggyApp.Frontend.Core.Constants.Auth
 {
     public enum ClientType
     {

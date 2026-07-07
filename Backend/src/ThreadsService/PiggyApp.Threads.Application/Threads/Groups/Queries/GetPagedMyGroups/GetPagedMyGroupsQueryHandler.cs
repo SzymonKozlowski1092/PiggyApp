@@ -40,7 +40,11 @@ namespace PiggyApp.Threads.Application.Threads.Groups.Queries.GetPagedMyGroups
             var groupsDto = mapper.Map<IEnumerable<GroupThreadPreviewResponseDto>>(matchingGroups);
 
             return ApplicationResult<PagedResult<GroupThreadPreviewResponseDto>>
-                .Success(new PagedResult<GroupThreadPreviewResponseDto>(groupsDto, totalCount, request.PageSize, request.PageNumber));
+                .Success(new PagedResult<GroupThreadPreviewResponseDto>(
+                    groupsDto, 
+                    totalCount, 
+                    request.PageSize, 
+                    request.PageNumber));
         }
     }
 }

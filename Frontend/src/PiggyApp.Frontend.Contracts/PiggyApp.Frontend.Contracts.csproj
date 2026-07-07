@@ -10,4 +10,8 @@
     <ProjectReference Include="..\PiggyApp.Frontend.Core\PiggyApp.Frontend.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Threads\Contacts\" />
+  </ItemGroup>
+
 </Project>

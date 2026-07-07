@@ -50,13 +50,13 @@ namespace PiggyApp.Threads.Infrastructure.Repositories
                     (contact.UserHigherId == userId || contact.UserLowerId == userId) &&
                     (normalizedSearchPhrase == null ||
                      (contact.UserHigherId == userId &&
-                      EF.Property<string?>(contact, nameof(ContactThread.CustomNameForHigherUser)) != null &&
-                      EF.Property<string?>(contact, nameof(ContactThread.CustomNameForHigherUser))!
+                      contact.CustomNameForHigherUser != null &&
+                      contact.CustomNameForHigherUser.Value
                           .ToLower()
                           .Contains(normalizedSearchPhrase)) ||
                      (contact.UserLowerId == userId &&
-                      EF.Property<string?>(contact, nameof(ContactThread.CustomNameForLowerUser)) != null &&
-                      EF.Property<string?>(contact, nameof(ContactThread.CustomNameForLowerUser))!
+                      contact.CustomNameForLowerUser != null &&
+                      contact.CustomNameForLowerUser.Value
                           .ToLower()
                           .Contains(normalizedSearchPhrase))));
 
@@ -70,12 +70,12 @@ namespace PiggyApp.Threads.Infrastructure.Repositories
                     baseQuery.OrderByDescending(contact => contact.UpdatedAt),
                 (GetPagedMyContactsSortFields.Name, SortDirection.Ascending) =>
                     baseQuery.OrderBy(contact => contact.UserHigherId == userId
-                        ? EF.Property<string?>(contact, nameof(ContactThread.CustomNameForHigherUser))
-                        : EF.Property<string?>(contact, nameof(ContactThread.CustomNameForLowerUser))),
+                        ? contact.CustomNameForHigherUser!.Value
+                        : contact.CustomNameForLowerUser!.Value),
                 (GetPagedMyContactsSortFields.Name, SortDirection.Descending) =>
                     baseQuery.OrderByDescending(contact => contact.UserHigherId == userId
-                        ? EF.Property<string?>(contact, nameof(ContactThread.CustomNameForHigherUser))
-                        : EF.Property<string?>(contact, nameof(ContactThread.CustomNameForLowerUser))),
+                        ? contact.CustomNameForHigherUser!.Value
+                        : contact.CustomNameForLowerUser!.Value),
                 _ => baseQuery.OrderByDescending(contact => contact.UpdatedAt)
             };
 

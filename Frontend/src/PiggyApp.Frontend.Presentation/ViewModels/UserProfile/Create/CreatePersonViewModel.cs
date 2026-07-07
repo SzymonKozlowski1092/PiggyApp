@@ -2,7 +2,7 @@
 using CommunityToolkit.Mvvm.Input;
 using MediatR;
 using PiggyApp.Frontend.Application.UserProfile.Persons.Commands.CreatePerson;
-using PiggyApp.Frontend.Application.UserProfile.Persons.Queries;
+using PiggyApp.Frontend.Application.UserProfile.Persons.Queries.GetLoggedInPersonQuery;
 using PiggyApp.Frontend.Presentation.Abstractions.Navigation;
 
 namespace PiggyApp.Frontend.Presentation.ViewModels.UserProfile.Create

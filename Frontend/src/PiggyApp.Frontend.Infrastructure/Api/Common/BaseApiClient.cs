@@ -22,8 +22,9 @@ internal abstract class BaseApiClient
     protected Task<ApiResult<TResponse>> SendAsync<TResponse>(
         HttpMethod httpMethod,
         string url,
+        object? queryParams,
         CancellationToken ct = default)
-        => SendAsync<TResponse, object?>(httpMethod, url, null, ct);
+        => SendAsync<TResponse, object?>(httpMethod, BuildUrl(url, queryParams), null, ct);
 
     protected Task<ApiResult<TResponse>> SendAsync<TResponse, TRequest>(
         HttpMethod httpMethod,
@@ -44,6 +45,36 @@ internal abstract class BaseApiClient
         TRequest request,
         CancellationToken ct = default)
         => SendWithoutResponseAsync(httpMethod, url, request, ct);
+
+    private static string BuildUrl(string url, object? queryParams)
+    {
+        if (queryParams is null)
+        {
+            return url;
+        }
+
+        var query = queryParams
+            .GetType()
+            .GetProperties()
+            .Select(property => new
+            {
+                Name = property.Name,
+                Value = property.GetValue(queryParams)
+            })
+            .Where(param => param.Value is not null)
+            .Select(param =>
+                $"{Uri.EscapeDataString(param.Name)}={Uri.EscapeDataString(param.Value!.ToString()!)}");
+
+        var queryString = string.Join("&", query);
+
+        if (string.IsNullOrWhiteSpace(queryString))
+        {
+            return url;
+        }
+
+        var separator = url.Contains('?') ? '&' : '?';
+        return $"{url}{separator}{queryString}";
+    }
 
     private async Task<ApiResult<TResponse>> SendWithResponseAsync<TResponse, TRequest>(
         HttpMethod httpMethod,

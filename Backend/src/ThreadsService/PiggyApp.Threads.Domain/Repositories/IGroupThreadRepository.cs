@@ -14,7 +14,7 @@ namespace PiggyApp.Threads.Domain.Repositories
             int pageSize,
             int pageNumber,
             string? sortBy,
-            SortDirection sortDirection,
+            SortDirection? sortDirection,
             CancellationToken ct = default);
 
         Task CreateAsync(GroupThread groupThread, CancellationToken cancellationToken = default);

@@ -5,9 +5,9 @@ using PiggyApp.Frontend.Application.Common.Result;
 using PiggyApp.Frontend.Application.Extensions;
 using PiggyApp.Frontend.Contracts.UserProfile.Person.Responses;
 
-namespace PiggyApp.Frontend.Application.UserProfile.Persons.Queries
+namespace PiggyApp.Frontend.Application.UserProfile.Persons.Queries.GetLoggedInPersonQuery
 {
-    internal sealed class GetPersonByIdQueryHandler(
+    internal sealed class GetLoggedInPersonQueryHandler(
         IPersonApiClient personApiClient,
         ISecureStorageService secureStorageService) : IRequestHandler<GetLoggedInPersonQuery, Result<PersonResponseDto>>
     {
