@@ -1,6 +1,6 @@
 ﻿using MediatR;
 using PiggyApp.Frontend.Application.Auth.Commands.Logout;
-using PiggyApp.Frontend.Application.UserProfile.Persons.Queries;
+using PiggyApp.Frontend.Application.UserProfile.Persons.Queries.GetLoggedInPersonQuery;
 using PiggyApp.Frontend.Application.UserProfile.Profile.Queries;
 using PiggyApp.Frontend.Presentation.Abstractions.Navigation;
 using PiggyApp.Frontend.Presentation.ViewModels.MainApp;

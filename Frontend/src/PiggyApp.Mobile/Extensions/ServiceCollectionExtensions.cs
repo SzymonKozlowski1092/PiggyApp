@@ -7,6 +7,8 @@ using PiggyApp.Mobile.Shells;
 using PiggyApp.Mobile.Views;
 using PiggyApp.Mobile.Views.Auth;
 using PiggyApp.Mobile.Views.Auth.Registration;
+using PiggyApp.Mobile.Views.Contacts;
+using PiggyApp.Mobile.Views.Groups;
 using PiggyApp.Mobile.Views.Home;
 
 namespace PiggyApp.Mobile.Extensions
@@ -35,6 +37,8 @@ namespace PiggyApp.Mobile.Extensions
         {
             services.AddTransient<LoginPage>();
             services.AddTransient<HomePage>();
+            services.AddTransient<GroupsListPage>();
+            services.AddTransient<ContactsListPage>();
             services.AddTransient<StartupPage>();
             services.AddTransient<RegistrationPage>();
             //services.AddTransient<RegistrationSecondStepPage>();

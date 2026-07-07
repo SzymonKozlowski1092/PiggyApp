@@ -5,6 +5,8 @@ using PiggyApp.Frontend.Presentation.Validation.Validators.Auth;
 using PiggyApp.Frontend.Presentation.ViewModels;
 using PiggyApp.Frontend.Presentation.ViewModels.Auth;
 using PiggyApp.Frontend.Presentation.ViewModels.Auth.Registration;
+using PiggyApp.Frontend.Presentation.ViewModels.Contacts;
+using PiggyApp.Frontend.Presentation.ViewModels.Groups;
 using PiggyApp.Frontend.Presentation.ViewModels.Home;
 using PiggyApp.Frontend.Presentation.ViewModels.MainApp;
 using PiggyApp.Frontend.Presentation.ViewModels.UserProfile.Create;
@@ -25,6 +27,8 @@ namespace PiggyApp.Frontend.Presentation.Extensions
             services.AddTransient<CreatePersonViewModel>();
             services.AddTransient<CreateProfileViewModel>();
             services.AddTransient<AppStartupViewModel>();
+            services.AddTransient<GroupsListViewModel>();
+            services.AddTransient<ContactsListViewModel>();
             //services.AddTransient<IValidator<RegistrationPersonStep>, CreatePersonValidator>();
             //services.AddTransient<IValidator<RegistrationProfileStep>, RegistrationProfileStepValidator>();
             return services;

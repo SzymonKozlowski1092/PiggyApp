@@ -26,6 +26,8 @@ namespace PiggyApp.Threads.Domain.Entities
 
         public bool IsRevoked() => RevokedAt.HasValue;
         public bool IsExpired(DateTimeOffset? now = null) => ExpiresAt <= (now ?? DateTimeOffset.UtcNow);
+        public bool HasReachedUsageLimit() => UsesCount >= MaxUses;
+
 
         private InviteCode() { }
 
@@ -140,8 +142,6 @@ namespace PiggyApp.Threads.Domain.Entities
                     groupThreadId,
                     currencyCode));
         }
-
-        public bool HasReachedUsageLimit() => UsesCount >= MaxUses;
 
         public DomainResult<InviteCode> Use(DateTimeOffset? usedAt = null)
         {

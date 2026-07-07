@@ -4,11 +4,6 @@ using PiggyApp.Threads.Domain.ValueObjects;
 
 namespace PiggyApp.Threads.Domain.Entities
 {
-    /// <summary>
-    /// Represents a member of a thread.
-    /// A GroupThreadMember without a ProfileId set is understood as a mock user. It can later be replaced by a regular user.
-    /// A set LeftAt does not mean that the GroupThreadMember is inactive. It means that the real user left the group and was turned into a mock user. A set DeletedAt means that the user is inactive/deleted.
-    /// </summary>
     public sealed class GroupThreadMember
     {
         public Guid Id { get; private set; }

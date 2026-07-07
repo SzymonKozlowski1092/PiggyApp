@@ -26,7 +26,7 @@ namespace PiggyApp.Threads.Infrastructure.Repositories
             int pageSize,
             int pageNumber,
             string? sortBy,
-            SortDirection sortDirection,
+            SortDirection? sortDirection,
             CancellationToken ct)
         {
             var normalizedSearchPhrase = string.IsNullOrWhiteSpace(searchPhrase)
@@ -41,7 +41,7 @@ namespace PiggyApp.Threads.Infrastructure.Repositories
                     gt.Members.Any(m =>
                         m.ProfileId == userId &&
                         m.DeletedAt == null) &&
-                        (normalizedSearchPhrase == null || EF.Property<string>(gt, nameof(GroupThread.Name)).ToLower().Contains(normalizedSearchPhrase)));
+                        (normalizedSearchPhrase == null || gt.Name.Value.ToLower().Contains(normalizedSearchPhrase)));
 
             var totalCount = await baseQuery.CountAsync(ct);
 
@@ -52,9 +52,9 @@ namespace PiggyApp.Threads.Infrastructure.Repositories
                 (nameof(GroupThread.UpdatedAt), SortDirection.Descending) =>
                     baseQuery.OrderByDescending(gt => gt.UpdatedAt),
                 (nameof(GroupThread.Name), SortDirection.Ascending) =>
-                    baseQuery.OrderBy(gt => gt.Name),
+                    baseQuery.OrderBy(gt => gt.Name.Value),
                 (nameof(GroupThread.Name), SortDirection.Descending) =>
-                    baseQuery.OrderByDescending(gt => gt.Name),
+                    baseQuery.OrderByDescending(gt => gt.Name.Value),
                 _ => baseQuery.OrderByDescending(gt => gt.UpdatedAt)
             };
 
