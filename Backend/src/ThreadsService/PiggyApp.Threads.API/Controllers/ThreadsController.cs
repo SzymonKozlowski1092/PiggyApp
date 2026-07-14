@@ -3,6 +3,8 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using PiggyApp.Backend.Shared.API.Extensions;
 using PiggyApp.Backend.Shared.Application.Common;
+using PiggyApp.Threads.Application.InviteCodes.Dtos;
+using PiggyApp.Threads.Application.InviteCodes.GetActiveThreadInviteCode;
 using PiggyApp.Threads.Application.Threads.Dtos;
 using PiggyApp.Threads.Application.Threads.GetPagedUserThreads;
 using PiggyApp.Threads.Application.Threads.GetThreadById;
@@ -39,6 +41,22 @@ namespace PiggyApp.Threads.API.Controllers
             if (result.IsFailure)
             {
                 return this.ToProblem<ThreadDetailsResponseDto>(result.Error!);
+            }
+
+            return Ok(result.Data);
+        }
+
+        [HttpGet("{threadId:guid}/invite-codes")]
+        public async Task<ActionResult<InviteCodeResponseDto>> GetActiveInviteCode(
+            [FromRoute] Guid threadId,
+            CancellationToken cancellationToken)
+        {
+            var result = await mediator.Send(
+                new GetActiveThreadInviteCodeQuery(threadId),
+                cancellationToken);
+            if (result.IsFailure)
+            {
+                return this.ToProblem<InviteCodeResponseDto>(result.Error!);
             }
 
             return Ok(result.Data);

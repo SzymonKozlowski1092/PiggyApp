@@ -27,7 +27,7 @@ namespace PiggyApp.Threads.Application.Threads.Group.CreateGroup
     {
         public async Task<ApplicationResult<ThreadDetailsResponseDto>> Handle(CreateGroupCommand request, CancellationToken cancellationToken)
         {
-            logger.LogInformation("Creating group thread with name: {Name} and currency code: {CurrencyCode}", request.name, request.currencyCode);
+            logger.LogInformation("Creating group thread with Name: {Name} and currency code: {CurrencyCode}", request.Name, request.CurrencyCode);
 
             if(!userContext.IsAuthenticated || !userContext.UserId.HasValue)
             {
@@ -50,8 +50,8 @@ namespace PiggyApp.Threads.Application.Threads.Group.CreateGroup
             var createGroupResult = GroupThread.Create(
                 creatorId,
                 getCreatorProfileResult.Data.Username,
-                request.name,
-                request.currencyCode, 
+                request.Name,
+                request.CurrencyCode, 
                 createdAt: dateTimeProvider.UtcNow);
             if (createGroupResult.IsFailure)
             {
