@@ -2,8 +2,10 @@ namespace PiggyApp.Frontend.Contracts.Threads.Contacts.Responses
 {
     public sealed record ContactThreadResponseDto(
         Guid Id,
-        Guid ContactUserId,
+        Guid ContactMemberId,
+        Guid? ContactUserId,
         string Name,
+        bool IsMock,
         bool HasCustomName,
         string CurrencyCode);
 }

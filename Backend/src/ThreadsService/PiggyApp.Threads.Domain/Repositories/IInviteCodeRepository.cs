@@ -6,8 +6,7 @@ namespace PiggyApp.Threads.Domain.Repositories
     public interface IInviteCodeRepository
     {
         Task<InviteCode?> GetByCodeAsync(InviteCodeValue code, CancellationToken ct = default);
-        Task<InviteCode?> GetActiveByGroupThreadIdAsync(Guid groupThreadId, CancellationToken ct = default, DateTimeOffset? now = null);
-        Task<InviteCode?> GetActiveContactByCreatorIdAsync(Guid creatorId, CancellationToken ct = default, DateTimeOffset? now = null);
+        Task<InviteCode?> GetActiveByThreadIdAsync(Guid threadId, CancellationToken ct = default, DateTimeOffset? now = null);
         Task CreateAsync(InviteCode inviteCode, CancellationToken ct = default);
     }
 }

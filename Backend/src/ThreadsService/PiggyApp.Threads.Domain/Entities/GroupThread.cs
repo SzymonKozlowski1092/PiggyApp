@@ -7,12 +7,8 @@ namespace PiggyApp.Threads.Domain.Entities
 {
     public sealed class GroupThread : Thread
     {
-        private readonly List<GroupThreadMember> _members = new();
-
         public GroupThreadName Name { get; private set; } = null!;
         public AvatarUrl? AvatarUrl { get; private set; }
-
-        public IReadOnlyCollection<GroupThreadMember> Members => _members;
 
         private GroupThread() { }
 
@@ -28,6 +24,8 @@ namespace PiggyApp.Threads.Domain.Entities
         }
 
         public static DomainResult<GroupThread> Create(
+            Guid creatorProfileId,
+            string creatorDisplayName,
             string name,
             string currencyCode,
             string? avatarUrl = null,
@@ -60,70 +58,21 @@ namespace PiggyApp.Threads.Domain.Entities
                 avatar = avatarUrlResult.Value;
             }
 
-            return DomainResult<GroupThread>.Success(
-                new GroupThread(
-                    nameResult.Value!,
-                    avatar,
-                    currencyCodeResult.Value!,
-                    createdAt ?? DateTimeOffset.UtcNow));
-        }
+            var now = createdAt ?? DateTimeOffset.UtcNow;
 
-        public DomainResult<GroupThread> AddMember(
-            string displayName,
-            int roleId,
-            Guid? profileId = null,
-            DateTimeOffset? joinedAt = null)
-        {
-            if (IsDeleted())
-            {
-                return DomainResult<GroupThread>.Failure(
-                    DomainErrors.Thread.DeletedThreadCannotBeModified());
-            }
+            var groupThread = new GroupThread(
+                nameResult.Value!,
+                avatar,
+                currencyCodeResult.Value!,
+                now);
 
-            var createMemberResult = GroupThreadMember.Create(displayName, roleId, Id, profileId, joinedAt);
-            if (createMemberResult.IsFailure)
-            {
-                return DomainResult<GroupThread>.Failure(
-                    DomainErrors.GroupThread.CannotAddMember(createMemberResult.Error!));
-            }
+            groupThread.AddMember(
+                creatorDisplayName, 
+                ThreadMemberRoleConstants.OwnerId,
+                creatorProfileId,
+                now);
 
-            if (profileId.HasValue && _members.Any(member => member.ProfileId == profileId))
-            {
-                return DomainResult<GroupThread>.Failure(
-                    DomainErrors.GroupThread.IsAlreadyMember(profileId.Value, Id));
-            }
-
-            _members.Add(createMemberResult.Value!);
-            Touch(joinedAt);
-
-            return DomainResult<GroupThread>.Success(this);
-        }
-
-        public DomainResult<GroupThread> DeleteMember(Guid memberId, DateTimeOffset? removedAt = null)
-        {
-            if (IsDeleted())
-            {
-                return DomainResult<GroupThread>.Failure(
-                    DomainErrors.Thread.DeletedThreadCannotBeModified());
-            }
-
-            var member = _members.FirstOrDefault(item => item.Id == memberId);
-            if (member is null)
-            {
-                return DomainResult<GroupThread>.Failure(
-                    DomainErrors.GroupThread.MemberNotFound(memberId));
-            }
-
-            var deleteMemberResult = member.Delete(removedAt);
-            if (deleteMemberResult.IsFailure)
-            {
-                return DomainResult<GroupThread>.Failure(
-                    DomainErrors.GroupThread.CannotDeleteMember(deleteMemberResult.Error!));
-            }
-
-            Touch(removedAt);
-
-            return DomainResult<GroupThread>.Success(this);
+            return DomainResult<GroupThread>.Success(groupThread);
         }
 
         public DomainResult<GroupThread> ChangeName(string name, DateTimeOffset? updatedAt = null)
@@ -174,5 +123,8 @@ namespace PiggyApp.Threads.Domain.Entities
 
             return DomainResult<GroupThread>.Success(this);
         }
+
+        protected override DomainResult ValidateAddingMember(int roleId, Guid? profileId) => DomainResult.Success();
+        protected override DomainResult ValidateDeletingMember(ThreadMember member) => DomainResult.Success();
     }
 }

@@ -45,21 +45,17 @@ namespace PiggyApp.Threads.Infrastructure.Persistance.EntitiesConfig
                 .IsRequired();
             builder.HasIndex(x => x.ThreadTypeId);
 
-            builder.HasIndex(x => x.GroupThreadId);
+            builder.Property(x => x.ThreadId)
+                .IsRequired();
+
+            builder.HasIndex(x => x.ThreadId);
 
             builder.Property(x => x.CreatedByProfileId)
                 .IsRequired();
 
-            builder.Property(x => x.CurrencyCode)
-                .HasConversion(
-                    currencyCode => currencyCode == null ? null : currencyCode.Value,
-                    value => value == null ? null : CurrencyCode.Create(value).Value!)
-                .HasMaxLength(CurrencyCode.Length)
-                .IsRequired(false);
-
             builder.HasOne<Domain.Entities.Thread>()
                 .WithMany()
-                .HasForeignKey(x => x.GroupThreadId)
+                .HasForeignKey(x => x.ThreadId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(x => x.ThreadType)

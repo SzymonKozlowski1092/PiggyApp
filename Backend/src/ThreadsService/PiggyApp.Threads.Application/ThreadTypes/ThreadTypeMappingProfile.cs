@@ -8,7 +8,7 @@ namespace PiggyApp.Threads.Application.ThreadTypes
     {
         public ThreadTypeMappingProfile()
         {
-            CreateMap<ThreadType, ThreadTypePreviewDto>();
+            CreateMap<ThreadType, ThreadTypeResponsePreviewDto>();
         }
     }
 }

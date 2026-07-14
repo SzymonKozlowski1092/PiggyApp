@@ -5,6 +5,6 @@ namespace PiggyApp.Threads.Application.Abstractions.Services.GrpcClients
 {
     public interface IProfileService
     {
-        Task<ApplicationResult<ProfilePreviewResponse>> GetProfileByUserId(string userId, CancellationToken ct = default);
+        Task<ApplicationResult<ProfilePreviewResponse>> GetProfileByUserIdAsync(string userId, CancellationToken ct = default);
     }
 }

@@ -16,38 +16,21 @@ namespace PiggyApp.Threads.Infrastructure.Repositories
             .OrderByDescending(ic => ic.CreatedAt)
             .FirstOrDefaultAsync(ct);
 
-        public async Task<InviteCode?> GetActiveByGroupThreadIdAsync(Guid groupThreadId, CancellationToken ct = default, DateTimeOffset? now = null)
+        public async Task<InviteCode?> GetActiveByThreadIdAsync(Guid threadId, CancellationToken ct = default, DateTimeOffset? now = null)
         {
             var effectiveNow = now ?? DateTimeOffset.UtcNow;
 
-            if (!await dbContext.GroupThreads.AnyAsync(groupThread => groupThread.Id == groupThreadId && groupThread.DeletedAt == null, ct))
+            if (!await dbContext.Threads.AnyAsync(thread => thread.Id == threadId && thread.DeletedAt == null, ct))
             {
                 return null;
             }
 
             return await dbContext.InviteCodes
                 .SingleOrDefaultAsync(ic =>
-                    ic.GroupThreadId == groupThreadId &&
+                    ic.ThreadId == threadId &&
                     ic.RevokedAt == null &&
                     ic.ExpiresAt > effectiveNow &&
                     ic.UsesCount < ic.MaxUses,
-                    ct);
-        }
-
-        public async Task<InviteCode?> GetActiveContactByCreatorIdAsync(
-            Guid creatorId,
-            CancellationToken ct = default,
-            DateTimeOffset? now = null)
-        {
-            var effectiveNow = now ?? DateTimeOffset.UtcNow;
-
-            return await dbContext.InviteCodes
-                .SingleOrDefaultAsync(inviteCode =>
-                    inviteCode.ThreadTypeId == ThreadTypeConstants.ContactId &&
-                    inviteCode.CreatedByProfileId == creatorId &&
-                    inviteCode.RevokedAt == null &&
-                    inviteCode.ExpiresAt > effectiveNow &&
-                    inviteCode.UsesCount < inviteCode.MaxUses,
                     ct);
         }
             

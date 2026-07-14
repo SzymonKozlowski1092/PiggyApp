@@ -6,29 +6,49 @@ namespace PiggyApp.Threads.Domain.Errors
     {
         internal static class ContactThread
         {
-            public static DomainError UserIdRequired() =>
+            public static DomainError CreatorProfileIdRequired() =>
                 new(
-                    "ContactThread.UserIdRequired",
-                    "Both contact thread user IDs are required.",
+                    "ContactThread.CreatorProfileIdRequired",
+                    "The contact creator profile ID is required.",
                     DomainErrorType.Validation);
 
-            public static DomainError UsersMustBeDifferent() =>
+            public static DomainError MemberLimitReached() =>
                 new(
-                    "ContactThread.UsersMustBeDifferent",
-                    "A contact thread must contain two different users.",
+                    "ContactThread.MemberLimitReached",
+                    "A contact thread must contain exactly two member slots.",
                     DomainErrorType.Validation);
 
-            public static DomainError UserIsNotParticipant(Guid userId) =>
+            public static DomainError InvalidMemberRole() =>
                 new(
-                    "ContactThread.UserIsNotParticipant",
-                    $"User with ID {userId} is not a participant of this contact thread.",
-                    DomainErrorType.Forbidden);
+                    "ContactThread.InvalidMemberRole",
+                    "Contact thread members must use the owner role.",
+                    DomainErrorType.BusinessRule);
 
-            public static DomainError NameValidationError(DomainError nameError) =>
+            public static DomainError MemberCannotBeDeleted() =>
                 new(
-                    $"ContactThread.{nameError.Code}",
-                    $"Contact name validation error: {nameError.Message}",
+                    "ContactThread.MemberCannotBeDeleted",
+                    "A contact member cannot be deleted. Delete the contact thread instead.",
                     DomainErrorType.Validation);
+
+            public static DomainError PlaceholderMemberNotFound() =>
+                new(
+                    "ContactThread.PlaceholderMemberNotFound",
+                    "The contact does not contain an available placeholder member.");
+
+            public static DomainError RequiresTwoProfileMembers() =>
+                new(
+                    "ContactThread.RequiresTwoProfileMembers",
+                    "A contact with user must contain exactly two profile members.");
+
+            public static DomainError ProfileIsNotMember(Guid profileId) =>
+                new(
+                    "ContactThread.ProfileIsNotMember",
+                    $"Profile {profileId} is not an active member of this contact.");
+
+            public static DomainError OtherMemberNotFound() =>
+                new(
+                    "ContactThread.OtherMemberNotFound",
+                    "The other contact member was not found.");
         }
     }
 }
