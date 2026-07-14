@@ -18,7 +18,8 @@ namespace PiggyApp.Threads.Domain.Entities
         public DateTimeOffset? RevokedAt { get; private set; }
 
         public Guid CreatedByProfileId { get; private set; }
-        public Guid ThreadId { get; private set; }
+        public Guid? ThreadId { get; private set; }
+        public CurrencyCode? CurrencyCode { get; private set; }
 
         public int ThreadTypeId { get; private set; }
         public ThreadType ThreadType { get; private set; } = null!;
@@ -36,7 +37,8 @@ namespace PiggyApp.Threads.Domain.Entities
             int maxUses,
             int threadTypeId,
             Guid createdByProfileId,
-            Guid threadId)
+            Guid? threadId,
+            CurrencyCode? currencyCode)
         {
             Id = Guid.NewGuid();
             Code = InviteCodeValue.Generate();
@@ -46,6 +48,7 @@ namespace PiggyApp.Threads.Domain.Entities
             ThreadTypeId = threadTypeId;
             CreatedByProfileId = createdByProfileId;
             ThreadId = threadId;
+            CurrencyCode = currencyCode;
         }
 
         public static DomainResult<InviteCode> CreateForGroup(
@@ -55,45 +58,55 @@ namespace PiggyApp.Threads.Domain.Entities
             DateTimeOffset expiresAt,
             DateTimeOffset? now = null)
         {
+            if (groupThreadId == Guid.Empty)
+            {
+                return DomainResult<InviteCode>.Failure(
+                    DomainErrors.InviteCode.ThreadIdRequired());
+            }
+
             return Create(
                 groupThreadId,
                 ThreadTypeConstants.GroupId,
                 createdByProfileId,
                 maxUses,
                 expiresAt,
+                null,
                 now);
         }
 
         public static DomainResult<InviteCode> CreateForContact(
-            Guid contactThreadId,
             Guid createdByProfileId,
+            string currencyCode,
             int maxUses,
             DateTimeOffset expiresAt,
             DateTimeOffset? now = null)
         {
+            var currencyCodeResult = CurrencyCode.Create(currencyCode);
+            if (currencyCodeResult.IsFailure)
+            {
+                return DomainResult<InviteCode>.Failure(
+                    DomainErrors.InviteCode.CurrencyCodeValidationError(currencyCodeResult.Error!));
+            }
+
             return Create(
-                contactThreadId,
+                null,
                 ThreadTypeConstants.ContactId,
                 createdByProfileId,
                 maxUses,
                 expiresAt,
+                currencyCodeResult.Value,
                 now);
         }
 
         private static DomainResult<InviteCode> Create(
-            Guid threadId,
+            Guid? threadId,
             int threadTypeId,
             Guid createdByProfileId,
             int maxUses,
             DateTimeOffset expiresAt,
-            DateTimeOffset? now = null)
+            CurrencyCode? currencyCode,
+            DateTimeOffset? now)
         {
-            if (threadId == Guid.Empty)
-            {
-                return DomainResult<InviteCode>.Failure(
-                    DomainErrors.InviteCode.ThreadIdRequired());
-            }
-
             if (createdByProfileId == Guid.Empty)
             {
                 return DomainResult<InviteCode>.Failure(
@@ -121,7 +134,8 @@ namespace PiggyApp.Threads.Domain.Entities
                     maxUses,
                     threadTypeId,
                     createdByProfileId,
-                    threadId));
+                    threadId,
+                    currencyCode));
         }
 
         public DomainResult<InviteCode> Use(DateTimeOffset? usedAt = null)
@@ -143,7 +157,7 @@ namespace PiggyApp.Threads.Domain.Entities
             if (HasReachedUsageLimit())
             {
                 var revokeResult = Revoke(usedAt);
-                if (revokeResult.IsFailure) 
+                if (revokeResult.IsFailure)
                 {
                     return DomainResult<InviteCode>.Failure(revokeResult.Error!);
                 }

@@ -24,6 +24,12 @@ namespace PiggyApp.Threads.Domain.Errors
                     "Creator profile ID is required.",
                     DomainErrorType.Validation);
 
+            public static DomainError CurrencyCodeValidationError(DomainError currencyCodeError) =>
+                new(
+                    $"InviteCode.{currencyCodeError.Code}",
+                    $"Contact invite currency code validation error: {currencyCodeError.Message}",
+                    DomainErrorType.Validation);
+
             public static DomainError CodeValidationError(DomainError codeError) =>
                 new DomainError(
                     $"InviteCode.{codeError.Code}",

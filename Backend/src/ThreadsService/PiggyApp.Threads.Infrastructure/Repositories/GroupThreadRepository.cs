@@ -14,6 +14,8 @@ namespace PiggyApp.Threads.Infrastructure.Repositories
                 .Include(gt => gt.Members)
                     .ThenInclude(m => m.Role)
                 .Include(gt => gt.ThreadType)
-                .FirstOrDefaultAsync(gt => gt.Id == id, cancellationToken);
+                .FirstOrDefaultAsync(
+                    gt => gt.Id == id && gt.DeletedAt == null,
+                    cancellationToken);
     }
 }

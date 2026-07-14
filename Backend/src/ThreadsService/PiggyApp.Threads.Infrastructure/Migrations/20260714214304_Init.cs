@@ -112,7 +112,8 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
                     CreatedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
                     RevokedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
                     CreatedByProfileId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    ThreadId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    ThreadId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    CurrencyCode = table.Column<string>(type: "nvarchar(3)", maxLength: 3, nullable: true),
                     ThreadTypeId = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>

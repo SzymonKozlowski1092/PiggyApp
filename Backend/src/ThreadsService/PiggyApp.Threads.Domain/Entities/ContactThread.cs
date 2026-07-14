@@ -64,10 +64,10 @@ namespace PiggyApp.Threads.Domain.Entities
             var creationTime = createdAt ?? DateTimeOffset.UtcNow;
 
             var contactThreadResult = Create(
-                creatorDisplayName, 
-                creatorProfileId, 
-                contactDisplayName, 
-                currencyCode, 
+                creatorDisplayName,
+                creatorProfileId,
+                contactDisplayName,
+                currencyCode,
                 creationTime);
             if (contactThreadResult.IsFailure)
             {
@@ -116,6 +116,16 @@ namespace PiggyApp.Threads.Domain.Entities
             {
                 return DomainResult<ContactThread>.Failure(addUserResult.Error!);
             }
+
+            var profilePairKeyResult = ProfilePairKey.Create(
+                creatorProfileId,
+                contactProfileId);
+            if (profilePairKeyResult.IsFailure)
+            {
+                return DomainResult<ContactThread>.Failure(profilePairKeyResult.Error!);
+            }
+
+            contactThreadResult.Value.ProfilePairKey = profilePairKeyResult.Value!;
 
             return DomainResult<ContactThread>.Success(contactThreadResult.Value!);
         }

@@ -12,7 +12,7 @@ using PiggyApp.Threads.Infrastructure.Persistance;
 namespace PiggyApp.Threads.Infrastructure.Migrations
 {
     [DbContext(typeof(ThreadsDbContext))]
-    [Migration("20260714203215_Init")]
+    [Migration("20260714214304_Init")]
     partial class Init
     {
         /// <inheritdoc />
@@ -43,6 +43,10 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
                     b.Property<Guid>("CreatedByProfileId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("CurrencyCode")
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)");
+
                     b.Property<DateTimeOffset>("ExpiresAt")
                         .HasColumnType("datetimeoffset");
 
@@ -52,7 +56,7 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
                     b.Property<DateTimeOffset?>("RevokedAt")
                         .HasColumnType("datetimeoffset");
 
-                    b.Property<Guid>("ThreadId")
+                    b.Property<Guid?>("ThreadId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("ThreadTypeId")
@@ -288,8 +292,7 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
                     b.HasOne("PiggyApp.Threads.Domain.Entities.Thread", null)
                         .WithMany()
                         .HasForeignKey("ThreadId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("PiggyApp.Threads.Domain.Entities.ThreadType", "ThreadType")
                         .WithMany()

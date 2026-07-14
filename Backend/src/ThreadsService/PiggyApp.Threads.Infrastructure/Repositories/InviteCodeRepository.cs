@@ -33,7 +33,23 @@ namespace PiggyApp.Threads.Infrastructure.Repositories
                     ic.UsesCount < ic.MaxUses,
                     ct);
         }
-            
+
+        public async Task<InviteCode?> GetActiveContactCodeByCreatorIdAsync(
+            Guid creatorId,
+            CancellationToken ct = default,
+            DateTimeOffset? now = null)
+        {
+            var effectiveNow = now ?? DateTimeOffset.UtcNow;
+
+            return await dbContext.InviteCodes
+                .SingleOrDefaultAsync(inviteCode =>
+                    inviteCode.ThreadTypeId == ThreadTypeConstants.ContactId &&
+                    inviteCode.CreatedByProfileId == creatorId &&
+                    inviteCode.RevokedAt == null &&
+                    inviteCode.ExpiresAt > effectiveNow &&
+                    inviteCode.UsesCount < inviteCode.MaxUses,
+                    ct);
+        }
 
         public async Task CreateAsync(InviteCode inviteCode, CancellationToken ct = default) =>
             await dbContext.InviteCodes.AddAsync(inviteCode, ct);

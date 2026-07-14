@@ -1,6 +1,8 @@
 ﻿using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using PiggyApp.Backend.Shared.Application.Behaviors;
+using PiggyApp.Threads.Application.InviteCodes.CreateInviteCode.Strategies;
+using PiggyApp.Threads.Application.InviteCodes.UseInviteCode.Strategies;
 
 namespace PiggyApp.Threads.Application.Extensions
 {
@@ -16,6 +18,10 @@ namespace PiggyApp.Threads.Application.Extensions
             });
             services.AddAutoMapper(cfg => cfg.AddMaps(assembly));
             services.AddValidatorsFromAssembly(assembly);
+            services.AddScoped<IInviteCodeCreationStrategy, GroupInviteCodeCreationStrategy>();
+            services.AddScoped<IInviteCodeCreationStrategy, ContactInviteCodeCreationStrategy>();
+            services.AddScoped<IInviteCodeUsageStrategy, GroupInviteCodeUsageStrategy>();
+            services.AddScoped<IInviteCodeUsageStrategy, ContactInviteCodeUsageStrategy>();
             return services;
         }
     }
