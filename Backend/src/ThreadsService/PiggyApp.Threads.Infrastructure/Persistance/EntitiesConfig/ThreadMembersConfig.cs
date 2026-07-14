@@ -15,12 +15,15 @@ namespace PiggyApp.Threads.Infrastructure.Persistance.EntitiesConfig
             builder.Property(x => x.Id)
                 .ValueGeneratedNever();
 
-            builder.Property(x => x.DisplayName)
-                .HasConversion(
-                    displayName => displayName.Value,
-                    value => ThreadMemberDisplayName.Create(value).Value!)
-                .HasColumnName("DisplayName")
-                .HasMaxLength(ThreadMemberDisplayName.MaxLength)
+            builder.OwnsOne(x => x.DisplayName, displayNameBuilder =>
+            {
+                displayNameBuilder.Property(displayName => displayName.Value)
+                    .HasColumnName(nameof(ThreadMember.DisplayName))
+                    .HasMaxLength(ThreadMemberDisplayName.MaxLength)
+                    .IsRequired();
+            });
+
+            builder.Navigation(x => x.DisplayName)
                 .IsRequired();
 
             builder.Property(x => x.JoinedAt)

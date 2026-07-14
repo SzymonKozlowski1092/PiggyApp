@@ -117,12 +117,6 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
                     b.Property<DateTimeOffset?>("DeletedAt")
                         .HasColumnType("datetimeoffset");
 
-                    b.Property<string>("DisplayName")
-                        .IsRequired()
-                        .HasMaxLength(80)
-                        .HasColumnType("nvarchar(80)")
-                        .HasColumnName("DisplayName");
-
                     b.Property<DateTimeOffset>("JoinedAt")
                         .HasColumnType("datetimeoffset");
 
@@ -323,6 +317,28 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
                         .WithMany("Members")
                         .HasForeignKey("ThreadId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.OwnsOne("PiggyApp.Threads.Domain.ValueObjects.ThreadMemberDisplayName", "DisplayName", b1 =>
+                        {
+                            b1.Property<Guid>("ThreadMemberId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<string>("Value")
+                                .IsRequired()
+                                .HasMaxLength(80)
+                                .HasColumnType("nvarchar(80)")
+                                .HasColumnName("DisplayName");
+
+                            b1.HasKey("ThreadMemberId");
+
+                            b1.ToTable("ThreadMembers");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ThreadMemberId");
+                        });
+
+                    b.Navigation("DisplayName")
                         .IsRequired();
 
                     b.Navigation("Role");
