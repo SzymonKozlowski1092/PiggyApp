@@ -1,5 +1,4 @@
 using PiggyApp.Backend.Shared.Application.Domain.Results;
-using PiggyApp.Threads.Domain.Constants;
 using PiggyApp.Threads.Domain.Errors;
 using PiggyApp.Threads.Domain.ValueObjects;
 
@@ -37,6 +36,9 @@ namespace PiggyApp.Threads.Domain.Entities
         }
 
         public bool IsDeleted() => DeletedAt.HasValue;
+
+        protected abstract DomainResult ValidateAddingMember(int roleId, Guid? profileId);
+        protected abstract DomainResult ValidateDeletingMember(ThreadMember member);
 
         public DomainResult<Thread> AddMember(
             string displayName,
@@ -112,9 +114,6 @@ namespace PiggyApp.Threads.Domain.Entities
 
             return DomainResult<Thread>.Success(this);
         }
-
-        protected abstract DomainResult ValidateAddingMember(int roleId, Guid? profileId);
-        protected abstract DomainResult ValidateDeletingMember(ThreadMember member);
 
         protected DomainResult<Thread> AssignProfileToMember(
             ThreadMember member,

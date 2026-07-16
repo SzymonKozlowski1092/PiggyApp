@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:navigation="clr-namespace:PiggyApp.Mobile.Controls.Navigation"
+             xmlns:threads="clr-namespace:PiggyApp.Mobile.Controls.Threads"
+             x:Class="PiggyApp.Mobile.Views.Threads.ThreadsListPage"
+             Title="{Binding PageTitle}">
+
+    <Grid RowDefinitions="*,Auto"
+          BackgroundColor="{AppThemeBinding Light={StaticResource LightBackgroundColor},
+                                            Dark={StaticResource DarkBackgroundColor}}">
+
+        <Grid Padding="22,20,22,8"
+              RowDefinitions="Auto,1,Auto,*"
+              RowSpacing="14">
+
+            <Label Text="{Binding PageTitle}"
+                   FontSize="24"
+                   FontAttributes="Bold"
+                   HorizontalTextAlignment="Center"
+                   SemanticProperties.HeadingLevel="Level1"
+                   TextColor="{AppThemeBinding Light={StaticResource LightTextColor},
+                                               Dark={StaticResource DarkTextColor}}" />
+
+            <BoxView Grid.Row="1"
+                     HeightRequest="1"
+                     BackgroundColor="{AppThemeBinding Light={StaticResource LightLinesColor},
+                                                       Dark={StaticResource DarkLinesColor}}" />
+
+            <Border Grid.Row="2"
+                    Style="{StaticResource InputBorderStyle}"
+                    HeightRequest="48"
+                    Padding="14,0"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 24"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource LightInputBackgroundColor},
+                                                      Dark={StaticResource DarkInputBackgroundColor}}">
+                <Grid ColumnDefinitions="Auto,*"
+                      ColumnSpacing="8">
+                    <Image Source="search_icon.svg"
+                           WidthRequest="20"
+                           HeightRequest="20"
+                           Aspect="AspectFit"
+                           VerticalOptions="Center" />
+                    <Entry Grid.Column="1"
+                           Text="{Binding SearchPhrase}"
+                           Placeholder="{Binding SearchPlaceholder}"
+                           ReturnType="Search"
+                           ReturnCommand="{Binding SearchCommand}"
+                           ClearButtonVisibility="WhileEditing"
+                           BackgroundColor="Transparent"
+                           TranslationY="3"
+                           Style="{StaticResource FormInputTextStyle}" />
+                </Grid>
+            </Border>
+
+            <Grid Grid.Row="3">
+                <RefreshView Command="{Binding RefreshCommand}"
+                             IsRefreshing="{Binding IsRefreshing}">
+                    <CollectionView x:Name="ThreadsCollectionView"
+                                    ItemsSource="{Binding Threads}"
+                                    SelectionMode="None"
+                                    RemainingItemsThreshold="3"
+                                    RemainingItemsThresholdReachedCommand="{Binding LoadMoreCommand}"
+                                    Scrolled="OnThreadsScrolled">
+                        <CollectionView.ItemsLayout>
+                            <LinearItemsLayout Orientation="Vertical"
+                                               ItemSpacing="8" />
+                        </CollectionView.ItemsLayout>
+
+                        <CollectionView.EmptyView>
+                            <Grid Padding="0,52"
+                                  RowDefinitions="Auto,Auto"
+                                  RowSpacing="8">
+                                <Label Text="{Binding EmptyTitle}"
+                                       FontSize="18"
+                                       FontAttributes="Bold"
+                                       HorizontalTextAlignment="Center"
+                                       TextColor="{AppThemeBinding Light={StaticResource LightTextColor},
+                                                                   Dark={StaticResource DarkTextColor}}" />
+                                <Label Grid.Row="1"
+                                       Text="{Binding EmptyMessage}"
+                                       FontSize="14"
+                                       HorizontalTextAlignment="Center"
+                                       TextColor="{AppThemeBinding Light={StaticResource LightInfoTextColor},
+                                                                   Dark={StaticResource DarkInfoTextColor}}" />
+                            </Grid>
+                        </CollectionView.EmptyView>
+
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <threads:ThreadListItem Initial="{Binding Initial}"
+                                                        TitleText="{Binding Name}" />
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </RefreshView>
+
+                <ActivityIndicator IsRunning="{Binding IsLoading}"
+                                   IsVisible="{Binding IsLoading}"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Start"
+                                   Color="{AppThemeBinding Light={StaticResource LightAccentColor},
+                                                          Dark={StaticResource DarkAccentColor}}" />
+
+                <Button x:Name="NewThreadButton"
+                        Text="+"
+                        FontSize="34"
+                        FontAttributes="None"
+                        HeightRequest="56"
+                        WidthRequest="56"
+                        Margin="0,0,0,8"
+                        Padding="0"
+                        CornerRadius="28"
+                        HorizontalOptions="Center"
+                        VerticalOptions="End"
+                        SemanticProperties.Description="Nowy"
+                        Style="{StaticResource PrimaryButtonStyle}" />
+            </Grid>
+        </Grid>
+
+        <navigation:BottomNavigationBar x:Name="BottomNavigation"
+                                        Grid.Row="1"
+                                        ZIndex="1"
+                                        LeftIcon="navigation_groups.svg"
+                                        LeftLabel="Groups"
+                                        LeftRoute="//ThreadsListPage?threadType=Group"
+                                        CenterIcon="navigation_home.svg"
+                                        CenterLabel="Home"
+                                        CenterRoute="//HomePage"
+                                        RightIcon="navigation_contacts.svg"
+                                        RightLabel="Contacts"
+                                        RightRoute="//ThreadsListPage?threadType=Contact"
+                                        PrimaryColor="{AppThemeBinding Light={StaticResource LightAccentColor},
+                                                                               Dark={StaticResource DarkAccentColor}}"
+                                        SecondaryColor="{AppThemeBinding Light={StaticResource LightLinesColor},
+                                                                                 Dark={StaticResource DarkLinesColor}}" />
+    </Grid>
+</ContentPage>
