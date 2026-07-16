@@ -45,7 +45,10 @@ namespace PiggyApp.Threads.Infrastructure.Persistance.EntitiesConfig
                 .IsRequired();
             builder.HasIndex(x => x.ThreadTypeId);
 
-            builder.HasIndex(x => x.GroupThreadId);
+            builder.Property(x => x.ThreadId)
+                .IsRequired(false);
+
+            builder.HasIndex(x => x.ThreadId);
 
             builder.Property(x => x.CreatedByProfileId)
                 .IsRequired();
@@ -59,7 +62,7 @@ namespace PiggyApp.Threads.Infrastructure.Persistance.EntitiesConfig
 
             builder.HasOne<Domain.Entities.Thread>()
                 .WithMany()
-                .HasForeignKey(x => x.GroupThreadId)
+                .HasForeignKey(x => x.ThreadId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(x => x.ThreadType)

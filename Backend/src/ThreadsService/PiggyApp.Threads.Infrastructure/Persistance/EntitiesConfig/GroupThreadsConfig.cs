@@ -32,9 +32,6 @@ namespace PiggyApp.Threads.Infrastructure.Persistance.EntitiesConfig
                 .HasColumnName(nameof(GroupThread.AvatarUrl))
                 .HasMaxLength(AvatarUrl.MaxLength)
                 .IsRequired(false);
-
-            builder.Navigation(x => x.Members)
-                .UsePropertyAccessMode(PropertyAccessMode.Field);
         }
     }
 }

@@ -11,45 +11,19 @@ namespace PiggyApp.Threads.Infrastructure.Persistance.EntitiesConfig
         {
             builder.ToTable(
                 "ContactThreads",
-                tableBuilder =>
-                {
-                    tableBuilder.Property(thread => thread.Id)
-                        .HasColumnName("ThreadId");
-                    tableBuilder.HasCheckConstraint(
-                        "CK_ContactThreads_DistinctUsers",
-                        $"[{nameof(ContactThread.UserHigherId)}] <> [{nameof(ContactThread.UserLowerId)}]");
-                });
+                tableBuilder => tableBuilder.Property(thread => thread.Id)
+                    .HasColumnName("ThreadId"));
 
-            builder.Property(x => x.UserHigherId)
-                .IsRequired();
-
-            builder.Property(x => x.UserLowerId)
-                .IsRequired();
-
-            builder.OwnsOne(x => x.CustomNameForHigherUser, nameBuilder =>
-            {
-                nameBuilder.Property(name => name.Value)
-                    .HasColumnName(nameof(ContactThread.CustomNameForHigherUser))
-                    .HasMaxLength(ContactName.MaxLength)
-                    .IsRequired(false);
-            });
-
-            builder.Navigation(x => x.CustomNameForHigherUser)
+            builder.Property(x => x.ProfilePairKey)
+                .HasConversion(
+                    profilePairKey => profilePairKey == null ? null : profilePairKey.Value,
+                    value => value == null ? null : ProfilePairKey.Create(value).Value!)
+                .HasMaxLength(ProfilePairKey.Length)
                 .IsRequired(false);
 
-            builder.OwnsOne(x => x.CustomNameForLowerUser, nameBuilder =>
-            {
-                nameBuilder.Property(name => name.Value)
-                    .HasColumnName(nameof(ContactThread.CustomNameForLowerUser))
-                    .HasMaxLength(ContactName.MaxLength)
-                    .IsRequired(false);
-            });
-
-            builder.Navigation(x => x.CustomNameForLowerUser)
-                .IsRequired(false);
-
-            builder.HasIndex(x => new { x.UserHigherId, x.UserLowerId })
-                .IsUnique();
+            builder.HasIndex(x => x.ProfilePairKey)
+                .IsUnique()
+                .HasFilter("[ProfilePairKey] IS NOT NULL");
         }
     }
 }

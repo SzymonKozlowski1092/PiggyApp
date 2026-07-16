@@ -18,7 +18,7 @@ namespace PiggyApp.Threads.Domain.Entities
         public DateTimeOffset? RevokedAt { get; private set; }
 
         public Guid CreatedByProfileId { get; private set; }
-        public Guid? GroupThreadId { get; private set; }
+        public Guid? ThreadId { get; private set; }
         public CurrencyCode? CurrencyCode { get; private set; }
 
         public int ThreadTypeId { get; private set; }
@@ -37,7 +37,7 @@ namespace PiggyApp.Threads.Domain.Entities
             int maxUses,
             int threadTypeId,
             Guid createdByProfileId,
-            Guid? groupThreadId,
+            Guid? threadId,
             CurrencyCode? currencyCode)
         {
             Id = Guid.NewGuid();
@@ -47,7 +47,7 @@ namespace PiggyApp.Threads.Domain.Entities
             MaxUses = maxUses;
             ThreadTypeId = threadTypeId;
             CreatedByProfileId = createdByProfileId;
-            GroupThreadId = groupThreadId;
+            ThreadId = threadId;
             CurrencyCode = currencyCode;
         }
 
@@ -61,7 +61,7 @@ namespace PiggyApp.Threads.Domain.Entities
             if (groupThreadId == Guid.Empty)
             {
                 return DomainResult<InviteCode>.Failure(
-                    DomainErrors.InviteCode.GroupThreadIdRequired());
+                    DomainErrors.InviteCode.ThreadIdRequired());
             }
 
             return Create(
@@ -99,7 +99,7 @@ namespace PiggyApp.Threads.Domain.Entities
         }
 
         private static DomainResult<InviteCode> Create(
-            Guid? groupThreadId,
+            Guid? threadId,
             int threadTypeId,
             Guid createdByProfileId,
             int maxUses,
@@ -120,17 +120,12 @@ namespace PiggyApp.Threads.Domain.Entities
             }
 
             var createdAt = now ?? DateTimeOffset.UtcNow;
-            if (createdAt == default)
-            {
-                return DomainResult<InviteCode>.Failure(
-                    DomainErrors.InviteCode.CreatedAtRequired());
-            }
 
             if (expiresAt <= createdAt)
             {
                 return DomainResult<InviteCode>.Failure(
                     DomainErrors.InviteCode.ExpirationDateMustBeInFuture());
-            }
+            }   
 
             return DomainResult<InviteCode>.Success(
                 new InviteCode(
@@ -139,7 +134,7 @@ namespace PiggyApp.Threads.Domain.Entities
                     maxUses,
                     threadTypeId,
                     createdByProfileId,
-                    groupThreadId,
+                    threadId,
                     currencyCode));
         }
 
@@ -161,7 +156,11 @@ namespace PiggyApp.Threads.Domain.Entities
             UsesCount++;
             if (HasReachedUsageLimit())
             {
-                RevokedAt = useTime;
+                var revokeResult = Revoke(usedAt);
+                if (revokeResult.IsFailure)
+                {
+                    return DomainResult<InviteCode>.Failure(revokeResult.Error!);
+                }
             }
 
             return DomainResult<InviteCode>.Success(this);

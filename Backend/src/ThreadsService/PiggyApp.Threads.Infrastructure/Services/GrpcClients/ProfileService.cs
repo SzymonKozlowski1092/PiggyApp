@@ -15,7 +15,7 @@ namespace PiggyApp.Threads.Infrastructure.Services.GrpcClients
         ILogger<ProfileService> logger,
         IUserContext userContext) : IProfileService
     {
-        public async Task<ApplicationResult<ProfilePreviewResponse>> GetProfileByUserId(string userId, CancellationToken ct = default)
+        public async Task<ApplicationResult<ProfilePreviewResponse>> GetProfileByUserIdAsync(string userId, CancellationToken ct = default)
         {
             try
             {

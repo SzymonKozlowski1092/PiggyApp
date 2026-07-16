@@ -12,10 +12,10 @@ namespace PiggyApp.Threads.Domain.Errors
                     "Invite code is required.",
                     DomainErrorType.Validation);
 
-            public static DomainError GroupThreadIdRequired() =>
+            public static DomainError ThreadIdRequired() =>
                 new DomainError(
-                    "InviteCode.GroupThreadIdRequired",
-                    "Group thread ID is required.",
+                    "InviteCode.ThreadIdRequired",
+                    "Thread ID is required.",
                     DomainErrorType.Validation);
 
             public static DomainError CreatedByProfileIdRequired() => 

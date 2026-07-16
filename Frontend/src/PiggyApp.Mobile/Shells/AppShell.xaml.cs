@@ -1,7 +1,6 @@
 ﻿using PiggyApp.Mobile.Views.Auth.Registration;
-using PiggyApp.Mobile.Views.Contacts;
-using PiggyApp.Mobile.Views.Groups;
 using PiggyApp.Mobile.Views.Home;
+using PiggyApp.Mobile.Views.Threads;
 
 namespace PiggyApp.Mobile
 {
@@ -15,8 +14,7 @@ namespace PiggyApp.Mobile
             Routing.RegisterRoute(nameof(HomePage), typeof(HomePage));
             Routing.RegisterRoute(nameof(CreatePersonPage), typeof(CreatePersonPage));
             Routing.RegisterRoute(nameof(CreateProfilePage), typeof(CreateProfilePage));
-            Routing.RegisterRoute(nameof(GroupsListPage), typeof(GroupsListPage));
-            Routing.RegisterRoute(nameof(ContactsListPage), typeof(ContactsListPage));
+            Routing.RegisterRoute(nameof(ThreadsListPage), typeof(ThreadsListPage));
         }
     }
 }

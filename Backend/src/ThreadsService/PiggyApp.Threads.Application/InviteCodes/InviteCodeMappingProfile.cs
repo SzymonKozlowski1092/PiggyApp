@@ -1,5 +1,5 @@
-﻿using AutoMapper;
-using PiggyApp.Threads.Application.InviteCodes.Dtos.Responses;
+using AutoMapper;
+using PiggyApp.Threads.Application.InviteCodes.Dtos;
 using PiggyApp.Threads.Domain.Entities;
 
 namespace PiggyApp.Threads.Application.InviteCodes
@@ -9,10 +9,15 @@ namespace PiggyApp.Threads.Application.InviteCodes
         public InviteCodeMappingProfile()
         {
             CreateMap<InviteCode, InviteCodeResponseDto>()
-                .ForMember(destination => destination.Code, options => options.MapFrom(source => source.Code.Value))
+                .ForMember(
+                    destination => destination.Code,
+                    options => options.MapFrom(source => source.Code.Value))
                 .ForMember(
                     destination => destination.CurrencyCode,
-                    options => options.MapFrom(source => source.CurrencyCode == null ? null : source.CurrencyCode.Value));
+                    options => options.MapFrom(source =>
+                        source.CurrencyCode == null
+                            ? null
+                            : source.CurrencyCode.Value));
         }
     }
 }

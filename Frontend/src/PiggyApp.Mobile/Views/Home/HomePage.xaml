@@ -25,13 +25,13 @@
         <navigation:BottomNavigationBar Grid.Row="1"
                                         LeftIcon="navigation_groups.svg"
                                         LeftLabel="Groups"
-                                        LeftRoute="//GroupsListPage"
+                                        LeftRoute="//ThreadsListPage?threadType=Group"
                                         CenterIcon="navigation_home.svg"
                                         CenterLabel="Home"
                                         CenterRoute="//HomePage"
                                         RightIcon="navigation_contacts.svg"
                                         RightLabel="Contacts"
-                                        RightRoute="//ContactsListPage"
+                                        RightRoute="//ThreadsListPage?threadType=Contact"
                                         PrimaryColor="{AppThemeBinding Light={StaticResource LightAccentColor},
                                                                                Dark={StaticResource DarkAccentColor}}"
                                         SecondaryColor="{AppThemeBinding Light={StaticResource LightInfoTextColor},

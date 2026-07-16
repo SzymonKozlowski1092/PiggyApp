@@ -4,24 +4,25 @@
              x:Class="PiggyApp.Mobile.Controls.Threads.ThreadListItem"
              x:Name="Root">
 
-    <Border Style="{StaticResource PanelBorderStyle}">
+    <Border Style="{StaticResource PanelBorderStyle}"
+            MinimumHeightRequest="82">
         <Border.GestureRecognizers>
             <TapGestureRecognizer Command="{Binding TapCommand, Source={x:Reference Root}}"
                                   CommandParameter="{Binding TapCommandParameter, Source={x:Reference Root}}" />
         </Border.GestureRecognizers>
 
-        <Grid ColumnDefinitions="48,*"
-              ColumnSpacing="12">
-            <Border HeightRequest="48"
-                    WidthRequest="48"
+        <Grid ColumnDefinitions="56,*"
+              ColumnSpacing="14">
+            <Border HeightRequest="56"
+                    WidthRequest="56"
                     StrokeThickness="0"
                     BackgroundColor="{AppThemeBinding Light={StaticResource LightAccentColorTransparent},
                                                       Dark={StaticResource DarkAccentColorTransparent}}">
                 <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="24" />
+                    <RoundRectangle CornerRadius="28" />
                 </Border.StrokeShape>
                 <Label Text="{Binding Initial, Source={x:Reference Root}}"
-                       FontSize="18"
+                       FontSize="20"
                        FontAttributes="Bold"
                        HorizontalTextAlignment="Center"
                        VerticalTextAlignment="Center"
@@ -29,30 +30,16 @@
                                                    Dark={StaticResource DarkAccentColor}}" />
             </Border>
 
-            <VerticalStackLayout Grid.Column="1"
-                                 Spacing="4"
-                                 VerticalOptions="Center">
-                <Label Text="{Binding TitleText, Source={x:Reference Root}}"
-                       FontSize="16"
-                       FontAttributes="Bold"
-                       LineBreakMode="TailTruncation"
-                       TextColor="{AppThemeBinding Light={StaticResource LightTextColor},
-                                                   Dark={StaticResource DarkTextColor}}" />
-
-                <HorizontalStackLayout Spacing="8">
-                    <Label Text="{Binding PrimaryMetaText, Source={x:Reference Root}}"
-                           FontSize="13"
-                           FontAttributes="Bold"
-                           TextColor="{AppThemeBinding Light={StaticResource LightAccentColor},
-                                                       Dark={StaticResource DarkAccentColor}}" />
-                    <Label Text="{Binding SecondaryMetaText, Source={x:Reference Root}}"
-                           FontSize="13"
-                           IsVisible="{Binding HasSecondaryMetaText, Source={x:Reference Root}}"
-                           LineBreakMode="TailTruncation"
-                           TextColor="{AppThemeBinding Light={StaticResource LightInfoTextColor},
-                                                       Dark={StaticResource DarkInfoTextColor}}" />
-                </HorizontalStackLayout>
-            </VerticalStackLayout>
+            <Label Grid.Column="1"
+                   Text="{Binding TitleText, Source={x:Reference Root}}"
+                   FontSize="16"
+                   FontAttributes="Bold"
+                   LineBreakMode="TailTruncation"
+                   MaxLines="2"
+                   HorizontalTextAlignment="Center"
+                   VerticalTextAlignment="Center"
+                   TextColor="{AppThemeBinding Light={StaticResource LightTextColor},
+                                               Dark={StaticResource DarkTextColor}}" />
         </Grid>
     </Border>
 </ContentView>

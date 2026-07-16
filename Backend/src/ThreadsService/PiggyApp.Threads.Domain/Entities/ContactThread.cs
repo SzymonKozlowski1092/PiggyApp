@@ -7,40 +7,28 @@ namespace PiggyApp.Threads.Domain.Entities
 {
     public sealed class ContactThread : Thread
     {
-        public Guid UserHigherId { get; private set; }
-        public Guid UserLowerId { get; private set; }
-        public ContactName? CustomNameForHigherUser { get; private set; }
-        public ContactName? CustomNameForLowerUser { get; private set; }
+        public ProfilePairKey? ProfilePairKey { get; private set; }
 
         private ContactThread() { }
 
         private ContactThread(
-            Guid userHigherId,
-            Guid userLowerId,
             CurrencyCode currencyCode,
             DateTimeOffset createdAt)
-            : base(currencyCode, ThreadTypeConstants.ContactId, createdAt)
-        {
-            UserHigherId = userHigherId;
-            UserLowerId = userLowerId;
-        }
+            : base(currencyCode, ThreadTypeConstants.ContactId, createdAt) { }
 
-        public static DomainResult<ContactThread> Create(
-            Guid firstUserId,
-            Guid secondUserId,
+        public bool HasPlaceholderMember() => Members.Any(member => member.IsPlaceholder());
+
+        private static DomainResult<ContactThread> Create(
+            string creatorDisplayName,
+            Guid creatorProfileId,
+            string contactDisplayName,
             string currencyCode,
             DateTimeOffset? createdAt = null)
         {
-            if (firstUserId == Guid.Empty || secondUserId == Guid.Empty)
+            if (creatorProfileId == Guid.Empty)
             {
                 return DomainResult<ContactThread>.Failure(
-                    DomainErrors.ContactThread.UserIdRequired());
-            }
-
-            if (firstUserId == secondUserId)
-            {
-                return DomainResult<ContactThread>.Failure(
-                    DomainErrors.ContactThread.UsersMustBeDifferent());
+                    DomainErrors.ContactThread.CreatorProfileIdRequired());
             }
 
             var currencyCodeResult = CurrencyCode.Create(currencyCode);
@@ -50,98 +38,210 @@ namespace PiggyApp.Threads.Domain.Entities
                     DomainErrors.Thread.CurrencyCodeValidationError(currencyCodeResult.Error!));
             }
 
-            var (higherId, lowerId) = OrderUserIds(firstUserId, secondUserId);
+            var creationTime = createdAt ?? DateTimeOffset.UtcNow;
+            var contactThread = new ContactThread(currencyCodeResult.Value!, creationTime);
 
-            return DomainResult<ContactThread>.Success(
-                new ContactThread(
-                    higherId,
-                    lowerId,
-                    currencyCodeResult.Value!,
-                    createdAt ?? DateTimeOffset.UtcNow));
+            var addCreatorResult = contactThread.AddMember(
+                creatorDisplayName,
+                ThreadMemberRoleConstants.OwnerId,
+                creatorProfileId,
+                creationTime);
+            if (addCreatorResult.IsFailure)
+            {
+                return DomainResult<ContactThread>.Failure(addCreatorResult.Error!);
+            }
+
+            return DomainResult<ContactThread>.Success(contactThread);
         }
 
-        public static (Guid HigherId, Guid LowerId) OrderUserIds(Guid firstUserId, Guid secondUserId) =>
-            firstUserId.CompareTo(secondUserId) > 0
-                ? (firstUserId, secondUserId)
-                : (secondUserId, firstUserId);
-
-        public bool ContainsUser(Guid userId) =>
-            UserHigherId == userId || UserLowerId == userId;
-
-        public DomainResult<Guid> GetOtherUserId(Guid userId)
+        public static DomainResult<ContactThread> CreateWithPlaceholderMember(
+            string creatorDisplayName,
+            Guid creatorProfileId,
+            string contactDisplayName,
+            string currencyCode,
+            DateTimeOffset? createdAt = null)
         {
-            if (userId == UserHigherId)
+            var creationTime = createdAt ?? DateTimeOffset.UtcNow;
+
+            var contactThreadResult = Create(
+                creatorDisplayName,
+                creatorProfileId,
+                contactDisplayName,
+                currencyCode,
+                creationTime);
+            if (contactThreadResult.IsFailure)
             {
-                return DomainResult<Guid>.Success(UserLowerId);
+                return DomainResult<ContactThread>.Failure(contactThreadResult.Error!);
             }
 
-            if (userId == UserLowerId)
+            var addPlaceholderResult = contactThreadResult.Value!.AddMember(
+                contactDisplayName,
+                ThreadMemberRoleConstants.OwnerId,
+                joinedAt: creationTime);
+            if (addPlaceholderResult.IsFailure)
             {
-                return DomainResult<Guid>.Success(UserHigherId);
+                return DomainResult<ContactThread>.Failure(addPlaceholderResult.Error!);
             }
 
-            return DomainResult<Guid>.Failure(
-                DomainErrors.ContactThread.UserIsNotParticipant(userId));
+            return DomainResult<ContactThread>.Success(contactThreadResult.Value!);
         }
 
-        public DomainResult<ContactName?> GetCustomNameFor(Guid userId)
+        public static DomainResult<ContactThread> CreateWithUserMember(
+            string creatorDisplayName,
+            Guid creatorProfileId,
+            string contactDisplayName,
+            Guid contactProfileId,
+            string currencyCode,
+            DateTimeOffset? createdAt = null)
         {
-            if (userId == UserHigherId)
+            var creationTime = createdAt ?? DateTimeOffset.UtcNow;
+
+            var contactThreadResult = Create(
+                creatorDisplayName,
+                creatorProfileId,
+                contactDisplayName,
+                currencyCode,
+                creationTime);
+            if (contactThreadResult.IsFailure)
             {
-                return DomainResult<ContactName?>.Success(CustomNameForHigherUser);
+                return DomainResult<ContactThread>.Failure(contactThreadResult.Error!);
             }
 
-            if (userId == UserLowerId)
+            var addUserResult = contactThreadResult.Value!.AddMember(
+                contactDisplayName,
+                ThreadMemberRoleConstants.OwnerId,
+                contactProfileId,
+                joinedAt: creationTime);
+            if (addUserResult.IsFailure)
             {
-                return DomainResult<ContactName?>.Success(CustomNameForLowerUser);
+                return DomainResult<ContactThread>.Failure(addUserResult.Error!);
             }
 
-            return DomainResult<ContactName?>.Failure(
-                DomainErrors.ContactThread.UserIsNotParticipant(userId));
+            var profilePairKeyResult = ProfilePairKey.Create(
+                creatorProfileId,
+                contactProfileId);
+            if (profilePairKeyResult.IsFailure)
+            {
+                return DomainResult<ContactThread>.Failure(profilePairKeyResult.Error!);
+            }
+
+            contactThreadResult.Value.ProfilePairKey = profilePairKeyResult.Value!;
+
+            return DomainResult<ContactThread>.Success(contactThreadResult.Value!);
         }
 
-        public DomainResult<ContactThread> ChangeCustomName(
-            Guid userId,
-            string? customName,
+        public DomainResult<ContactThread> ClaimPlaceholderMember(
+            Guid profileId,
+            DateTimeOffset? joinedAt = null)
+        {
+            var placeholderMember = Members.SingleOrDefault(member => member.IsPlaceholder());
+            if (placeholderMember is null)
+            {
+                return DomainResult<ContactThread>.Failure(
+                    DomainErrors.ContactThread.PlaceholderMemberNotFound());
+            }
+
+            var assignProfileResult = AssignProfileToMember(placeholderMember, profileId, joinedAt);
+            if (assignProfileResult.IsFailure)
+            {
+                return DomainResult<ContactThread>.Failure(assignProfileResult.Error!);
+            }
+
+            var profileIds = Members
+                .Where(member => member.ProfileId.HasValue && member.DeletedAt == null)
+                .Select(member => member.ProfileId!.Value)
+                .ToArray();
+
+            if (profileIds.Length != 2)
+            {
+                return DomainResult<ContactThread>.Failure(
+                    DomainErrors.ContactThread.RequiresTwoProfileMembers());
+            }
+
+            var profilePairKeyResult =
+                ProfilePairKey.Create(
+                profileIds[0],
+                profileIds[1]);
+            if (profilePairKeyResult.IsFailure)
+            {
+                return DomainResult<ContactThread>.Failure(profilePairKeyResult.Error!);
+            }
+
+            ProfilePairKey = profilePairKeyResult.Value!;
+
+            return DomainResult<ContactThread>.Success(this);
+        }
+
+        public DomainResult<ThreadMember> GetMember(Guid profileId)
+        {
+            var member = Members.SingleOrDefault(item =>
+                item.ProfileId == profileId &&
+                item.LeftAt is null &&
+                item.DeletedAt is null);
+
+            return member is null
+                ? DomainResult<ThreadMember>.Failure(DomainErrors.ContactThread.ProfileIsNotMember(profileId))
+                : DomainResult<ThreadMember>.Success(member);
+        }
+
+        public DomainResult<ThreadMember> GetOtherMember(Guid profileId)
+        {
+            var currentMemberResult = GetMember(profileId);
+            if (currentMemberResult.IsFailure)
+            {
+                return DomainResult<ThreadMember>.Failure(currentMemberResult.Error!);
+            }
+
+            var otherMember = Members.SingleOrDefault(item =>
+                item.Id != currentMemberResult.Value!.Id &&
+                item.LeftAt is null &&
+                item.DeletedAt is null);
+
+            return otherMember is null
+                ? DomainResult<ThreadMember>.Failure(DomainErrors.ContactThread.OtherMemberNotFound())
+                : DomainResult<ThreadMember>.Success(otherMember);
+        }
+
+        public DomainResult<ContactThread> ChangeContactNameFor(
+            Guid profileId,
+            string displayName,
             DateTimeOffset? updatedAt = null)
         {
-            if (IsDeleted())
+            var otherMemberResult = GetOtherMember(profileId);
+            if (otherMemberResult.IsFailure)
             {
-                return DomainResult<ContactThread>.Failure(
-                    DomainErrors.Thread.DeletedThreadCannotBeModified());
+                return DomainResult<ContactThread>.Failure(otherMemberResult.Error!);
             }
 
-            if (!ContainsUser(userId))
+            var changeNameResult = otherMemberResult.Value!.ChangeDisplayName(displayName);
+            if (changeNameResult.IsFailure)
             {
-                return DomainResult<ContactThread>.Failure(
-                    DomainErrors.ContactThread.UserIsNotParticipant(userId));
-            }
-
-            ContactName? name = null;
-            if (customName is not null)
-            {
-                var nameResult = ContactName.Create(customName);
-                if (nameResult.IsFailure)
-                {
-                    return DomainResult<ContactThread>.Failure(
-                        DomainErrors.ContactThread.NameValidationError(nameResult.Error!));
-                }
-
-                name = nameResult.Value;
-            }
-
-            if (userId == UserHigherId)
-            {
-                CustomNameForHigherUser = name;
-            }
-            else
-            {
-                CustomNameForLowerUser = name;
+                return DomainResult<ContactThread>.Failure(changeNameResult.Error!);
             }
 
             Touch(updatedAt);
 
             return DomainResult<ContactThread>.Success(this);
         }
+
+        protected override DomainResult ValidateAddingMember(int roleId, Guid? profileId)
+        {
+            if (Members.Count >= 2)
+            {
+                return DomainResult.Failure(
+                    DomainErrors.ContactThread.MemberLimitReached());
+            }
+
+            if (roleId != ThreadMemberRoleConstants.OwnerId)
+            {
+                return DomainResult.Failure(
+                    DomainErrors.ContactThread.InvalidMemberRole());
+            }
+
+            return DomainResult.Success();
+        }
+
+        protected override DomainResult ValidateDeletingMember(ThreadMember member) =>
+            DomainResult.Failure(DomainErrors.ContactThread.MemberCannotBeDeleted());
     }
 }
