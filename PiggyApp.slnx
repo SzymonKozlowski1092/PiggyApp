@@ -4,6 +4,12 @@
     <Project Path="Backend/src/PiggyApp.AppHost/PiggyApp.AppHost.csproj" Id="c22b730f-52dc-4ae4-a4fa-957f21e6b8f6" />
     <Project Path="Backend/src/PiggyApp.ServiceDefaults/PiggyApp.ServiceDefaults.csproj" />
   </Folder>
+  <Folder Name="/Backend/src/ExpensesService/">
+    <Project Path="Backend/src/ExpensesService/PiggyApp.Expenses.Api/PiggyApp.Expenses.Api.csproj" />
+    <Project Path="Backend/src/ExpensesService/PiggyApp.Expenses.Application/PiggyApp.Expenses.Application.csproj" Id="d09d6f90-05ee-4eed-a98b-4427884a45b7" />
+    <Project Path="Backend/src/ExpensesService/PiggyApp.Expenses.Domain/PiggyApp.Expenses.Domain.csproj" Id="304caade-e67a-4e6b-9b5b-6474c2ecf095" />
+    <Project Path="Backend/src/ExpensesService/PiggyApp.Expenses.Infrastructure/PiggyApp.Expenses.Infrastructure.csproj" Id="51a57153-2472-4aab-b058-a1af7e429916" />
+  </Folder>
   <Folder Name="/Backend/src/IdentityService/">
     <Project Path="Backend/src/IdentityService/PiggyApp.Identity.API/PiggyApp.Identity.API.csproj" />
     <Project Path="Backend/src/IdentityService/PiggyApp.Identity.Application/PiggyApp.Identity.Application.csproj" />
