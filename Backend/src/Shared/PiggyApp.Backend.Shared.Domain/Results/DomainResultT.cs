@@ -1,6 +1,6 @@
-﻿using PiggyApp.Backend.Shared.Application.Domain.Results.Errors;
+﻿using PiggyApp.Backend.Shared.Domain.Results.Errors;
 
-namespace PiggyApp.Backend.Shared.Application.Domain.Results
+namespace PiggyApp.Backend.Shared.Domain.Results
 {
     public class DomainResult<T> : DomainResult
     {

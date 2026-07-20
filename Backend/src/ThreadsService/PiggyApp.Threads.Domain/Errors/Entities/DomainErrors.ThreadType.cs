@@ -1,4 +1,4 @@
-﻿using PiggyApp.Backend.Shared.Application.Domain.Results.Errors;
+﻿using PiggyApp.Backend.Shared.Domain.Results.Errors;
 using System.Xml.Linq;
 
 namespace PiggyApp.Threads.Domain.Errors

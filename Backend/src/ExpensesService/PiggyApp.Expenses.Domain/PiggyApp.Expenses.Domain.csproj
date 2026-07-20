@@ -10,8 +10,4 @@
     <ProjectReference Include="..\..\Shared\PiggyApp.Backend.Shared.Domain\PiggyApp.Backend.Shared.Domain.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Entities\" />
-  </ItemGroup>
-
 </Project>

@@ -1,5 +1,5 @@
-﻿using PiggyApp.Backend.Shared.Application.Domain.Results;
-using PiggyApp.Backend.Shared.Application.Domain.Results.Errors;
+﻿using PiggyApp.Backend.Shared.Domain.Results;
+using PiggyApp.Backend.Shared.Domain.Results.Errors;
 using PiggyApp.Backend.Shared.Application.Results.Errors;
 using PiggyApp.Backend.Shared.Application.Results.Errors.Abstractions;
 

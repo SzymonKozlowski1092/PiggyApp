@@ -1,6 +1,6 @@
-using PiggyApp.Backend.Shared.Application.Domain.Results.Errors;
+﻿using PiggyApp.Backend.Shared.Domain.Results.Errors;
 
-namespace PiggyApp.Threads.Domain.Errors
+namespace PiggyApp.Backend.Shared.Domain.Errors
 {
     internal static partial class DomainErrors
     {

@@ -1,7 +1,7 @@
-using PiggyApp.Backend.Shared.Application.Domain.Results;
-using PiggyApp.Threads.Domain.Errors;
+using PiggyApp.Backend.Shared.Domain.Errors;
+using PiggyApp.Backend.Shared.Domain.Results;
 
-namespace PiggyApp.Threads.Domain.ValueObjects
+namespace PiggyApp.Backend.Shared.Domain.ValueObjects
 {
     public sealed record CurrencyCode
     {
