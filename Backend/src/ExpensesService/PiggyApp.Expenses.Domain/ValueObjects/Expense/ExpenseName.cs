@@ -1,11 +1,11 @@
 ﻿using PiggyApp.Backend.Shared.Domain.Results;
 using PiggyApp.Expenses.Domain.Errors;
 
-namespace PiggyApp.Expenses.Domain.ValueObjects
+namespace PiggyApp.Expenses.Domain.ValueObjects.Expense
 {
     public sealed class ExpenseName
     {
-        public const int MaxLength = 100;
+        public const int MaxLength = 200;
 
         public string Value { get; private set; } = string.Empty;
 

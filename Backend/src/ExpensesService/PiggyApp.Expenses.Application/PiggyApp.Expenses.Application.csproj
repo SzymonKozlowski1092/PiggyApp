@@ -19,4 +19,8 @@
     <ProjectReference Include="..\PiggyApp.Expenses.Domain\PiggyApp.Expenses.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="ExpensePayers\Dtos\" />
+  </ItemGroup>
+
 </Project>
