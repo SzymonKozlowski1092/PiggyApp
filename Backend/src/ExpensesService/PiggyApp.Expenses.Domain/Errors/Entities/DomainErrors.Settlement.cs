@@ -2,7 +2,7 @@
 
 namespace PiggyApp.Expenses.Domain.Errors
 {
-    public static partial class DomainErrors
+    internal static partial class DomainErrors
     {
         public static class Settlement
         {

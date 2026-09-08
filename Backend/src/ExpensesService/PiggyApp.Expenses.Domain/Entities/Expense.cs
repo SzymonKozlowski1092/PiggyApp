@@ -1,7 +1,9 @@
 ﻿using PiggyApp.Backend.Shared.Domain.ValueObjects;
 using PiggyApp.Backend.Shared.Domain.Results;
 using PiggyApp.Expenses.Domain.Errors;
+using PiggyApp.Expenses.Domain.Models.ExpenseItemAllocations.Splits;
 using PiggyApp.Expenses.Domain.ValueObjects.Expense;
+using PiggyApp.Expenses.Domain.ValueObjects.ExpenseItemAllocations;
 
 namespace PiggyApp.Expenses.Domain.Entities
 {
@@ -138,17 +140,18 @@ namespace PiggyApp.Expenses.Domain.Entities
             return DomainResult.Success();
         }
 
-
         public DomainResult AddItem(
             string name,
             decimal unitCostOriginalCurrency,
             decimal quantity,
-            decimal fxRateOriginalToThread,
-            int splitMethodId,
+            SplitDefinition split,
+            AllocationPrecision allocationPrecision,
             int? position = 0,
             DateTimeOffset? addedAt = null)
         {
-            var createItemResult = ExpenseItem.Create(Id, name, unitCostOriginalCurrency, quantity, FxRateOriginalToThread, splitMethodId, position);
+            var createItemResult = ExpenseItem.Create(
+                Id, name, unitCostOriginalCurrency, quantity, FxRateOriginalToThread,
+                split, allocationPrecision, position);
             if(createItemResult.IsFailure)
                 return DomainResult.Failure(createItemResult.Error!);
 

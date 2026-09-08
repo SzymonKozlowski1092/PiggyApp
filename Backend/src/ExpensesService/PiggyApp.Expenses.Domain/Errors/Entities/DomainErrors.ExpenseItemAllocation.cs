@@ -10,6 +10,8 @@ namespace PiggyApp.Expenses.Domain.Errors
                 new DomainError("ExpenseItemAllocation.ExpenseItemIdRequired", "Expense item id is required.");
             public static DomainError ThreadMemberIdRequired() =>
                 new DomainError("ExpenseItemAllocation.ThreadMemberIdRequired", "Thread member id is required.");
+            public static DomainError AmountsMustBePositive() =>
+                new DomainError("ExpenseItemAllocation.AmountsMustBePositive", "Allocation amounts in both currencies must be greater than zero.");
         }
     }
 }
