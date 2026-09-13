@@ -29,9 +29,9 @@ namespace PiggyApp.Expenses.Domain.Models.ExpenseItemAllocations
                 return DomainResult<AllocationContext>.Failure(DomainErrors.Allocation.PrecisionRequired());
 
             var roundedOriginal = decimal.Round(
-                totalOriginalCurrency, precision.OriginalCurrencyScale, precision.RoundingMode);
+                totalOriginalCurrency, precision.OriginalCurrencyScale, AllocationPrecision.RoundingMode);
             var roundedThread = decimal.Round(
-                totalThreadCurrency, precision.ThreadCurrencyScale, precision.RoundingMode);
+                totalThreadCurrency, precision.ThreadCurrencyScale, AllocationPrecision.RoundingMode);
 
             if (roundedOriginal <= 0m || roundedThread <= 0m)
                 return DomainResult<AllocationContext>.Failure(DomainErrors.Allocation.InvalidTotals());

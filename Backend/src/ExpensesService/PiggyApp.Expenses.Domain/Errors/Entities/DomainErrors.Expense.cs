@@ -6,6 +6,21 @@ namespace PiggyApp.Expenses.Domain.Errors
     {
         internal static class Expense 
         {
+            public static DomainError OriginalCurrencyRequired() =>
+                new("Expense.OriginalCurrencyRequired",
+                    "The original currency snapshot is required.",
+                    DomainErrorType.Validation);
+
+            public static DomainError ThreadCurrencyRequired() =>
+                new("Expense.ThreadCurrencyRequired",
+                    "The thread currency snapshot is required.",
+                    DomainErrorType.Validation);
+
+            public static DomainError InconsistentCurrencyPrecision() =>
+                new("Expense.InconsistentCurrencyPrecision",
+                    "The same currency must have the same precision in both expense snapshots.",
+                    DomainErrorType.Validation);
+
             public static DomainError InvalidFxRate() =>
                 new("Expense.InvalidFxRate",
                     "The FX rate must be greater than 0.");

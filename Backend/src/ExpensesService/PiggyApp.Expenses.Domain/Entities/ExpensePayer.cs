@@ -21,7 +21,7 @@ namespace PiggyApp.Expenses.Domain.Entities
             AmountPaidThreadCurrency = amountPaidOriginalCurrency * fxRateOriginalToThread;
         }
 
-        public static DomainResult<ExpensePayer> Create(Guid expenseId, Guid threadMemberId, decimal amountPaidOriginalCurrency, decimal fxRateOriginalToThread)
+        internal static DomainResult<ExpensePayer> Create(Guid expenseId, Guid threadMemberId, decimal amountPaidOriginalCurrency, decimal fxRateOriginalToThread)
         {
             if (expenseId == default)
                 return DomainResult<ExpensePayer>.Failure(DomainErrors.ExpensePayer.ExpenseIdRequired());

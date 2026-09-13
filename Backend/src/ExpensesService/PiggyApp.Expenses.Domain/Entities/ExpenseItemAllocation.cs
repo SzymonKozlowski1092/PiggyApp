@@ -61,43 +61,23 @@ namespace PiggyApp.Expenses.Domain.Entities
                 allocation.AmountOwedThreadCurrency));
         }
 
-        public static DomainResult<IReadOnlyList<ExpenseItemAllocation>> CreateAllocations(
+        internal static DomainResult<IReadOnlyList<ExpenseItemAllocation>> CreateAllocations(
             Guid expenseItemId,
             AllocationContext context,
             SplitDefinition split)
         {
-            if (expenseItemId == Guid.Empty)
-                return DomainResult<IReadOnlyList<ExpenseItemAllocation>>.Failure(
-                    DomainErrors.ExpenseItemAllocation.ExpenseItemIdRequired());
+            var validationResult = ValidateAndGetMemberIds(expenseItemId, context, split);
+            if (validationResult.IsFailure)
+                return DomainResult<IReadOnlyList<ExpenseItemAllocation>>.Failure(validationResult.Error!);
 
-            if (context is null)
-                return DomainResult<IReadOnlyList<ExpenseItemAllocation>>.Failure(
-                    DomainErrors.Allocation.ContextRequired());
-
-            if (split is null)
-                return DomainResult<IReadOnlyList<ExpenseItemAllocation>>.Failure(
-                    DomainErrors.Allocation.SplitRequired());
-
-            var memberIds = split.GetThreadMemberIds().ToArray();
-            if (memberIds.Length == 0)
-                return DomainResult<IReadOnlyList<ExpenseItemAllocation>>.Failure(
-                    DomainErrors.Allocation.MembersRequired());
-
-            if (memberIds.Contains(Guid.Empty))
-                return DomainResult<IReadOnlyList<ExpenseItemAllocation>>.Failure(
-                    DomainErrors.ExpenseItemAllocation.ThreadMemberIdRequired());
-
-            var remainingMembers = memberIds.ToHashSet();
-            if (remainingMembers.Count != memberIds.Length)
-                return DomainResult<IReadOnlyList<ExpenseItemAllocation>>.Failure(
-                    DomainErrors.Allocation.DuplicateMembers());
+            var remainingMembers = validationResult.Value!;
 
             var calculateResult = AllocationCalculatorDispatcher.Calculate(context, split);
             if (calculateResult.IsFailure)
                 return DomainResult<IReadOnlyList<ExpenseItemAllocation>>.Failure(calculateResult.Error!);
 
             var calculated = calculateResult.Value!;
-            if (calculated.Count != memberIds.Length)
+            if (calculated.Count != remainingMembers.Count)
                 return DomainResult<IReadOnlyList<ExpenseItemAllocation>>.Failure(
                     DomainErrors.Allocation.InvalidCalculatedMembers());
 
@@ -130,6 +110,40 @@ namespace PiggyApp.Expenses.Domain.Entities
             }
 
             return DomainResult<IReadOnlyList<ExpenseItemAllocation>>.Success(allocations.AsReadOnly());
+        }
+
+        private static DomainResult<HashSet<Guid>> ValidateAndGetMemberIds(
+            Guid expenseItemId,
+            AllocationContext context,
+            SplitDefinition split)
+        {
+            if (expenseItemId == Guid.Empty)
+                return DomainResult<HashSet<Guid>>.Failure(
+                    DomainErrors.ExpenseItemAllocation.ExpenseItemIdRequired());
+
+            if (context is null)
+                return DomainResult<HashSet<Guid>>.Failure(
+                    DomainErrors.Allocation.ContextRequired());
+
+            if (split is null)
+                return DomainResult<HashSet<Guid>>.Failure(
+                    DomainErrors.Allocation.SplitRequired());
+
+            var memberIds = split.GetThreadMemberIds().ToArray();
+            if (memberIds.Length == 0)
+                return DomainResult<HashSet<Guid>>.Failure(
+                    DomainErrors.Allocation.MembersRequired());
+
+            if (memberIds.Contains(Guid.Empty))
+                return DomainResult<HashSet<Guid>>.Failure(
+                    DomainErrors.ExpenseItemAllocation.ThreadMemberIdRequired());
+
+            var uniqueMemberIds = memberIds.ToHashSet();
+            if (uniqueMemberIds.Count != memberIds.Length)
+                return DomainResult<HashSet<Guid>>.Failure(
+                    DomainErrors.Allocation.DuplicateMembers());
+
+            return DomainResult<HashSet<Guid>>.Success(uniqueMemberIds);
         }
     }
 }

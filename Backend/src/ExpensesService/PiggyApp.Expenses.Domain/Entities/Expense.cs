@@ -1,7 +1,8 @@
-﻿using PiggyApp.Backend.Shared.Domain.ValueObjects;
-using PiggyApp.Backend.Shared.Domain.Results;
+﻿using PiggyApp.Backend.Shared.Domain.Results;
+using PiggyApp.Backend.Shared.Domain.ValueObjects;
 using PiggyApp.Expenses.Domain.Errors;
 using PiggyApp.Expenses.Domain.Models.ExpenseItemAllocations.Splits;
+using PiggyApp.Expenses.Domain.ValueObjects;
 using PiggyApp.Expenses.Domain.ValueObjects.Expense;
 using PiggyApp.Expenses.Domain.ValueObjects.ExpenseItemAllocations;
 
@@ -17,6 +18,8 @@ namespace PiggyApp.Expenses.Domain.Entities
 
         public CurrencyCode OriginalCurrencyCode { get; private set; } = default!;
         public CurrencyCode ThreadCurrencyCode { get; private set; } = default!;
+        public int OriginalCurrencyPrecision { get; private set; }
+        public int ThreadCurrencyPrecision { get; private set; }
 
         public decimal FxRateOriginalToThread { get; private set; }
         public decimal TotalOriginalCurrency { get; private set; }
@@ -37,8 +40,8 @@ namespace PiggyApp.Expenses.Domain.Entities
         private Expense() { }
 
         private Expense(ExpenseName name,
-            CurrencyCode orginalCurrencyCode,
-            CurrencyCode threadCurrencyCode,
+            CurrencySnapshot originalCurrency,
+            CurrencySnapshot threadCurrency,
             decimal fxRateOriginalToThread,
             DateTimeOffset expenseDate,
             Guid createdByThreadMemberId,
@@ -47,8 +50,10 @@ namespace PiggyApp.Expenses.Domain.Entities
         {
             Id = Guid.NewGuid();
             Name = name;
-            OriginalCurrencyCode = orginalCurrencyCode;
-            ThreadCurrencyCode = threadCurrencyCode;
+            OriginalCurrencyCode = originalCurrency.Code;
+            ThreadCurrencyCode = threadCurrency.Code;
+            OriginalCurrencyPrecision = originalCurrency.Precision;
+            ThreadCurrencyPrecision = threadCurrency.Precision;
 
             FxRateOriginalToThread = fxRateOriginalToThread;
 
@@ -60,10 +65,10 @@ namespace PiggyApp.Expenses.Domain.Entities
             ThreadId = threadId;
         }
 
-        public DomainResult<Expense> Create(
+        public static DomainResult<Expense> Create(
             string name,
-            string orginalCurrencyCode,
-            string threadCurrencyCode,
+            CurrencySnapshot originalCurrency,
+            CurrencySnapshot threadCurrency,
             decimal fxRateOriginalToThread,
             DateTimeOffset expenseDate,
             Guid createdByThreadMemberId,
@@ -72,35 +77,17 @@ namespace PiggyApp.Expenses.Domain.Entities
         {
             var now = createdAt.HasValue ? createdAt.Value : DateTimeOffset.UtcNow;
 
-            var createNameResult = ExpenseName.Create(name);
-            if (createNameResult.IsFailure)
-                return DomainResult<Expense>.Failure(createNameResult.Error!);
+            var validationResult = Validate(name, out var validatedName, originalCurrency, threadCurrency,
+                fxRateOriginalToThread, expenseDate, createdByThreadMemberId, threadId, now);
 
-            var createOriginalCurrencyCodeResult = CurrencyCode.Create(orginalCurrencyCode);
-            if (createOriginalCurrencyCodeResult.IsFailure)
-                return DomainResult<Expense>.Failure(createOriginalCurrencyCodeResult.Error!);
-
-            var createThreadCurrencyCodeResult = CurrencyCode.Create(threadCurrencyCode);
-            if (createThreadCurrencyCodeResult.IsFailure)
-                return DomainResult<Expense>.Failure(createThreadCurrencyCodeResult.Error!);
-
-            if (fxRateOriginalToThread <= 0)
-                return DomainResult<Expense>.Failure(DomainErrors.Expense.InvalidFxRate());
-
-            if (expenseDate == default || expenseDate > now)
-                return DomainResult<Expense>.Failure(DomainErrors.Expense.InvalidExpenseDate());
-
-            if (createdByThreadMemberId == default)
-                return DomainResult<Expense>.Failure(DomainErrors.Expense.CreatedByThreadMemberIdRequired());
-
-            if (threadId == default)
-                return DomainResult<Expense>.Failure(DomainErrors.Expense.ThreadIdRequired());
+            if (validationResult.IsFailure)
+                return DomainResult<Expense>.Failure(validationResult.Error!);
 
             return DomainResult<Expense>.Success(
                 new Expense(
-                    createNameResult.Value!,
-                    createOriginalCurrencyCodeResult.Value!,
-                    createThreadCurrencyCodeResult.Value!,
+                    validatedName!,
+                    originalCurrency,
+                    threadCurrency,
                     fxRateOriginalToThread,
                     expenseDate,
                     createdByThreadMemberId,
@@ -145,13 +132,16 @@ namespace PiggyApp.Expenses.Domain.Entities
             decimal unitCostOriginalCurrency,
             decimal quantity,
             SplitDefinition split,
-            AllocationPrecision allocationPrecision,
-            int? position = 0,
+            int position = 0,
             DateTimeOffset? addedAt = null)
         {
+            var precisionResult = AllocationPrecision.Create(OriginalCurrencyPrecision, ThreadCurrencyPrecision);
+            if (precisionResult.IsFailure)
+                return DomainResult.Failure(precisionResult.Error!);
+
             var createItemResult = ExpenseItem.Create(
                 Id, name, unitCostOriginalCurrency, quantity, FxRateOriginalToThread,
-                split, allocationPrecision, position);
+                split, precisionResult.Value!, position);
             if(createItemResult.IsFailure)
                 return DomainResult.Failure(createItemResult.Error!);
 
@@ -189,5 +179,47 @@ namespace PiggyApp.Expenses.Domain.Entities
 
         private void Touch(DateTimeOffset? now = null) => 
             UpdatedAt = now.HasValue ? now.Value : DateTimeOffset.UtcNow;
+
+        private static DomainResult Validate(
+            string name,
+            out ExpenseName? validatedName,
+            CurrencySnapshot originalCurrency,
+            CurrencySnapshot threadCurrency,
+            decimal fxRateOriginalToThread,
+            DateTimeOffset expenseDate,
+            Guid createdByThreadMemberId,
+            Guid threadId,
+            DateTimeOffset now)
+        {
+            validatedName = null;
+
+            var createNameResult = ExpenseName.Create(name);
+            if (createNameResult.IsFailure)
+                return DomainResult.Failure(createNameResult.Error!);
+            validatedName = createNameResult.Value!;
+
+            if (originalCurrency is null)
+                return DomainResult.Failure(DomainErrors.Expense.OriginalCurrencyRequired());
+
+            if (threadCurrency is null)
+                return DomainResult.Failure(DomainErrors.Expense.ThreadCurrencyRequired());
+
+            if (originalCurrency.Code == threadCurrency.Code && originalCurrency.Precision != threadCurrency.Precision)
+                return DomainResult.Failure(DomainErrors.Expense.InconsistentCurrencyPrecision());
+
+            if (fxRateOriginalToThread <= 0)
+                return DomainResult.Failure(DomainErrors.Expense.InvalidFxRate());
+
+            if (expenseDate == default || expenseDate > now)
+                return DomainResult.Failure(DomainErrors.Expense.InvalidExpenseDate());
+
+            if (createdByThreadMemberId == default)
+                return DomainResult.Failure(DomainErrors.Expense.CreatedByThreadMemberIdRequired());
+
+            if (threadId == default)
+                return DomainResult.Failure(DomainErrors.Expense.ThreadIdRequired());
+
+            return DomainResult.Success();
+        }
     }
 }

@@ -7,9 +7,12 @@ using Microsoft.IdentityModel.Tokens;
 using PiggyApp.Backend.Shared.Application.Abstractions.Auth;
 using PiggyApp.Backend.Shared.Infrastructure.Extensions;
 using PiggyApp.Expenses.Application.Abstractions;
+using PiggyApp.Expenses.Application.Abstractions.Services;
 using PiggyApp.Expenses.Infrastructure.Persistance;
 using PiggyApp.Expenses.Infrastructure.Services.Auth;
+using PiggyApp.Expenses.Infrastructure.Services.GrpcClients;
 using System.Security.Cryptography;
+using UserProfile.Currencies.Grpc;
 
 namespace PiggyApp.Expenses.Infrastructure.Extensions
 {
@@ -25,6 +28,10 @@ namespace PiggyApp.Expenses.Infrastructure.Extensions
 
             builder.Services.AddPersistance();
             builder.Services.AddServices();
+            builder.Services.AddGrpcClient<CurrenciesGrpc.CurrenciesGrpcClient>(options =>
+            {
+                options.Address = new Uri("https://user-profile-api");
+            });
 
             var publicKeyPem = builder.Configuration["Jwt:PublicKeyPem"];
 
@@ -67,6 +74,7 @@ namespace PiggyApp.Expenses.Infrastructure.Extensions
         private static IServiceCollection AddServices(this IServiceCollection services)
         {
             services.AddScoped<IUserContext, UserContext>();
+            services.AddScoped<ICurrencyCatalog, GrpcCurrencyCatalog>();
 
             return services;
         }

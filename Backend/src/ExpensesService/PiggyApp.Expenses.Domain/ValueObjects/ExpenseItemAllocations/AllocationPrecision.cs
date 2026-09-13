@@ -5,41 +5,33 @@ namespace PiggyApp.Expenses.Domain.ValueObjects.ExpenseItemAllocations
 {
     public sealed record AllocationPrecision
     {
-        public const int MaxCurrencyScale = 4;
+        public const MidpointRounding RoundingMode = MidpointRounding.ToEven;
 
         public int OriginalCurrencyScale { get; }
         public int ThreadCurrencyScale { get; }
-        public MidpointRounding RoundingMode { get; }
 
         private AllocationPrecision(
             int originalCurrencyScale,
-            int threadCurrencyScale,
-            MidpointRounding roundingMode)
+            int threadCurrencyScale)
         {
             OriginalCurrencyScale = originalCurrencyScale;
             ThreadCurrencyScale = threadCurrencyScale;
-            RoundingMode = roundingMode;
         }
 
         public static DomainResult<AllocationPrecision> Create(
             int originalCurrencyScale,
-            int threadCurrencyScale,
-            MidpointRounding roundingMode)
+            int threadCurrencyScale)
         {
-            if (originalCurrencyScale is < 0 or > MaxCurrencyScale)
+            if (originalCurrencyScale is < CurrencySnapshot.MinPrecision or > CurrencySnapshot.MaxPrecision)
                 return DomainResult<AllocationPrecision>.Failure(
                     DomainErrors.AllocationPrecision.InvalidOriginalCurrencyScale());
 
-            if (threadCurrencyScale is < 0 or > MaxCurrencyScale)
+            if (threadCurrencyScale is < CurrencySnapshot.MinPrecision or > CurrencySnapshot.MaxPrecision)
                 return DomainResult<AllocationPrecision>.Failure(
                     DomainErrors.AllocationPrecision.InvalidThreadCurrencyScale());
 
-            if (!Enum.IsDefined(roundingMode))
-                return DomainResult<AllocationPrecision>.Failure(
-                    DomainErrors.AllocationPrecision.InvalidRoundingMode());
-
             return DomainResult<AllocationPrecision>.Success(
-                new AllocationPrecision(originalCurrencyScale, threadCurrencyScale, roundingMode));
+                new AllocationPrecision(originalCurrencyScale, threadCurrencyScale));
         }
     }
 }

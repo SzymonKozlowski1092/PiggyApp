@@ -2,7 +2,6 @@
 using PiggyApp.Expenses.Domain.Errors;
 using PiggyApp.Expenses.Domain.Models.ExpenseItemAllocations;
 using PiggyApp.Expenses.Domain.Models.ExpenseItemAllocations.Splits;
-using PiggyApp.Expenses.Domain.Services.ExpenseItemsAllocations;
 using PiggyApp.Expenses.Domain.ValueObjects;
 using PiggyApp.Expenses.Domain.ValueObjects.ExpenseItem;
 using PiggyApp.Expenses.Domain.ValueObjects.ExpenseItemAllocations;
@@ -51,7 +50,7 @@ namespace PiggyApp.Expenses.Domain.Entities
             SplitMethodId = splitMethodId;
         }
 
-        public static DomainResult<ExpenseItem> Create(
+        internal static DomainResult<ExpenseItem> Create(
             Guid expenseId,
             string name,
             decimal unitCostOriginalCurrency,
@@ -59,49 +58,24 @@ namespace PiggyApp.Expenses.Domain.Entities
             decimal fxRateOriginalToThread,
             SplitDefinition split,
             AllocationPrecision allocationPrecision,
-            int? position = 0)
+            int position = 0)
         {
-            if (expenseId == default)
-                return DomainResult<ExpenseItem>.Failure(DomainErrors.ExpenseItem.ExpenseIdRequired());
-
-            if (position < 0)
-                return DomainResult<ExpenseItem>.Failure(DomainErrors.ExpenseItem.InvalidPosition());
-
-            var createNameResult = ExpenseItemName.Create(name);
-            if (createNameResult.IsFailure)
-                return DomainResult<ExpenseItem>.Failure(createNameResult.Error!);
-
-            if (unitCostOriginalCurrency <= 0)
-                return DomainResult<ExpenseItem>.Failure(DomainErrors.ExpenseItem.InvalidUnitCostOriginalCurrency());
-
-            var createQuantityResult = Quantity.Create(quantity);
-            if (createQuantityResult.IsFailure)
-                return DomainResult<ExpenseItem>.Failure(createQuantityResult.Error!);
-
-            if (fxRateOriginalToThread <= 0)
-                return DomainResult<ExpenseItem>.Failure(DomainErrors.ExpenseItem.InvalidFxRateOriginalToThread());
-
-            if (split is null)
-                return DomainResult<ExpenseItem>.Failure(DomainErrors.Allocation.SplitRequired());
-
-            if (split.SplitMethodId < 1)
-                return DomainResult<ExpenseItem>.Failure(DomainErrors.ExpenseItem.InvalidSplitMethodId());
+            var validateResult = Validate(expenseId, 
+                name, out var validatedName,
+                quantity, out var validatedQuantity,
+                unitCostOriginalCurrency, fxRateOriginalToThread, split, allocationPrecision, position);
+            if (validateResult.IsFailure)
+                return DomainResult<ExpenseItem>.Failure(validateResult.Error!);
 
             var contextResult = AllocationContext.Create(
-                unitCostOriginalCurrency * createQuantityResult.Value!.Value,
-                (unitCostOriginalCurrency * fxRateOriginalToThread) * createQuantityResult.Value!.Value,
+                unitCostOriginalCurrency * validatedQuantity!.Value,
+                (unitCostOriginalCurrency * fxRateOriginalToThread) * validatedQuantity!.Value,
                 allocationPrecision);
             if (contextResult.IsFailure)
                 return DomainResult<ExpenseItem>.Failure(contextResult.Error!);
 
-            var item = new ExpenseItem(
-                expenseId,
-                createNameResult.Value!,
-                unitCostOriginalCurrency,
-                createQuantityResult.Value!,
-                contextResult.Value!,
-                split.SplitMethodId,
-                position);
+            var item = new ExpenseItem(expenseId, validatedName!, unitCostOriginalCurrency, 
+                validatedQuantity!, contextResult.Value!, split.SplitMethodId, position);
 
             var allocationsResult = ExpenseItemAllocation.CreateAllocations(item.Id, contextResult.Value!, split);
             if (allocationsResult.IsFailure)
@@ -109,6 +83,50 @@ namespace PiggyApp.Expenses.Domain.Entities
 
             item._allocations.AddRange(allocationsResult.Value!);
             return DomainResult<ExpenseItem>.Success(item);
+        }
+
+        private static DomainResult Validate(
+            Guid expenseId,
+            string name, out ExpenseItemName? validatedName,
+            decimal quantity, out Quantity? validatedQuantity,
+            decimal unitCostOriginalCurrency,
+            decimal fxRateOriginalToThread,
+            SplitDefinition split,
+            AllocationPrecision allocationPrecision,
+            int position = 0)
+        {
+            validatedName = null;
+            validatedQuantity = null;
+
+            if (expenseId == default)
+                return DomainResult.Failure(DomainErrors.ExpenseItem.ExpenseIdRequired());
+
+            if (position < 0)
+                return DomainResult.Failure(DomainErrors.ExpenseItem.InvalidPosition());
+
+            var createNameResult = ExpenseItemName.Create(name);
+            if (createNameResult.IsFailure)
+                return DomainResult.Failure(createNameResult.Error!);
+            validatedName = createNameResult.Value!;
+
+            if (unitCostOriginalCurrency <= 0)
+                return DomainResult.Failure(DomainErrors.ExpenseItem.InvalidUnitCostOriginalCurrency());
+
+            var createQuantityResult = Quantity.Create(quantity);
+            if (createQuantityResult.IsFailure)
+                return DomainResult.Failure(createQuantityResult.Error!);
+            validatedQuantity = createQuantityResult.Value!;
+
+            if (fxRateOriginalToThread <= 0)
+                return DomainResult.Failure(DomainErrors.ExpenseItem.InvalidFxRateOriginalToThread());
+
+            if (split is null)
+                return DomainResult.Failure(DomainErrors.Allocation.SplitRequired());
+
+            if (split.SplitMethodId < 1)
+                return DomainResult.Failure(DomainErrors.ExpenseItem.InvalidSplitMethodId());
+
+            return DomainResult.Success();
         }
     }
 }

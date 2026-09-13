@@ -31,6 +31,7 @@
 
   <ItemGroup>
 	  <Protobuf Include="Protos\profiles.proto" GrpcServices="Server" />
+      <Protobuf Include="Protos\currencies.proto" GrpcServices="Server" />
   </ItemGroup>
 	
 </Project>

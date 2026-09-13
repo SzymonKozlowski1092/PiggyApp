@@ -18,6 +18,8 @@ namespace PiggyApp.Expenses.Domain.Entities
         public DateTimeOffset CreatedAt { get; private set; }
         public DateTimeOffset? DeletedAt { get; private set; }
 
+        private Settlement() { }
+
         private Settlement(
             Guid threadId,
             CurrencyCode threadCurrencyCode,

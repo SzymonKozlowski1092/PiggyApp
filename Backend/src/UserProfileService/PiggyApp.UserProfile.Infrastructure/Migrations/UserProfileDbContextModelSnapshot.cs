@@ -38,6 +38,9 @@ namespace PiggyApp.UserProfile.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<int>("Precision")
+                        .HasColumnType("int");
+
                     b.Property<string>("Symbol")
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
@@ -47,7 +50,10 @@ namespace PiggyApp.UserProfile.Infrastructure.Migrations
                     b.HasIndex("Code")
                         .IsUnique();
 
-                    b.ToTable("Currencies");
+                    b.ToTable("Currencies", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Currencies_Precision", "[Precision] BETWEEN 0 AND 4");
+                        });
 
                     b.HasData(
                         new
@@ -55,6 +61,7 @@ namespace PiggyApp.UserProfile.Infrastructure.Migrations
                             Id = 1,
                             Code = "PLN",
                             Name = "Polish złoty",
+                            Precision = 2,
                             Symbol = "zł"
                         },
                         new
@@ -62,6 +69,7 @@ namespace PiggyApp.UserProfile.Infrastructure.Migrations
                             Id = 2,
                             Code = "USD",
                             Name = "US Dollar",
+                            Precision = 2,
                             Symbol = "$"
                         },
                         new
@@ -69,6 +77,7 @@ namespace PiggyApp.UserProfile.Infrastructure.Migrations
                             Id = 3,
                             Code = "EUR",
                             Name = "Euro",
+                            Precision = 2,
                             Symbol = "€"
                         },
                         new
@@ -76,6 +85,7 @@ namespace PiggyApp.UserProfile.Infrastructure.Migrations
                             Id = 4,
                             Code = "GBP",
                             Name = "British Pound",
+                            Precision = 2,
                             Symbol = "£"
                         },
                         new
@@ -83,6 +93,7 @@ namespace PiggyApp.UserProfile.Infrastructure.Migrations
                             Id = 5,
                             Code = "JPY",
                             Name = "Japanese Yen",
+                            Precision = 0,
                             Symbol = "¥"
                         });
                 });
@@ -165,7 +176,7 @@ namespace PiggyApp.UserProfile.Infrastructure.Migrations
                     b.ToTable("Persons");
                 });
 
-            modelBuilder.Entity("PiggyApp.UserProfile.Domain.Entities.Profiles", b =>
+            modelBuilder.Entity("PiggyApp.UserProfile.Domain.Entities.Profile", b =>
                 {
                     b.Property<Guid>("UserId")
                         .HasColumnType("uniqueidentifier");
@@ -175,7 +186,7 @@ namespace PiggyApp.UserProfile.Infrastructure.Migrations
                         .HasColumnType("nvarchar(3000)")
                         .HasColumnName("AvatarUrl");
 
-                    b.ComplexProperty(typeof(Dictionary<string, object>), "Username", "PiggyApp.UserProfile.Domain.Entities.Profiles.Username#Username", b1 =>
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Username", "PiggyApp.UserProfile.Domain.Entities.Profile.Username#Username", b1 =>
                         {
                             b1.IsRequired();
 

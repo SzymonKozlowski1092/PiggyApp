@@ -63,12 +63,14 @@ var expensesApi = builder.AddProject<Projects.PiggyApp_Expenses_Api>("expenses-a
     .WithHttpsEndpoint(8086, name: "expenses-api")
     .WithHttpEndpoint(8087, name: "expenses-api-debug")
     .WithReference(expensesDb)
+    .WithReference(userProfileApi)
     .WithReference(threadsApi)
     .WithReference(identityApi)
     .WithEnvironment("Jwt__PublicKeyPem", jwtPublicKey)
     .WithEnvironment("Jwt__Issuer", jwtIssuer)
     .WithEnvironment("Jwt__Audience", jwtAudience)
     .WaitFor(expensesDb)
+    .WaitFor(userProfileApi)
     .WaitFor(threadsApi)
     .WaitFor(identityApi);
 

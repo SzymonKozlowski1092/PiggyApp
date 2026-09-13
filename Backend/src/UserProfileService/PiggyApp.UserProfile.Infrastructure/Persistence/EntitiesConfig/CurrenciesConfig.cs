@@ -9,11 +9,11 @@ namespace PiggyApp.UserProfile.Infrastructure.Persistence.EntitiesConfig
         private static IEnumerable<Currency> GetDefaultCurrencies() =>
             new List<Currency>
             {
-                Currency.CreateSeed(1, "PLN", "Polish złoty", "zł"),
-                Currency.CreateSeed(2, "USD", "US Dollar", "$"),
-                Currency.CreateSeed(3, "EUR", "Euro", "€"),
-                Currency.CreateSeed(4, "GBP", "British Pound", "£"),
-                Currency.CreateSeed(5, "JPY", "Japanese Yen", "¥"),
+                Currency.CreateSeed(1, "PLN", "Polish złoty", "zł", 2),
+                Currency.CreateSeed(2, "USD", "US Dollar", "$", 2),
+                Currency.CreateSeed(3, "EUR", "Euro", "€", 2),
+                Currency.CreateSeed(4, "GBP", "British Pound", "£", 2),
+                Currency.CreateSeed(5, "JPY", "Japanese Yen", "¥", 0),
             };
 
         public void Configure(EntityTypeBuilder<Currency> builder)
@@ -39,6 +39,12 @@ namespace PiggyApp.UserProfile.Infrastructure.Persistence.EntitiesConfig
                 .IsRequired(false);
 
             builder.HasData(GetDefaultCurrencies());
+
+            builder.Property(x => x.Precision)
+                .IsRequired();
+
+            builder.ToTable("Currencies", table =>
+                table.HasCheckConstraint("CK_Currencies_Precision", "[Precision] BETWEEN 0 AND 4"));
         }
     }
 }

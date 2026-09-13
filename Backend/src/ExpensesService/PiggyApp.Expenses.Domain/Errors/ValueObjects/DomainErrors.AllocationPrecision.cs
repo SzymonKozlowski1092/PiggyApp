@@ -9,19 +9,13 @@ namespace PiggyApp.Expenses.Domain.Errors
             public static DomainError InvalidOriginalCurrencyScale() =>
                 new(
                     "AllocationPrecision.InvalidOriginalCurrencyScale",
-                    "The original currency scale must be between 0 and 4.",
+                    "The original currency scale must be between 0 and 4 decimal places.",
                     DomainErrorType.Validation);
 
             public static DomainError InvalidThreadCurrencyScale() =>
                 new(
                     "AllocationPrecision.InvalidThreadCurrencyScale",
-                    "The thread currency scale must be between 0 and 4.",
-                    DomainErrorType.Validation);
-
-            public static DomainError InvalidRoundingMode() =>
-                new(
-                    "AllocationPrecision.InvalidRoundingMode",
-                    "The rounding mode must be a supported MidpointRounding value.",
+                    "The thread currency scale must be between 0 and 4 decimal places.",
                     DomainErrorType.Validation);
         }
     }

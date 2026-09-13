@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <Folder Include="ExpensePayers\Dtos\" />
+    <InternalsVisibleTo Include="PiggyApp.Expenses.Application.Tests" />
   </ItemGroup>
 
 </Project>

@@ -1,7 +1,8 @@
 ﻿using MediatR;
 using PiggyApp.Backend.Shared.Application.Results;
+using PiggyApp.Expenses.Application.Expenses.Dtos;
 
 namespace PiggyApp.Expenses.Application.Expenses.CreateExpense
 {
-    public sealed record CreateExpenseCommand() : IRequest<ApplicationResult<ExpenseDetailsDto>>;
+    public sealed record CreateExpenseCommand() : IRequest<ApplicationResult<ExpenseDetailsResponseDto>>;
 }

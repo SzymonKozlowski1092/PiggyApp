@@ -13,6 +13,15 @@ namespace PiggyApp.Expenses.Infrastructure.Persistance.EntitiesConfig
             builder.ToTable("Expenses", tableBuilder =>
             {
                 tableBuilder.HasCheckConstraint(
+                    "CK_Expenses_OriginalCurrencyPrecision",
+                    "[OriginalCurrencyPrecision] BETWEEN 0 AND 4");
+                tableBuilder.HasCheckConstraint(
+                    "CK_Expenses_ThreadCurrencyPrecision",
+                    "[ThreadCurrencyPrecision] BETWEEN 0 AND 4");
+                tableBuilder.HasCheckConstraint(
+                    "CK_Expenses_SameCurrencyPrecision",
+                    "[OriginalCurrencyCode] <> [ThreadCurrencyCode] OR [OriginalCurrencyPrecision] = [ThreadCurrencyPrecision]");
+                tableBuilder.HasCheckConstraint(
                     "CK_Expenses_FxRate_Positive",
                     "[FxRateOriginalToThread] > 0");
                 tableBuilder.HasCheckConstraint(
@@ -69,6 +78,12 @@ namespace PiggyApp.Expenses.Infrastructure.Persistance.EntitiesConfig
                     value => CurrencyCode.Create(value).Value!)
                 .HasColumnName("ThreadCurrencyCode")
                 .HasMaxLength(CurrencyCode.Length)
+                .IsRequired();
+
+            builder.Property(x => x.OriginalCurrencyPrecision)
+                .IsRequired();
+
+            builder.Property(x => x.ThreadCurrencyPrecision)
                 .IsRequired();
 
             builder.Property(x => x.FxRateOriginalToThread)
