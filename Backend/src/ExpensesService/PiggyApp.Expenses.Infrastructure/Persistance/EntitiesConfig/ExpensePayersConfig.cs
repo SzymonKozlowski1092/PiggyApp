@@ -15,7 +15,7 @@ namespace PiggyApp.Expenses.Infrastructure.Persistance.EntitiesConfig
                     "[AmountPaidOriginalCurrency] > 0");
                 tableBuilder.HasCheckConstraint(
                     "CK_ExpensePayers_ThreadAmount",
-                    "[AmountPaidThreadCurrency] > 0");
+                    "[AmountPaidThreadCurrency] >= 0");
             });
 
             builder.HasKey(x => new { x.ExpenseId, x.ThreadMemberId });

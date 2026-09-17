@@ -25,11 +25,11 @@ namespace PiggyApp.Expenses.Infrastructure.Persistance.EntitiesConfig
                     "CK_Expenses_FxRate_Positive",
                     "[FxRateOriginalToThread] > 0");
                 tableBuilder.HasCheckConstraint(
-                    "CK_Expenses_TotalOriginal_Positive",
-                    "[TotalOriginalCurrency] > 0");
+                    "CK_Expenses_TotalOriginal_NonNegative",
+                    "[TotalOriginalCurrency] >= 0");
                 tableBuilder.HasCheckConstraint(
-                    "CK_Expenses_TotalThread_Positive",
-                    "[TotalThreadCurrency] > 0");
+                    "CK_Expenses_TotalThread_NonNegative",
+                    "[TotalThreadCurrency] >= 0");
                 tableBuilder.HasCheckConstraint(
                     "CK_Expenses_SameCurrencyRate",
                     "[OriginalCurrencyCode] <> [ThreadCurrencyCode] OR " +

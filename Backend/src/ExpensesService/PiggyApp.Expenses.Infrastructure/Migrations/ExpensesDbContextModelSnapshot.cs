@@ -99,9 +99,9 @@ namespace PiggyApp.Expenses.Infrastructure.Migrations
 
                             t.HasCheckConstraint("CK_Expenses_ThreadCurrencyPrecision", "[ThreadCurrencyPrecision] BETWEEN 0 AND 4");
 
-                            t.HasCheckConstraint("CK_Expenses_TotalOriginal_Positive", "[TotalOriginalCurrency] > 0");
+                            t.HasCheckConstraint("CK_Expenses_TotalOriginal_NonNegative", "[TotalOriginalCurrency] >= 0");
 
-                            t.HasCheckConstraint("CK_Expenses_TotalThread_Positive", "[TotalThreadCurrency] > 0");
+                            t.HasCheckConstraint("CK_Expenses_TotalThread_NonNegative", "[TotalThreadCurrency] >= 0");
 
                             t.HasCheckConstraint("CK_Expenses_UpdatedAt", "[UpdatedAt] >= [CreatedAt]");
                         });
@@ -267,7 +267,7 @@ namespace PiggyApp.Expenses.Infrastructure.Migrations
                         {
                             t.HasCheckConstraint("CK_ExpensePayers_OriginalAmount", "[AmountPaidOriginalCurrency] > 0");
 
-                            t.HasCheckConstraint("CK_ExpensePayers_ThreadAmount", "[AmountPaidThreadCurrency] > 0");
+                            t.HasCheckConstraint("CK_ExpensePayers_ThreadAmount", "[AmountPaidThreadCurrency] >= 0");
                         });
                 });
 
@@ -342,6 +342,32 @@ namespace PiggyApp.Expenses.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("SplitMethod", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            IsActive = true,
+                            Name = "Equal"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            IsActive = false,
+                            Name = "Weighted"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            IsActive = false,
+                            Name = "Exact"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            IsActive = false,
+                            Name = "Percentage"
+                        });
                 });
 
             modelBuilder.Entity("PiggyApp.Expenses.Domain.Entities.ExpenseItem", b =>

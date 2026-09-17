@@ -1,10 +1,13 @@
-﻿using PiggyApp.Backend.Shared.Domain.Results;
+using PiggyApp.Backend.Shared.Domain.Results;
 using PiggyApp.Backend.Shared.Domain.ValueObjects;
 using PiggyApp.Expenses.Domain.Errors;
-using PiggyApp.Expenses.Domain.Models.ExpenseItemAllocations.Splits;
+using PiggyApp.Expenses.Domain.Models.ExpenseItems;
+using PiggyApp.Expenses.Domain.Models.Payers;
+using PiggyApp.Expenses.Domain.Services.Expense;
+using PiggyApp.Expenses.Domain.Services.ExpenseItems;
+using PiggyApp.Expenses.Domain.Services.ExpensePayers;
 using PiggyApp.Expenses.Domain.ValueObjects;
 using PiggyApp.Expenses.Domain.ValueObjects.Expense;
-using PiggyApp.Expenses.Domain.ValueObjects.ExpenseItemAllocations;
 
 namespace PiggyApp.Expenses.Domain.Entities
 {
@@ -33,9 +36,9 @@ namespace PiggyApp.Expenses.Domain.Entities
         public Guid CreatedByThreadMemberId { get; private set; }
         public Guid ThreadId { get; private set; }
 
-        public IReadOnlyCollection<ExpenseItem> Items => _items;
+        public IReadOnlyCollection<ExpenseItem> Items => _items.AsReadOnly();
 
-        public IReadOnlyCollection<ExpensePayer> Payers => _payers;
+        public IReadOnlyCollection<ExpensePayer> Payers => _payers.AsReadOnly();
 
         private Expense() { }
 
@@ -77,7 +80,8 @@ namespace PiggyApp.Expenses.Domain.Entities
         {
             var now = createdAt.HasValue ? createdAt.Value : DateTimeOffset.UtcNow;
 
-            var validationResult = Validate(name, out var validatedName, originalCurrency, threadCurrency,
+            var validationResult = ExpenseValidator.ValidateCreationData(
+                name, out var validatedName, originalCurrency, threadCurrency, 
                 fxRateOriginalToThread, expenseDate, createdByThreadMemberId, threadId, now);
 
             if (validationResult.IsFailure)
@@ -95,131 +99,110 @@ namespace PiggyApp.Expenses.Domain.Entities
                     now));
         }
 
-        public DomainResult AddPayer(
-            Guid threadMemberId, 
-            decimal amountPaidOriginalCurrency,
-            DateTimeOffset? addedAt)
+        public DomainResult Update(
+            string? name = null,
+            IEnumerable<CreatePayer>? payers = null,
+            IEnumerable<CreateExpenseItem>? items = null,
+            DateTimeOffset? editedAt = null)
         {
-            if(_payers.Any(p => p.ThreadMemberId == threadMemberId))
-                return DomainResult.Failure(DomainErrors.Expense.PayerAlreadyMember(threadMemberId));
+            if (IsDeleted())
+                return DomainResult.Failure(DomainErrors.Expense.Deleted());
 
-            var createPayerResult = ExpensePayer.Create(Id, threadMemberId, amountPaidOriginalCurrency, FxRateOriginalToThread);
-            if (createPayerResult.IsFailure)
-                return DomainResult.Failure(createPayerResult.Error!);
-            
-            _payers.Add(createPayerResult.Value!);
+            var now = editedAt.HasValue ? editedAt.Value : DateTimeOffset.UtcNow;
+            if (now < CreatedAt)
+                return DomainResult.Failure(DomainErrors.Expense.InvalidEditedAt());
 
-            Touch(addedAt);
+            var candidateName = Name;
+            if (name is not null)
+            {
+                var nameResult = ExpenseName.Create(name);
+                if (nameResult.IsFailure)
+                    return DomainResult.Failure(nameResult.Error!);
 
-            return DomainResult.Success();
-        }
+                candidateName = nameResult.Value!;
+            }
 
-        public DomainResult DeletePayer(Guid threadMemberId, DateTimeOffset? deletedAt)
-        {
-            var payerToDelete = _payers.FirstOrDefault(p => p.ThreadMemberId == threadMemberId);
-            if (payerToDelete == null)
-                return DomainResult.Failure(DomainErrors.Expense.PayerNotExists(threadMemberId));
+            try
+            {
+                IReadOnlyList<ExpenseItem> candidateItems = _items;
+                if (items is not null)
+                {
+                    var prepareItemsResult = ExpenseItemsFactory
+                        .PrepareItems(items, new CreateExpenseItemContext(
+                            Id, FxRateOriginalToThread, OriginalCurrencyPrecision, ThreadCurrencyPrecision));
+                    if (prepareItemsResult.IsFailure)
+                        return DomainResult.Failure(prepareItemsResult.Error!);
 
-            _payers.Remove(payerToDelete);
+                    candidateItems = prepareItemsResult.Value!;
+                }
 
-            Touch(deletedAt);
+                var totalOriginalCurrency = candidateItems.Sum(item => item.LineTotalOriginalCurrency);
+                var totalThreadCurrency = candidateItems.Sum(item => item.LineTotalThreadCurrency);
+                
+                var payerInputs = payers ?? _payers.Select(payer => 
+                    new CreatePayer(payer.ThreadMemberId, payer.AmountPaidOriginalCurrency));
+                
+                var preparePayersResult = ExpensePayersFactory.PreparePayers(
+                    payerInputs, 
+                    new CreatePayerContext(Id, totalOriginalCurrency, totalThreadCurrency, ThreadCurrencyPrecision));
+                if (preparePayersResult.IsFailure)
+                    return DomainResult.Failure(preparePayersResult.Error!);
 
-            return DomainResult.Success();
-        }
+                var existingPayers = _payers.ToDictionary(payer => payer.ThreadMemberId);
+                var candidatePayers = preparePayersResult.Value!;
+                var committedPayers = new List<ExpensePayer>(candidatePayers.Count);
+                foreach (var candidate in candidatePayers)
+                {
+                    if (existingPayers.TryGetValue(candidate.ThreadMemberId, out var existing))
+                    {
+                        existing.ApplyAmounts(candidate);
+                        committedPayers.Add(existing);
+                    }
+                    else
+                    {
+                        committedPayers.Add(candidate);
+                    }
+                }
 
-        public DomainResult AddItem(
-            string name,
-            decimal unitCostOriginalCurrency,
-            decimal quantity,
-            SplitDefinition split,
-            int position = 0,
-            DateTimeOffset? addedAt = null)
-        {
-            var precisionResult = AllocationPrecision.Create(OriginalCurrencyPrecision, ThreadCurrencyPrecision);
-            if (precisionResult.IsFailure)
-                return DomainResult.Failure(precisionResult.Error!);
+                if (items is not null)
+                {
+                    _items.Clear();
+                    _items.AddRange(candidateItems);
+                }
 
-            var createItemResult = ExpenseItem.Create(
-                Id, name, unitCostOriginalCurrency, quantity, FxRateOriginalToThread,
-                split, precisionResult.Value!, position);
-            if(createItemResult.IsFailure)
-                return DomainResult.Failure(createItemResult.Error!);
+                _payers.Clear();
+                _payers.AddRange(committedPayers);
 
-            _items.Add(createItemResult.Value!);
+                Name = candidateName;
+                TotalOriginalCurrency = totalOriginalCurrency;
+                TotalThreadCurrency = totalThreadCurrency;
+                
+                Touch(now);
 
-            Touch(addedAt);
-
-            return DomainResult.Success();
-        }
-
-        public DomainResult DeleteItem(Guid expenseItemId, DateTimeOffset? deletedAt = null)
-        {
-            var itemToDelete = _items.FirstOrDefault(i => i.Id == expenseItemId);
-            if (itemToDelete is null)
-                return DomainResult.Failure(DomainErrors.Expense.ItemNotExists(expenseItemId));
-
-            _items.Remove(itemToDelete);
-
-            Touch(deletedAt);
-
-            return DomainResult.Success();
+                return DomainResult.Success();
+            }
+            catch (OverflowException)
+            {
+                return DomainResult.Failure(DomainErrors.Expense.AmountsOutOfRange());
+            }
         }
 
         public DomainResult Delete(DateTimeOffset? deletedAt = null)
         {
             if (DeletedAt.HasValue)
                 return DomainResult.Failure(DomainErrors.Expense.AlreadyDeleted());
-            
-            DeletedAt = deletedAt.HasValue ? deletedAt.Value : DateTimeOffset.UtcNow;
-            
-            Touch(DeletedAt);
 
+            var now = deletedAt ?? DateTimeOffset.UtcNow;
+            if (now < CreatedAt)
+                return DomainResult.Failure(DomainErrors.Expense.InvalidDeletedAt());
+
+            DeletedAt = now;
+            Touch(now);
             return DomainResult.Success();
         }
 
-        private void Touch(DateTimeOffset? now = null) => 
-            UpdatedAt = now.HasValue ? now.Value : DateTimeOffset.UtcNow;
+        private bool IsDeleted() => DeletedAt.HasValue;
 
-        private static DomainResult Validate(
-            string name,
-            out ExpenseName? validatedName,
-            CurrencySnapshot originalCurrency,
-            CurrencySnapshot threadCurrency,
-            decimal fxRateOriginalToThread,
-            DateTimeOffset expenseDate,
-            Guid createdByThreadMemberId,
-            Guid threadId,
-            DateTimeOffset now)
-        {
-            validatedName = null;
-
-            var createNameResult = ExpenseName.Create(name);
-            if (createNameResult.IsFailure)
-                return DomainResult.Failure(createNameResult.Error!);
-            validatedName = createNameResult.Value!;
-
-            if (originalCurrency is null)
-                return DomainResult.Failure(DomainErrors.Expense.OriginalCurrencyRequired());
-
-            if (threadCurrency is null)
-                return DomainResult.Failure(DomainErrors.Expense.ThreadCurrencyRequired());
-
-            if (originalCurrency.Code == threadCurrency.Code && originalCurrency.Precision != threadCurrency.Precision)
-                return DomainResult.Failure(DomainErrors.Expense.InconsistentCurrencyPrecision());
-
-            if (fxRateOriginalToThread <= 0)
-                return DomainResult.Failure(DomainErrors.Expense.InvalidFxRate());
-
-            if (expenseDate == default || expenseDate > now)
-                return DomainResult.Failure(DomainErrors.Expense.InvalidExpenseDate());
-
-            if (createdByThreadMemberId == default)
-                return DomainResult.Failure(DomainErrors.Expense.CreatedByThreadMemberIdRequired());
-
-            if (threadId == default)
-                return DomainResult.Failure(DomainErrors.Expense.ThreadIdRequired());
-
-            return DomainResult.Success();
-        }
+        private void Touch(DateTimeOffset now) => UpdatedAt = now;
     }
 }

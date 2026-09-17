@@ -25,6 +25,32 @@ namespace PiggyApp.Expenses.Domain.Errors
                 new("Expense.InvalidFxRate",
                     "The FX rate must be greater than 0.");
 
+            public static DomainError SameCurrencyRequiresUnitFxRate() =>
+                new("Expense.SameCurrencyRequiresUnitFxRate",
+                    "The FX rate must be 1 when both currencies are the same.",
+                    DomainErrorType.Validation);
+
+            public static DomainError InvalidEditedAt() =>
+                new("Expense.InvalidEditedAt",
+                    "The edit date cannot precede the expense creation date.",
+                    DomainErrorType.Validation);
+
+            public static DomainError InvalidDeletedAt() =>
+                new("Expense.InvalidDeletedAt",
+                    "The deletion date cannot precede the expense creation date.",
+                    DomainErrorType.Validation);
+
+            public static DomainError AmountsOutOfRange() =>
+                new("Expense.AmountsOutOfRange",
+                    "The expense amounts exceed the supported range.",
+                    DomainErrorType.Validation);
+
+            public static DomainError ItemRequired() =>
+                new("Expense.ItemRequired", "An expense item cannot be null.", DomainErrorType.Validation);
+
+            public static DomainError PayerRequired() =>
+                new("Expense.PayerRequired", "An expense payer cannot be null.", DomainErrorType.Validation);
+
             public static DomainError InvalidExpenseDate() =>
                 new("Expense.InvalidExpenseDate",
                     "The expense date must be a valid date in the past.",
@@ -53,6 +79,18 @@ namespace PiggyApp.Expenses.Domain.Errors
             public static DomainError AlreadyDeleted() =>
                 new("Expense.AlreadyDeleted",
                     "The expense has already been deleted.");
+
+            public static DomainError DuplicatedPayer() =>
+                new("Expense.DuplicatedPayer",
+                    "The expense cannot have duplicated payers.");
+
+            public static DomainError PayersTotalNotEqualToExpenseTotal() =>
+                new("Expense.PayersTotalNotEqualToExpenseTotal",
+                    "The total amount paid by the payers does not equal the expense total.");
+
+            public static DomainError Deleted() =>
+                new("Expense.Deleted",
+                    "The expense has been deleted and cannot be modified.");
         }
     }
 }

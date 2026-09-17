@@ -18,9 +18,23 @@ namespace PiggyApp.Expenses.Domain.Errors
                 new("ExpensePayer.AmountPaidMustBeGreaterThanZero",
                     "The AmountPaid must be greater than zero.");
 
+            public static DomainError AmountPaidOutOfRange() =>
+                new("ExpensePayer.AmountPaidOutOfRange",
+                    "The original payment amount is outside the decimal(19,4) range.",
+                    DomainErrorType.Validation);
+
+            public static DomainError AmountPaidTooManyFractionalDigits() =>
+                new("ExpensePayer.AmountPaidTooManyFractionalDigits",
+                    "The original payment amount can have at most 4 fractional digits.",
+                    DomainErrorType.Validation);
+
             public static DomainError InvalidFxRate() =>
                 new("ExpensePayer.InvalidFxRate",
                     "The FX rate must be greater than 0.");
+
+            public static DomainError InvalidThreadAmount() =>
+                new("ExpensePayer.InvalidThreadAmount",
+                    "The converted payment amount cannot be negative.");
         }
     }
 }

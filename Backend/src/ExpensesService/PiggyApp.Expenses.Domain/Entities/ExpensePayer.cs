@@ -1,5 +1,6 @@
 ﻿using PiggyApp.Backend.Shared.Domain.Results;
 using PiggyApp.Expenses.Domain.Errors;
+using PiggyApp.Expenses.Domain.Models.Payers;
 
 namespace PiggyApp.Expenses.Domain.Entities
 {
@@ -13,34 +14,37 @@ namespace PiggyApp.Expenses.Domain.Entities
 
         private ExpensePayer() { }
 
-        private ExpensePayer(Guid expenseId, Guid threadMemberId, decimal amountPaidOriginalCurrency, decimal fxRateOriginalToThread)
+        private ExpensePayer(Guid expenseId, CreatePayer payer, decimal amountPaidThreadCurrency)
         {
             ExpenseId = expenseId;
-            ThreadMemberId = threadMemberId;
-            AmountPaidOriginalCurrency = amountPaidOriginalCurrency;
-            AmountPaidThreadCurrency = amountPaidOriginalCurrency * fxRateOriginalToThread;
+            ThreadMemberId = payer.ThreadMemberId;
+            AmountPaidOriginalCurrency = payer.AmountPaidOriginalCurrency;
+            AmountPaidThreadCurrency = amountPaidThreadCurrency;
         }
 
-        internal static DomainResult<ExpensePayer> Create(Guid expenseId, Guid threadMemberId, decimal amountPaidOriginalCurrency, decimal fxRateOriginalToThread)
+        internal static DomainResult<ExpensePayer> Create(Guid expenseId, CreatePayer payer, decimal amountPaidThreadCurrency)
         {
             if (expenseId == default)
                 return DomainResult<ExpensePayer>.Failure(DomainErrors.ExpensePayer.ExpenseIdRequired());
             
-            if (threadMemberId == default)
-                return DomainResult<ExpensePayer>.Failure(DomainErrors.ExpensePayer.ThreadMemberIdRequired());
-            
-            if (amountPaidOriginalCurrency <= 0)
-                return DomainResult<ExpensePayer>.Failure(DomainErrors.ExpensePayer.AmountPaidMustBeGreaterThanZero());
-            
-            if (fxRateOriginalToThread <= 0)
-                return DomainResult<ExpensePayer>.Failure(DomainErrors.ExpensePayer.InvalidFxRate());
+            var validationResult = payer.Validate();
+            if (!validationResult.IsSuccess)
+                return DomainResult<ExpensePayer>.Failure(validationResult.Error!);
+
+            if (amountPaidThreadCurrency < 0)
+                return DomainResult<ExpensePayer>.Failure(DomainErrors.ExpensePayer.InvalidThreadAmount());
             
             return DomainResult<ExpensePayer>.Success(
                 new ExpensePayer(
-                    expenseId, 
-                    threadMemberId, 
-                    amountPaidOriginalCurrency, 
-                    fxRateOriginalToThread));
+                    expenseId,
+                    payer,
+                    amountPaidThreadCurrency));
+        }
+
+        internal void ApplyAmounts(ExpensePayer validatedPayer)
+        {
+            AmountPaidOriginalCurrency = validatedPayer.AmountPaidOriginalCurrency;
+            AmountPaidThreadCurrency = validatedPayer.AmountPaidThreadCurrency;
         }
     }
 }
