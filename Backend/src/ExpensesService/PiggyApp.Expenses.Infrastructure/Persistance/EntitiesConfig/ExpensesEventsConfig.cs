@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PiggyApp.Expenses.Domain.Entities;
-using PiggyApp.Expenses.Domain.ValueObjects.ExpenseEvent;
 
 namespace PiggyApp.Expenses.Infrastructure.Persistance.EntitiesConfig
 {
@@ -23,27 +22,15 @@ namespace PiggyApp.Expenses.Infrastructure.Persistance.EntitiesConfig
                 .IsRequired();
 
             builder.Property(x => x.Code)
-                .HasConversion(
-                    code => code.Value,
-                    value => ExpenseEventCode.Create(value).Value!)
                 .HasColumnName("Code")
-                .HasMaxLength(ExpenseEventCode.MaxLength)
                 .IsRequired();
 
             builder.Property(x => x.Name)
-                .HasConversion(
-                    name => name.Value,
-                    value => ExpenseEventName.Create(value).Value!)
                 .HasColumnName("Name")
-                .HasMaxLength(ExpenseEventName.MaxLength)
                 .IsRequired();
 
             builder.Property(x => x.Description)
-                .HasConversion(
-                    descryption => descryption.Value,
-                    value => ExpenseEventDescryption.Create(value).Value!)
                 .HasColumnName("Description")
-                .HasMaxLength(ExpenseEventDescryption.MaxLength)
                 .IsRequired();
 
             builder.HasIndex(x => x.Code)

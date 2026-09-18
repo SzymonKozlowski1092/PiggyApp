@@ -1,6 +1,7 @@
 ﻿using PiggyApp.Backend.Shared.Domain.Results;
 using PiggyApp.Backend.Shared.Domain.ValueObjects;
 using PiggyApp.Expenses.Domain.Errors;
+using PiggyApp.Expenses.Domain.ValueObjects;
 
 namespace PiggyApp.Expenses.Domain.Entities
 {
@@ -13,7 +14,7 @@ namespace PiggyApp.Expenses.Domain.Entities
         public Guid FromThreadMemberId { get; private set; }
         public Guid ToThreadMemberId { get; private set; }
         public Guid RecordedByThreadMemberId { get; private set; }
-        public decimal AmountThreadCurrency { get; private set; }
+        public Amount AmountThreadCurrency { get; private set; } = default!;
 
         public DateTimeOffset CreatedAt { get; private set; }
         public DateTimeOffset? DeletedAt { get; private set; }
@@ -26,7 +27,7 @@ namespace PiggyApp.Expenses.Domain.Entities
             Guid fromThreadMemberId,
             Guid toThreadMemberId,
             Guid recorderByThreadMemberId,
-            decimal amountThreadCurrency,
+            Amount amountThreadCurrency,
             DateTimeOffset? createdAt = null)
         {
             Id = Guid.NewGuid();
@@ -69,6 +70,10 @@ namespace PiggyApp.Expenses.Domain.Entities
             if(amountThreadCurrency <= 0)
                 return DomainResult<Settlement>.Failure(DomainErrors.Settlement.AmountMustBeGreaterThanZero());
 
+            var amountResult = Amount.Create(amountThreadCurrency);
+            if (amountResult.IsFailure)
+                return DomainResult<Settlement>.Failure(amountResult.Error!);
+
             return DomainResult<Settlement>.Success(
                 new Settlement(
                     threadId,
@@ -76,7 +81,7 @@ namespace PiggyApp.Expenses.Domain.Entities
                     fromThreadMemberId,
                     toThreadMemberId,
                     recorderByThreadMemberId,
-                    amountThreadCurrency,
+                    amountResult.Value!,
                     createdAt));
         }
     }

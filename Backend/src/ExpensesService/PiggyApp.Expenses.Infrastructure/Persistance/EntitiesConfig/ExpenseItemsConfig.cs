@@ -1,8 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PiggyApp.Expenses.Domain.Entities;
-using PiggyApp.Expenses.Domain.ValueObjects;
-using PiggyApp.Expenses.Domain.ValueObjects.ExpenseItem;
 
 namespace PiggyApp.Expenses.Infrastructure.Persistance.EntitiesConfig
 {
@@ -31,31 +29,20 @@ namespace PiggyApp.Expenses.Infrastructure.Persistance.EntitiesConfig
                 .IsRequired();
 
             builder.Property(x => x.Name)
-                .HasConversion(
-                    name => name.Value,
-                    value => ExpenseItemName.Create(value).Value!)
                 .HasColumnName("Name")
-                .HasMaxLength(ExpenseItemName.MaxLength)
                 .IsRequired();
 
             builder.Property(x => x.UnitCostOriginalCurrency)
-                .HasPrecision(19, 4)
                 .IsRequired();
 
             builder.Property(x => x.Quantity)
-                .HasConversion(
-                    quantity => quantity.Value,
-                    value => Quantity.Create(value).Value!)
                 .HasColumnName("Quantity")
-                .HasPrecision(14, Quantity.Scale)
                 .IsRequired();
 
             builder.Property(x => x.LineTotalOriginalCurrency)
-                .HasPrecision(19, 4)
                 .IsRequired();
 
             builder.Property(x => x.LineTotalThreadCurrency)
-                .HasPrecision(19, 4)
                 .IsRequired();
 
             builder.Property(x => x.SplitMethodId)

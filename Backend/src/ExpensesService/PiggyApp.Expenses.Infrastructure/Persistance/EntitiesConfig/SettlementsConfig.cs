@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using PiggyApp.Backend.Shared.Domain.ValueObjects;
 using PiggyApp.Expenses.Domain.Entities;
 
 namespace PiggyApp.Expenses.Infrastructure.Persistance.EntitiesConfig
@@ -31,11 +30,7 @@ namespace PiggyApp.Expenses.Infrastructure.Persistance.EntitiesConfig
                 .IsRequired();
 
             builder.Property(x => x.ThreadCurrencyCode)
-                .HasConversion(
-                    currencyCode => currencyCode.Value,
-                    value => CurrencyCode.Create(value).Value!)
                 .HasColumnName("ThreadCurrencyCode")
-                .HasMaxLength(CurrencyCode.Length)
                 .IsRequired();
 
             builder.Property(x => x.FromThreadMemberId)
@@ -48,7 +43,6 @@ namespace PiggyApp.Expenses.Infrastructure.Persistance.EntitiesConfig
                 .IsRequired();
 
             builder.Property(x => x.AmountThreadCurrency)
-                .HasPrecision(19, 4)
                 .IsRequired();
 
             builder.Property(x => x.CreatedAt)

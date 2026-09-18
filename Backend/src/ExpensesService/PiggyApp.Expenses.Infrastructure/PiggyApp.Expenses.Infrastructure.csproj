@@ -31,6 +31,7 @@
       <Link>Protos\currencies.proto</Link>
     </Protobuf>
     <InternalsVisibleTo Include="PiggyApp.Expenses.Application.Tests" />
+    <InternalsVisibleTo Include="PiggyApp.Expenses.Infrastructure.Tests" />
   </ItemGroup>
 
 </Project>

@@ -18,11 +18,11 @@ namespace PiggyApp.Expenses.Domain.Entities
         public int Position { get; private set; } = 0;
         public ExpenseItemName Name { get; private set; } = default!;
 
-        public decimal UnitCostOriginalCurrency { get; private set; }
+        public Amount UnitCostOriginalCurrency { get; private set; } = default!;
         public Quantity Quantity { get; private set; } = default!;
 
-        public decimal LineTotalOriginalCurrency { get; private set; }
-        public decimal LineTotalThreadCurrency { get; private set; }
+        public Amount LineTotalOriginalCurrency { get; private set; } = default!;
+        public Amount LineTotalThreadCurrency { get; private set; } = default!;
 
         public int SplitMethodId { get; private set; }
 
@@ -33,7 +33,7 @@ namespace PiggyApp.Expenses.Domain.Entities
         private ExpenseItem(
             Guid expenseId,
             ExpenseItemName name,
-            decimal unitCostOriginalCurrency,
+            Amount unitCostOriginalCurrency,
             Quantity quantity,
             AllocationContext allocationContext,
             int splitMethodId,
@@ -63,18 +63,20 @@ namespace PiggyApp.Expenses.Domain.Entities
             var validateResult = ExpenseItemValidator.ValidateCreationData(expenseId, 
                 name, out var validatedName,
                 quantity, out var validatedQuantity,
-                unitCostOriginalCurrency, fxRateOriginalToThread, split, allocationPrecision, position);
+                fxRateOriginalToThread, out var validatedFxRate,
+                unitCostOriginalCurrency, out var validatedUnitCost,
+                split, allocationPrecision, position);
             if (validateResult.IsFailure)
                 return DomainResult<ExpenseItem>.Failure(validateResult.Error!);
 
             var contextResult = AllocationContext.Create(
-                unitCostOriginalCurrency * validatedQuantity!.Value,
-                (unitCostOriginalCurrency * fxRateOriginalToThread) * validatedQuantity!.Value,
+                validatedUnitCost!.Value * validatedQuantity!.Value,
+                (validatedUnitCost.Value * validatedFxRate!.Value) * validatedQuantity!.Value,
                 allocationPrecision);
             if (contextResult.IsFailure)
                 return DomainResult<ExpenseItem>.Failure(contextResult.Error!);
 
-            var item = new ExpenseItem(expenseId, validatedName!, unitCostOriginalCurrency, 
+            var item = new ExpenseItem(expenseId, validatedName!, validatedUnitCost!,
                 validatedQuantity!, contextResult.Value!, split.SplitMethodId, position);
 
             var allocationsResult = ExpenseItemAllocation.CreateAllocations(item.Id, contextResult.Value!, split);

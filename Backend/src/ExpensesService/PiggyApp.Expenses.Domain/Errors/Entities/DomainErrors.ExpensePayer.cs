@@ -23,9 +23,9 @@ namespace PiggyApp.Expenses.Domain.Errors
                     "The original payment amount is outside the decimal(19,4) range.",
                     DomainErrorType.Validation);
 
-            public static DomainError AmountPaidTooManyFractionalDigits() =>
+            public static DomainError AmountPaidTooManyFractionalDigits(int originalCurrencyPrecision) =>
                 new("ExpensePayer.AmountPaidTooManyFractionalDigits",
-                    "The original payment amount can have at most 4 fractional digits.",
+                    $"The original payment amount can have at most {originalCurrencyPrecision} fractional digits for the expense currency.",
                     DomainErrorType.Validation);
 
             public static DomainError InvalidFxRate() =>
@@ -35,6 +35,11 @@ namespace PiggyApp.Expenses.Domain.Errors
             public static DomainError InvalidThreadAmount() =>
                 new("ExpensePayer.InvalidThreadAmount",
                     "The converted payment amount cannot be negative.");
+
+            public static DomainError ThreadAmountOutOfRange() =>
+                new("ExpensePayer.ThreadAmountOutOfRange",
+                    "The converted payment amount is outside the decimal(19,4) range.",
+                    DomainErrorType.Validation);
         }
     }
 }

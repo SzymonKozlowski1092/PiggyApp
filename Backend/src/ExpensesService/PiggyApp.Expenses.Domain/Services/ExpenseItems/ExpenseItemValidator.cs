@@ -13,14 +13,16 @@ namespace PiggyApp.Expenses.Domain.Services.ExpenseItems
             Guid expenseId,
             string name, out ExpenseItemName? validatedName,
             decimal quantity, out Quantity? validatedQuantity,
-            decimal unitCostOriginalCurrency,
-            decimal fxRateOriginalToThread,
+            decimal fxRateOriginalToThread, out FxRate? validatedFxRate,
+            decimal unitCostOriginalCurrency, out Amount? validatedUnitCost,
             SplitDefinition split,
             AllocationPrecision allocationPrecision,
             int position = 0)
         {
             validatedName = null;
             validatedQuantity = null;
+            validatedFxRate = null;
+            validatedUnitCost = null;
 
             if (expenseId == default)
                 return DomainResult.Failure(DomainErrors.ExpenseItem.ExpenseIdRequired());
@@ -33,16 +35,26 @@ namespace PiggyApp.Expenses.Domain.Services.ExpenseItems
                 return DomainResult.Failure(createNameResult.Error!);
             validatedName = createNameResult.Value!;
 
+            if (allocationPrecision is null)
+                return DomainResult.Failure(DomainErrors.Allocation.PrecisionRequired());
+
             if (unitCostOriginalCurrency <= 0)
                 return DomainResult.Failure(DomainErrors.ExpenseItem.InvalidUnitCostOriginalCurrency());
+
+            var unitCostResult = Amount.Create(unitCostOriginalCurrency, allocationPrecision.OriginalCurrencyScale);
+            if (unitCostResult.IsFailure)
+                return DomainResult.Failure(DomainErrors.ExpenseItem.InvalidUnitCostOriginalCurrency());
+            validatedUnitCost = unitCostResult.Value!;
 
             var createQuantityResult = Quantity.Create(quantity);
             if (createQuantityResult.IsFailure)
                 return DomainResult.Failure(createQuantityResult.Error!);
             validatedQuantity = createQuantityResult.Value!;
 
-            if (fxRateOriginalToThread <= 0)
-                return DomainResult.Failure(DomainErrors.ExpenseItem.InvalidFxRateOriginalToThread());
+            var fxRateCreateResult = FxRate.Create(fxRateOriginalToThread);
+            if (fxRateCreateResult.IsFailure)
+                return DomainResult.Failure(fxRateCreateResult.Error!);
+            validatedFxRate = fxRateCreateResult.Value!;
 
             if (split is null)
                 return DomainResult.Failure(DomainErrors.Allocation.SplitRequired());

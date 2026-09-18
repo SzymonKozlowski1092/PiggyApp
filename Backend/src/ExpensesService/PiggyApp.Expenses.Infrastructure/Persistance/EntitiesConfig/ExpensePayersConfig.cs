@@ -27,11 +27,9 @@ namespace PiggyApp.Expenses.Infrastructure.Persistance.EntitiesConfig
                 .IsRequired();
 
             builder.Property(x => x.AmountPaidOriginalCurrency)
-                .HasPrecision(19, 4)
                 .IsRequired();
 
             builder.Property(x => x.AmountPaidThreadCurrency)
-                .HasPrecision(19, 4)
                 .IsRequired();
 
             builder.HasIndex(x => x.ThreadMemberId);

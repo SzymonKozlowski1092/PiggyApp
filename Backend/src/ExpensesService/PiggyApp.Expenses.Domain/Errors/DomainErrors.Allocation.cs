@@ -28,7 +28,7 @@ namespace PiggyApp.Expenses.Domain.Errors
                 new("Allocation.EqualSplitAmountsTooSmall", "An equal split requires at least one minimum currency unit per member in both currencies.");
 
             public static DomainError AmountsOutOfRange() =>
-                new("Allocation.AmountsOutOfRange", "The item totals exceed the supported allocation calculation range for the selected currency scales.");
+                new("Allocation.AmountsOutOfRange", "The item totals exceed the supported monetary range.");
 
             public static DomainError UnsupportedSplit() =>
                 new("Allocation.UnsupportedSplit", "The split definition is not supported.");

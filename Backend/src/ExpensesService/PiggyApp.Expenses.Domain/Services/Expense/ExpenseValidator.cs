@@ -8,17 +8,17 @@ namespace PiggyApp.Expenses.Domain.Services.Expense
     internal static class ExpenseValidator
     {
         internal static DomainResult ValidateCreationData(
-            string name,
-            out ExpenseName? validatedName,
+            string name, out ExpenseName? validatedName,
+            decimal fxRateOriginalToThread, out FxRate? validatedFxRate,
             CurrencySnapshot originalCurrency,
             CurrencySnapshot threadCurrency,
-            decimal fxRateOriginalToThread,
             DateTimeOffset expenseDate,
             Guid createdByThreadMemberId,
             Guid threadId,
             DateTimeOffset now)
         {
             validatedName = null;
+            validatedFxRate = null;
 
             var createNameResult = ExpenseName.Create(name);
             if (createNameResult.IsFailure)
@@ -34,8 +34,10 @@ namespace PiggyApp.Expenses.Domain.Services.Expense
             if (originalCurrency.Code == threadCurrency.Code && originalCurrency.Precision != threadCurrency.Precision)
                 return DomainResult.Failure(DomainErrors.Expense.InconsistentCurrencyPrecision());
 
-            if (fxRateOriginalToThread <= 0)
-                return DomainResult.Failure(DomainErrors.Expense.InvalidFxRate());
+            var createFxRateResult = FxRate.Create(fxRateOriginalToThread);
+            if (createFxRateResult.IsFailure)
+                return DomainResult.Failure(createFxRateResult.Error!);
+            validatedFxRate = createFxRateResult.Value!;
 
             if (originalCurrency.Code == threadCurrency.Code && fxRateOriginalToThread != 1m)
                 return DomainResult.Failure(DomainErrors.Expense.SameCurrencyRequiresUnitFxRate());

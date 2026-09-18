@@ -1,8 +1,11 @@
-﻿namespace PiggyApp.Expenses.Domain.Models.Payers
+﻿using PiggyApp.Expenses.Domain.ValueObjects;
+
+namespace PiggyApp.Expenses.Domain.Models.Payers
 {
     internal sealed record CreatePayerContext(
         Guid ExpenseId,
-        decimal TotalOriginalCurrency,
-        decimal TotalThreadCurrency,
+        Amount TotalOriginalCurrency,
+        Amount TotalThreadCurrency,
+        int OriginalCurrencyPrecision,
         int ThreadCurrencyPrecision);
 }

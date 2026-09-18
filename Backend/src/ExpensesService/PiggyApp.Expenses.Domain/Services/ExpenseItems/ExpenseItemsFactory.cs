@@ -26,7 +26,7 @@ namespace PiggyApp.Expenses.Domain.Services.ExpenseItems
             {
                 var itemResult = ExpenseItem.Create(
                     context.ExpenseId, item.Name, item.UnitCostOriginalCurrency, item.Quantity,
-                    context.FxRateOriginalToThread, item.Split, precisionResult.Value!, item.Position);
+                    context.FxRateOriginalToThread.Value, item.Split, precisionResult.Value!, item.Position);
                 if (itemResult.IsFailure)
                     return DomainResult<IReadOnlyList<ExpenseItem>>.Failure(itemResult.Error!);
 

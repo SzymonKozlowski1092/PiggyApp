@@ -24,9 +24,9 @@ namespace PiggyApp.Expenses.Domain.Entities
         public int OriginalCurrencyPrecision { get; private set; }
         public int ThreadCurrencyPrecision { get; private set; }
 
-        public decimal FxRateOriginalToThread { get; private set; }
-        public decimal TotalOriginalCurrency { get; private set; }
-        public decimal TotalThreadCurrency { get; private set; }
+        public FxRate FxRateOriginalToThread { get; private set; } = FxRate.Default;
+        public Amount TotalOriginalCurrency { get; private set; } = Amount.Zero;
+        public Amount TotalThreadCurrency { get; private set; } = Amount.Zero;
 
         public DateTimeOffset ExpenseDate { get; private set; }
         public DateTimeOffset CreatedAt { get; private set; }
@@ -45,7 +45,7 @@ namespace PiggyApp.Expenses.Domain.Entities
         private Expense(ExpenseName name,
             CurrencySnapshot originalCurrency,
             CurrencySnapshot threadCurrency,
-            decimal fxRateOriginalToThread,
+            FxRate fxRateOriginalToThread,
             DateTimeOffset expenseDate,
             Guid createdByThreadMemberId,
             Guid threadId,
@@ -81,8 +81,9 @@ namespace PiggyApp.Expenses.Domain.Entities
             var now = createdAt.HasValue ? createdAt.Value : DateTimeOffset.UtcNow;
 
             var validationResult = ExpenseValidator.ValidateCreationData(
-                name, out var validatedName, originalCurrency, threadCurrency, 
-                fxRateOriginalToThread, expenseDate, createdByThreadMemberId, threadId, now);
+                name, out var validatedName,
+                fxRateOriginalToThread, out var validatedFxRate,
+                originalCurrency, threadCurrency, expenseDate, createdByThreadMemberId, threadId, now);
 
             if (validationResult.IsFailure)
                 return DomainResult<Expense>.Failure(validationResult.Error!);
@@ -92,7 +93,7 @@ namespace PiggyApp.Expenses.Domain.Entities
                     validatedName!,
                     originalCurrency,
                     threadCurrency,
-                    fxRateOriginalToThread,
+                    validatedFxRate!,
                     expenseDate,
                     createdByThreadMemberId,
                     threadId,
@@ -109,7 +110,7 @@ namespace PiggyApp.Expenses.Domain.Entities
                 return DomainResult.Failure(DomainErrors.Expense.Deleted());
 
             var now = editedAt.HasValue ? editedAt.Value : DateTimeOffset.UtcNow;
-            if (now < CreatedAt)
+            if (now < CreatedAt || now < UpdatedAt)
                 return DomainResult.Failure(DomainErrors.Expense.InvalidEditedAt());
 
             var candidateName = Name;
@@ -136,15 +137,23 @@ namespace PiggyApp.Expenses.Domain.Entities
                     candidateItems = prepareItemsResult.Value!;
                 }
 
-                var totalOriginalCurrency = candidateItems.Sum(item => item.LineTotalOriginalCurrency);
-                var totalThreadCurrency = candidateItems.Sum(item => item.LineTotalThreadCurrency);
+                var originalTotalResult = Amount.Create(
+                    candidateItems.Sum(item => item.LineTotalOriginalCurrency.Value), OriginalCurrencyPrecision);
+                var threadTotalResult = Amount.Create(
+                    candidateItems.Sum(item => item.LineTotalThreadCurrency.Value), ThreadCurrencyPrecision);
+                if (originalTotalResult.IsFailure || threadTotalResult.IsFailure)
+                    return DomainResult.Failure(DomainErrors.Expense.AmountsOutOfRange());
+
+                var totalOriginalCurrency = originalTotalResult.Value!;
+                var totalThreadCurrency = threadTotalResult.Value!;
                 
                 var payerInputs = payers ?? _payers.Select(payer => 
-                    new CreatePayer(payer.ThreadMemberId, payer.AmountPaidOriginalCurrency));
+                    new CreatePayer(payer.ThreadMemberId, payer.AmountPaidOriginalCurrency.Value));
                 
                 var preparePayersResult = ExpensePayersFactory.PreparePayers(
                     payerInputs, 
-                    new CreatePayerContext(Id, totalOriginalCurrency, totalThreadCurrency, ThreadCurrencyPrecision));
+                    new CreatePayerContext(Id, totalOriginalCurrency, totalThreadCurrency,
+                        OriginalCurrencyPrecision, ThreadCurrencyPrecision));
                 if (preparePayersResult.IsFailure)
                     return DomainResult.Failure(preparePayersResult.Error!);
 
@@ -193,7 +202,7 @@ namespace PiggyApp.Expenses.Domain.Entities
                 return DomainResult.Failure(DomainErrors.Expense.AlreadyDeleted());
 
             var now = deletedAt ?? DateTimeOffset.UtcNow;
-            if (now < CreatedAt)
+            if (now < CreatedAt || now < UpdatedAt)
                 return DomainResult.Failure(DomainErrors.Expense.InvalidDeletedAt());
 
             DeletedAt = now;

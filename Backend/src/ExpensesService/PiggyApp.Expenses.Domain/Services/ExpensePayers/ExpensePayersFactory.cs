@@ -18,7 +18,7 @@ namespace PiggyApp.Expenses.Domain.Services.ExpensePayers
                 if (payer is null)
                     return DomainResult<IReadOnlyList<ExpensePayer>>.Failure(DomainErrors.Expense.PayerRequired());
 
-                var validationResult = payer.Validate();
+                var validationResult = payer.Validate(context.OriginalCurrencyPrecision);
                 if (validationResult.IsFailure)
                     return DomainResult<IReadOnlyList<ExpensePayer>>.Failure(validationResult.Error!);
 
@@ -27,14 +27,16 @@ namespace PiggyApp.Expenses.Domain.Services.ExpensePayers
             }
 
             var allocationResult = PayerAmountAllocator.Allocate(
-                inputs, context.TotalOriginalCurrency, context.TotalThreadCurrency, context.ThreadCurrencyPrecision);
+                inputs, context.TotalOriginalCurrency.Value, context.TotalThreadCurrency.Value, context.ThreadCurrencyPrecision);
             if (allocationResult.IsFailure)
                 return DomainResult<IReadOnlyList<ExpensePayer>>.Failure(allocationResult.Error!);
 
             var candidates = new List<ExpensePayer>(inputs.Length);
             for (var index = 0; index < inputs.Length; index++)
             {
-                var payerResult = ExpensePayer.Create(context.ExpenseId, inputs[index], allocationResult.Value![index]);
+                var payerResult = ExpensePayer.Create(
+                    context.ExpenseId, inputs[index], allocationResult.Value![index],
+                    context.OriginalCurrencyPrecision, context.ThreadCurrencyPrecision);
                 if (payerResult.IsFailure)
                     return DomainResult<IReadOnlyList<ExpensePayer>>.Failure(payerResult.Error!);
 

@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PiggyApp.Expenses.Domain.Entities;
-using PiggyApp.Expenses.Domain.ValueObjects.ExpenseItem;
 
 namespace PiggyApp.Expenses.Infrastructure.Persistance.EntitiesConfig
 {
@@ -31,19 +30,13 @@ namespace PiggyApp.Expenses.Infrastructure.Persistance.EntitiesConfig
                 .IsRequired();
 
             builder.Property(x => x.SplitWeight)
-                .HasConversion(
-                    splitWeight => splitWeight.Value,
-                    value => SplitWeight.Create(value).Value!)
                 .HasColumnName("SplitWeight")
-                .HasPrecision(9, 6)
                 .IsRequired();
 
             builder.Property(x => x.AmountOwedOriginalCurrency)
-                .HasPrecision(19, 4)
                 .IsRequired();
 
             builder.Property(x => x.AmountOwedThreadCurrency)
-                .HasPrecision(19, 4)
                 .IsRequired();
 
             builder.HasIndex(x => x.ThreadMemberId);

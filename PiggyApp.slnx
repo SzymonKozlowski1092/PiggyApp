@@ -34,7 +34,10 @@
     <Project Path="Backend/src/UserProfileService/PiggyApp.UserProfile.Domain/PiggyApp.UserProfile.Domain.csproj" Id="0b6d321b-220f-4a5a-ad38-17f45928c553" />
     <Project Path="Backend/src/UserProfileService/PiggyApp.UserProfile.Infrastructure/PiggyApp.UserProfile.Infrastructure.csproj" Id="0700210e-6a0f-4976-88ff-b6a1398f775e" />
   </Folder>
-  <Folder Name="/Backend/tests/" />
+  <Folder Name="/Backend/tests/">
+    <Project Path="Backend/tests/PiggyApp.Expenses.Domain.Tests/PiggyApp.Expenses.Domain.Tests.csproj" />
+    <Project Path="Backend/tests/PiggyApp.Expenses.Infrastructure.Tests/PiggyApp.Expenses.Infrastructure.Tests.csproj" />
+  </Folder>
   <Folder Name="/Frontend/" />
   <Folder Name="/Frontend/src/">
     <Project Path="Frontend/src/PiggyApp.Frontend.Application/PiggyApp.Frontend.Application.csproj" />

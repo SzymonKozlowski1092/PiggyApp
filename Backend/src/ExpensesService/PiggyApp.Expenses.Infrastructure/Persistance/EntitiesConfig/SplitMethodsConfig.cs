@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PiggyApp.Expenses.Domain.Constants;
 using PiggyApp.Expenses.Domain.Entities;
-using PiggyApp.Expenses.Domain.ValueObjects.SplitMethod;
 
 namespace PiggyApp.Expenses.Infrastructure.Persistance.EntitiesConfig
 {
@@ -26,11 +25,7 @@ namespace PiggyApp.Expenses.Infrastructure.Persistance.EntitiesConfig
                 .ValueGeneratedNever();
 
             builder.Property(x => x.Name)
-                .HasConversion(
-                    name => name.Value,
-                    value => SplitMethodName.Create(value).Value!)
                 .HasColumnName("Name")
-                .HasMaxLength(SplitMethodName.MaxLength)
                 .IsRequired();
 
             builder.Property(x => x.IsActive)

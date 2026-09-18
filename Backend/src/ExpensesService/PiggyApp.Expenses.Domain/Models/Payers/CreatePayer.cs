@@ -1,5 +1,6 @@
 ﻿using PiggyApp.Backend.Shared.Domain.Results;
 using PiggyApp.Expenses.Domain.Errors;
+using PiggyApp.Expenses.Domain.ValueObjects;
 
 namespace PiggyApp.Expenses.Domain.Models.Payers
 {
@@ -7,24 +8,29 @@ namespace PiggyApp.Expenses.Domain.Models.Payers
         Guid ThreadMemberId,
         decimal AmountPaidOriginalCurrency)
     {
-        public const int AmountScale = 4;
-        public const decimal MaxAmount = 999_999_999_999_999.9999m;
+        public const int AmountScale = Amount.Scale;
+        public const decimal MaxAmount = Amount.MaxValue;
 
-        public DomainResult Validate()
+        public DomainResult<Amount> Validate(int originalCurrencyPrecision)
         {
             if (ThreadMemberId == default)
-                return DomainResult.Failure(DomainErrors.ExpensePayer.ThreadMemberIdRequired());
+                return DomainResult<Amount>.Failure(DomainErrors.ExpensePayer.ThreadMemberIdRequired());
 
             if (AmountPaidOriginalCurrency <= 0)
-                return DomainResult.Failure(DomainErrors.ExpensePayer.AmountPaidMustBeGreaterThanZero());
+                return DomainResult<Amount>.Failure(DomainErrors.ExpensePayer.AmountPaidMustBeGreaterThanZero());
 
-            if (AmountPaidOriginalCurrency > MaxAmount)
-                return DomainResult.Failure(DomainErrors.ExpensePayer.AmountPaidOutOfRange());
+            var amountResult = Amount.Create(AmountPaidOriginalCurrency, originalCurrencyPrecision);
+            if (amountResult.IsSuccess)
+                return amountResult;
 
-            if (decimal.Round(AmountPaidOriginalCurrency, AmountScale) != AmountPaidOriginalCurrency)
-                return DomainResult.Failure(DomainErrors.ExpensePayer.AmountPaidTooManyFractionalDigits());
-
-            return DomainResult.Success();
+            var error = amountResult.Error!;
+            return DomainResult<Amount>.Failure(error.Code switch
+            {
+                "Amount.InvalidPrecision" => DomainErrors.CurrencySnapshot.InvalidPrecision(),
+                "Amount.OutOfRange" => DomainErrors.ExpensePayer.AmountPaidOutOfRange(),
+                "Amount.TooManyFractionalDigits" => DomainErrors.ExpensePayer.AmountPaidTooManyFractionalDigits(originalCurrencyPrecision),
+                _ => error
+            });
         }
     }
 }

@@ -37,15 +37,15 @@ namespace PiggyApp.Expenses.Domain.Services.ExpenseItemsAllocations.Calculators
 
             var originalFactor = GetUnitFactor(context.Precision.OriginalCurrencyScale);
             var threadFactor = GetUnitFactor(context.Precision.ThreadCurrencyScale);
-            if (context.TotalOriginalCurrency > decimal.MaxValue / originalFactor ||
-                context.TotalThreadCurrency > decimal.MaxValue / threadFactor)
+            if (context.TotalOriginalCurrency.Value > decimal.MaxValue / originalFactor ||
+                context.TotalThreadCurrency.Value > decimal.MaxValue / threadFactor)
             {
                 return DomainResult<IReadOnlyList<CalculatedAllocation>>.Failure(
                     DomainErrors.Allocation.AmountsOutOfRange());
             }
 
-            var originalUnits = context.TotalOriginalCurrency * originalFactor;
-            var threadUnits = context.TotalThreadCurrency * threadFactor;
+            var originalUnits = context.TotalOriginalCurrency.Value * originalFactor;
+            var threadUnits = context.TotalThreadCurrency.Value * threadFactor;
             if (originalUnits < memberIds.Length || threadUnits < memberIds.Length)
                 return DomainResult<IReadOnlyList<CalculatedAllocation>>.Failure(
                     DomainErrors.Allocation.EqualSplitAmountsTooSmall());

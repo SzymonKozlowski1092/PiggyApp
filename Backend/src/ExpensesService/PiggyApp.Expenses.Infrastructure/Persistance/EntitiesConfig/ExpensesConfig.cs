@@ -1,8 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using PiggyApp.Backend.Shared.Domain.ValueObjects;
 using PiggyApp.Expenses.Domain.Entities;
-using PiggyApp.Expenses.Domain.ValueObjects.Expense;
 
 namespace PiggyApp.Expenses.Infrastructure.Persistance.EntitiesConfig
 {
@@ -54,30 +52,18 @@ namespace PiggyApp.Expenses.Infrastructure.Persistance.EntitiesConfig
                 .IsRequired();
 
             builder.Property(x => x.Name)
-                .HasConversion(
-                    name => name.Value,
-                    value => ExpenseName.Create(value).Value!)
                 .HasColumnName("Name")
-                .HasMaxLength(ExpenseName.MaxLength)
                 .IsRequired();
 
             builder.Property(x => x.ExpenseDate)
                 .IsRequired();
 
             builder.Property(x => x.OriginalCurrencyCode)
-                .HasConversion(
-                    currencyCode => currencyCode.Value,
-                    value => CurrencyCode.Create(value).Value!)
                 .HasColumnName("OriginalCurrencyCode")
-                .HasMaxLength(CurrencyCode.Length)
                 .IsRequired();
 
             builder.Property(x => x.ThreadCurrencyCode)
-                .HasConversion(
-                    currencyCode => currencyCode.Value,
-                    value => CurrencyCode.Create(value).Value!)
                 .HasColumnName("ThreadCurrencyCode")
-                .HasMaxLength(CurrencyCode.Length)
                 .IsRequired();
 
             builder.Property(x => x.OriginalCurrencyPrecision)
@@ -87,15 +73,12 @@ namespace PiggyApp.Expenses.Infrastructure.Persistance.EntitiesConfig
                 .IsRequired();
 
             builder.Property(x => x.FxRateOriginalToThread)
-                .HasPrecision(18, 8)
                 .IsRequired();
 
             builder.Property(x => x.TotalOriginalCurrency)
-                .HasPrecision(19, 4)
                 .IsRequired();
 
             builder.Property(x => x.TotalThreadCurrency)
-                .HasPrecision(19, 4)
                 .IsRequired();
 
             builder.Property(x => x.CreatedAt)

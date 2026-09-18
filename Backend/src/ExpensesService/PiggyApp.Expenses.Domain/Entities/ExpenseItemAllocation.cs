@@ -3,7 +3,9 @@ using PiggyApp.Expenses.Domain.Errors;
 using PiggyApp.Expenses.Domain.Models.ExpenseItemAllocations;
 using PiggyApp.Expenses.Domain.Models.ExpenseItemAllocations.Splits;
 using PiggyApp.Expenses.Domain.Services.ExpenseItemsAllocations;
+using PiggyApp.Expenses.Domain.ValueObjects;
 using PiggyApp.Expenses.Domain.ValueObjects.ExpenseItem;
+using PiggyApp.Expenses.Domain.ValueObjects.ExpenseItemAllocations;
 
 namespace PiggyApp.Expenses.Domain.Entities
 {
@@ -14,8 +16,8 @@ namespace PiggyApp.Expenses.Domain.Entities
 
         public SplitWeight SplitWeight { get; private set; } = default!;
 
-        public decimal AmountOwedOriginalCurrency { get; private set; }
-        public decimal AmountOwedThreadCurrency { get; private set; }
+        public Amount AmountOwedOriginalCurrency { get; private set; } = default!;
+        public Amount AmountOwedThreadCurrency { get; private set; } = default!;
 
         private ExpenseItemAllocation() { }
 
@@ -23,8 +25,8 @@ namespace PiggyApp.Expenses.Domain.Entities
             Guid expenseItemId,
             Guid threadMemberId,
             SplitWeight splitWeight,
-            decimal amountOwedOriginalCurrency,
-            decimal amountOwedThreadCurrency)
+            Amount amountOwedOriginalCurrency,
+            Amount amountOwedThreadCurrency)
         {
             ExpenseItemId = expenseItemId;
             ThreadMemberId = threadMemberId;
@@ -35,7 +37,8 @@ namespace PiggyApp.Expenses.Domain.Entities
 
         private static DomainResult<ExpenseItemAllocation> Create(
             Guid expenseItemId,
-            CalculatedAllocation allocation)
+            CalculatedAllocation allocation,
+            AllocationPrecision precision)
         {
             if (expenseItemId == Guid.Empty)
                 return DomainResult<ExpenseItemAllocation>.Failure(
@@ -53,12 +56,18 @@ namespace PiggyApp.Expenses.Domain.Entities
                 return DomainResult<ExpenseItemAllocation>.Failure(
                     DomainErrors.ExpenseItemAllocation.AmountsMustBePositive());
 
+            var originalAmountResult = Amount.Create(allocation.AmountOwedOriginalCurrency, precision.OriginalCurrencyScale);
+            var threadAmountResult = Amount.Create(allocation.AmountOwedThreadCurrency, precision.ThreadCurrencyScale);
+            if (originalAmountResult.IsFailure || threadAmountResult.IsFailure)
+                return DomainResult<ExpenseItemAllocation>.Failure(
+                    DomainErrors.Allocation.InvalidCalculatedAmounts());
+
             return DomainResult<ExpenseItemAllocation>.Success(new ExpenseItemAllocation(
                 expenseItemId,
                 allocation.ThreadMemberId,
                 splitWeightResult.Value!,
-                allocation.AmountOwedOriginalCurrency,
-                allocation.AmountOwedThreadCurrency));
+                originalAmountResult.Value!,
+                threadAmountResult.Value!));
         }
 
         internal static DomainResult<IReadOnlyList<ExpenseItemAllocation>> CreateAllocations(
@@ -88,22 +97,15 @@ namespace PiggyApp.Expenses.Domain.Entities
                     return DomainResult<IReadOnlyList<ExpenseItemAllocation>>.Failure(
                         DomainErrors.Allocation.InvalidCalculatedMembers());
 
-                if (decimal.Round(allocation.AmountOwedOriginalCurrency, context.Precision.OriginalCurrencyScale) != allocation.AmountOwedOriginalCurrency ||
-                    decimal.Round(allocation.AmountOwedThreadCurrency, context.Precision.ThreadCurrencyScale) != allocation.AmountOwedThreadCurrency)
-                {
-                    return DomainResult<IReadOnlyList<ExpenseItemAllocation>>.Failure(
-                        DomainErrors.Allocation.InvalidCalculatedAmounts());
-                }
-
-                var createResult = Create(expenseItemId, allocation);
+                var createResult = Create(expenseItemId, allocation, context.Precision);
                 if (createResult.IsFailure)
                     return DomainResult<IReadOnlyList<ExpenseItemAllocation>>.Failure(createResult.Error!);
 
                 allocations.Add(createResult.Value!);
             }
 
-            if (allocations.Sum(x => x.AmountOwedOriginalCurrency) != context.TotalOriginalCurrency ||
-                allocations.Sum(x => x.AmountOwedThreadCurrency) != context.TotalThreadCurrency)
+            if (allocations.Sum(x => x.AmountOwedOriginalCurrency.Value) != context.TotalOriginalCurrency.Value ||
+                allocations.Sum(x => x.AmountOwedThreadCurrency.Value) != context.TotalThreadCurrency.Value)
             {
                 return DomainResult<IReadOnlyList<ExpenseItemAllocation>>.Failure(
                     DomainErrors.Allocation.InvalidCalculatedAmounts());

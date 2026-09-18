@@ -16,7 +16,7 @@ namespace PiggyApp.Expenses.Domain.Errors
 
             public static DomainError InvalidUnitCostOriginalCurrency() =>
                 new("ExpenseItem.InvalidUnitCostOriginalCurrency",
-                    "The unit cost in original currency must be greater than 0.");
+                    "The unit cost in original currency must be positive, within the supported monetary range, and respect the currency precision.");
 
             public static DomainError InvalidQuantity() =>
                 new("ExpenseItem.InvalidQuantity",
