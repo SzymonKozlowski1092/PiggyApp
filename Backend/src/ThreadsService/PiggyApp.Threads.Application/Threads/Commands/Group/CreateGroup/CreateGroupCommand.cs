@@ -2,7 +2,7 @@
 using PiggyApp.Backend.Shared.Application.Results;
 using PiggyApp.Threads.Application.Threads.Dtos;
 
-namespace PiggyApp.Threads.Application.Threads.Group.CreateGroup
+namespace PiggyApp.Threads.Application.Threads.Commands.Group.CreateGroup
 {
     public sealed record CreateGroupCommand(
         string Name,

@@ -4,7 +4,7 @@ using PiggyApp.Backend.Shared.Application.Results;
 using PiggyApp.Threads.Application.Threads.Dtos;
 using PiggyApp.Threads.Domain.Constants;
 
-namespace PiggyApp.Threads.Application.Threads.GetPagedUserThreads
+namespace PiggyApp.Threads.Application.Threads.Queries.GetPagedUserThreads
 {
     public sealed record GetPagedUserThreadsQuery(
         string? SearchPhrase,

@@ -11,7 +11,7 @@ using PiggyApp.Threads.Domain.Entities;
 using PiggyApp.Threads.Domain.Repositories;
 using DomainThread = PiggyApp.Threads.Domain.Entities.Thread;
 
-namespace PiggyApp.Threads.Application.Threads.GetPagedUserThreads
+namespace PiggyApp.Threads.Application.Threads.Queries.GetPagedUserThreads
 {
     internal sealed class GetPagedUserThreadsQueryHandler(
         IThreadRepository threadRepository,

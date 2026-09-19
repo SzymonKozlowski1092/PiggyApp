@@ -1,5 +1,6 @@
 ﻿using Microsoft.OpenApi;
 using PiggyApp.Backend.Shared.API.Extensions;
+using PiggyApp.Threads.API.Grpc.GrpcServices;
 using PiggyApp.Threads.API.Middlewares;
 
 namespace PiggyApp.Threads.API.Extensions
@@ -10,6 +11,7 @@ namespace PiggyApp.Threads.API.Extensions
         {
             builder.Services.AddControllers();
             builder.Services.AddSharedProblemDetails();
+            builder.Services.AddGrpc();
 
             builder.Services.AddScoped<ErrorHandlingMiddleware>();
 
@@ -33,6 +35,14 @@ namespace PiggyApp.Threads.API.Extensions
                     [new OpenApiSecuritySchemeReference("Bearer", document)] = []
                 });
             });
+        }
+
+        public static WebApplication AddGrpc(this WebApplication app)
+        {
+            app.MapGrpcService<ThreadMembersGrpcService>();
+            app.MapGet("/", () => "gRPC ProfileService is running");
+
+            return app;
         }
     }
 }

@@ -1,7 +1,7 @@
 ﻿using FluentValidation;
 using PiggyApp.Threads.Domain.ValueObjects;
 
-namespace PiggyApp.Threads.Application.Threads.Contact.CreatePlaceholderContact
+namespace PiggyApp.Threads.Application.Threads.Commands.Contact.CreatePlaceholderContact
 {
     public sealed class CreatePlaceholderContactCommandValidator : AbstractValidator<CreatePlaceholderContactCommand>
     {

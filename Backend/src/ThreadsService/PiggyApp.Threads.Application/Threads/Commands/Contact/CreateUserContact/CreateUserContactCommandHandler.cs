@@ -13,7 +13,7 @@ using PiggyApp.Threads.Application.ThreadTypes.Dtos.Responses;
 using PiggyApp.Threads.Domain.Entities;
 using PiggyApp.Threads.Domain.Repositories;
 
-namespace PiggyApp.Threads.Application.Threads.Contact.CreateContact
+namespace PiggyApp.Threads.Application.Threads.Commands.Contact.CreateUserContact
 {
     internal sealed class CreateUserContactCommandHandler(
         IContactThreadRepository contactThreadRepository,

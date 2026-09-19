@@ -1,0 +1,27 @@
+﻿syntax = "proto3";
+
+option csharp_namespace = "ThreadsService.ThreadMembers.Grpc";
+
+package threads;
+
+service ThreadMembersGrpc {
+    rpc GetThreadMember(GetThreadMemberRequest) returns (GetThreadMemberResponse);
+}
+
+message ThreadMemberRoleDto {
+    int32 id = 1;
+    string name = 2;
+}
+
+message GetThreadMemberRequest {
+    string thread_id = 1;
+    string profile_id = 2;
+}
+
+message GetThreadMemberResponse {
+    string id = 1;
+    string display_name = 2;
+    optional string profile_id = 3;
+    ThreadMemberRoleDto role = 4;
+    string thread_id = 5;
+}

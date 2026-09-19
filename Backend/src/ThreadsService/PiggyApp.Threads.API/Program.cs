@@ -26,6 +26,7 @@ namespace PiggyApp.Threads.API
             var app = builder.Build();
 
             app.MapDefaultEndpoints();
+            app.AddGrpc();
 
             app.Services.ApplyMigrations();
 

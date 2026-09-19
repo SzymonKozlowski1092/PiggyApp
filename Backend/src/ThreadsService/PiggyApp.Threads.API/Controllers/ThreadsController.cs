@@ -6,8 +6,8 @@ using PiggyApp.Backend.Shared.Application.Common;
 using PiggyApp.Threads.Application.InviteCodes.Dtos;
 using PiggyApp.Threads.Application.InviteCodes.GetActiveThreadInviteCode;
 using PiggyApp.Threads.Application.Threads.Dtos;
-using PiggyApp.Threads.Application.Threads.GetPagedUserThreads;
-using PiggyApp.Threads.Application.Threads.GetThreadById;
+using PiggyApp.Threads.Application.Threads.Queries.GetPagedUserThreads;
+using PiggyApp.Threads.Application.Threads.Queries.GetThreadById;
 
 namespace PiggyApp.Threads.API.Controllers
 {

@@ -8,6 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Grpc.AspNetCore" Version="2.83.0" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.6" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.9">
       <PrivateAssets>all</PrivateAssets>
@@ -24,5 +25,9 @@
     <ProjectReference Include="..\PiggyApp.Threads.Application\PiggyApp.Threads.Application.csproj" />
     <ProjectReference Include="..\PiggyApp.Threads.Infrastructure\PiggyApp.Threads.Infrastructure.csproj" />
   </ItemGroup>
+
+	<ItemGroup>
+		<Protobuf Include="Grpc\Protos\thread_members.proto" GrpcServices="Server" />
+	</ItemGroup>
 
 </Project>

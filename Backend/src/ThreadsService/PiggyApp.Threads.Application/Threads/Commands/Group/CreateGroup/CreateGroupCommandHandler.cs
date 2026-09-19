@@ -13,7 +13,7 @@ using PiggyApp.Threads.Application.ThreadTypes.Dtos.Responses;
 using PiggyApp.Threads.Domain.Entities;
 using PiggyApp.Threads.Domain.Repositories;
 
-namespace PiggyApp.Threads.Application.Threads.Group.CreateGroup
+namespace PiggyApp.Threads.Application.Threads.Commands.Group.CreateGroup
 {
     internal sealed class CreateGroupCommandHandler(
         IGroupThreadRepository groupRepository,

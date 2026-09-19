@@ -1,7 +1,7 @@
 ﻿using FluentValidation;
 using PiggyApp.Threads.Domain.ValueObjects;
 
-namespace PiggyApp.Threads.Application.Threads.Group.CreateGroup
+namespace PiggyApp.Threads.Application.Threads.Commands.Group.CreateGroup
 {
     public sealed class CreateGroupCommandValidator : AbstractValidator<CreateGroupCommand>
     {

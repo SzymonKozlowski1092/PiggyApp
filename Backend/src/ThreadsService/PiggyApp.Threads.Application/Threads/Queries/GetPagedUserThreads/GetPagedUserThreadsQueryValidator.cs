@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace PiggyApp.Threads.Application.Threads.GetPagedUserThreads
+namespace PiggyApp.Threads.Application.Threads.Queries.GetPagedUserThreads
 {
     public sealed class GetPagedUserThreadsQueryValidator : AbstractValidator<GetPagedUserThreadsQuery>
     {

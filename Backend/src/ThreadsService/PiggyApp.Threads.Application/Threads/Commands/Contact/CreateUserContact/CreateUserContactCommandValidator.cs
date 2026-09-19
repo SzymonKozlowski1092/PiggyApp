@@ -1,7 +1,6 @@
 ﻿using FluentValidation;
-using PiggyApp.Threads.Application.Threads.Contact.CreateContact;
 
-namespace PiggyApp.Threads.Application.Threads.Contact.CreateUserContact
+namespace PiggyApp.Threads.Application.Threads.Commands.Contact.CreateUserContact
 {
     public sealed class CreateUserContactCommandValidator : AbstractValidator<CreateUserContactCommand>
     {

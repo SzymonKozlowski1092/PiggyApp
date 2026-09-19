@@ -12,7 +12,7 @@ using PiggyApp.Threads.Domain.Entities;
 using PiggyApp.Threads.Domain.Repositories;
 using DomainThread = PiggyApp.Threads.Domain.Entities.Thread;
 
-namespace PiggyApp.Threads.Application.Threads.GetThreadById
+namespace PiggyApp.Threads.Application.Threads.Queries.GetThreadById
 {
     internal sealed class GetThreadByIdQueryHandler(
         IThreadRepository threadRepository,
