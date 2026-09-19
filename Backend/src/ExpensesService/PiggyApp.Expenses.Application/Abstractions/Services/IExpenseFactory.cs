@@ -9,7 +9,6 @@ namespace PiggyApp.Expenses.Application.Abstractions.Services
             string name,
             string originalCurrencyCode,
             string threadCurrencyCode,
-            decimal fxRateOriginalToThread,
             DateTimeOffset expenseDate,
             Guid createdByThreadMemberId,
             Guid threadId,

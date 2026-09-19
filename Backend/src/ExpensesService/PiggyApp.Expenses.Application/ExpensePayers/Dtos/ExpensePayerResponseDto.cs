@@ -1,6 +1,8 @@
 ﻿namespace PiggyApp.Expenses.Application.ExpensePayers.Dtos
 {
-    public class ExpensePayerResponseDto
-    {
-    }
+    public sealed record ExpensePayerResponseDto(
+        Guid ExpenseId,
+        Guid ThreadMemberId,
+        decimal AmountPaidOriginalCurrency,
+        decimal AmountPaidThreadCurrency);
 }

@@ -25,6 +25,7 @@ namespace PiggyApp.Expenses.Domain.Entities
         public Amount LineTotalThreadCurrency { get; private set; } = default!;
 
         public int SplitMethodId { get; private set; }
+        public SplitMethod SplitMethod { get; private set; } = default!;
 
         public IReadOnlyCollection<ExpenseItemAllocation> Allocations => _allocations.AsReadOnly();
 

@@ -1,6 +1,6 @@
-﻿using MediatR;
+﻿using AutoMapper;
+using MediatR;
 using Microsoft.Extensions.Logging;
-using PiggyApp.Backend.CurrenciesService.Abstractions;
 using PiggyApp.Backend.Shared.Application.Abstractions.Auth;
 using PiggyApp.Backend.Shared.Application.Abstractions.Services;
 using PiggyApp.Backend.Shared.Application.Results;
@@ -9,16 +9,14 @@ using PiggyApp.Backend.Shared.Application.Results.Errors.Abstractions;
 using PiggyApp.Expenses.Application.Abstractions;
 using PiggyApp.Expenses.Application.Abstractions.Services;
 using PiggyApp.Expenses.Application.Expenses.Dtos;
-using PiggyApp.Expenses.Domain.Entities;
 using PiggyApp.Expenses.Domain.Repositories;
-using PiggyApp.Expenses.Domain.ValueObjects;
 
 namespace PiggyApp.Expenses.Application.Expenses.CreateExpense
 {
     internal class CreateExpenseCommandHandler(
         IExpenseRepository expenseRepository,
-        ICurrencyCatalog currencyCatalog,
-        ICurrenciesFxRateService currenciesFxRateService,
+        IExpenseFactory expenseFactory,
+        IMapper mapper,
         IDateTimeProvider dateTimeProvider,
         IUserContext userContext,
         IUnitOfWork unitOfWork,
@@ -35,52 +33,24 @@ namespace PiggyApp.Expenses.Application.Expenses.CreateExpense
             if(!userContext.IsAuthenticated || !userContext.UserId.HasValue)
                 return Failure(new Unauthorized("User is not authenticated"));
 
-            //Creating expense original currency snapshot
-            var currenciesResult = await currencyCatalog.GetByCodesAsync(
-                [request.originalCurrencyCode, request.threadCurrencyCode], ct);
-            if (currenciesResult.IsFailure)
-                return Failure(currenciesResult.Error!);
-            
-            var originalCurrencyResult = CurrencySnapshot.Create(
-                code: request.originalCurrencyCode,
-                precision: currenciesResult.Data!.First(c => c.Code == request.originalCurrencyCode).Precision);
-            if (originalCurrencyResult.IsFailure)
-                return Failure(originalCurrencyResult.Error!.ToApplicationError());
-
-            //Creating expense thread currency snapshot
-            var threadCurrencyResult = CurrencySnapshot.Create(
-                code: request.threadCurrencyCode,
-                precision: currenciesResult.Data!.First(c => c.Code == request.threadCurrencyCode).Precision);
-            if(threadCurrencyResult.IsFailure)
-                return Failure(threadCurrencyResult.Error!.ToApplicationError());
-
-            //Getting fx rate for original to thread currency
-            var fxRateResult = await currenciesFxRateService.GetCurrencyFxRateAsync(
-                originalCurrencyResult.Value!.Code.Value,
-                threadCurrencyResult.Value!.Code.Value,
-                ct);
-            if(fxRateResult.IsFailure)
-                return Failure(fxRateResult.Error!);
-
-            var expenseResult = Expense.Create(
+            var expenseResult = await expenseFactory.CreateAsync(
                 request.name,
-                originalCurrencyResult.Value,
-                threadCurrencyResult.Value,
-                fxRateResult.Data!.FxRate,
+                request.originalCurrencyCode,
+                request.threadCurrencyCode,
                 request.expenseDate,
                 request.createdByThreadMemberId,
                 request.threadId,
-                now);
-            if(expenseResult.IsFailure)
-                return ApplicationResult<ExpenseDetailsResponseDto>.Failure(
-                    expenseResult.Error!.ToApplicationError());
+                now,
+                ct);
+            if (expenseResult.IsFailure)
+                return Failure(expenseResult.Error!);
 
-            await expenseRepository.CreateAsync(expenseResult.Value!, ct);
+            await expenseRepository.CreateAsync(expenseResult.Data!, ct);
             await unitOfWork.SaveChangesAsync();
 
             logger.LogInformation("|Expense created successfully|");
 
-            return ApplicationResult<ExpenseDetailsResponseDto>.Success(expenseResult.Value);
+            return ApplicationResult<ExpenseDetailsResponseDto>.Success(mapper.Map<ExpenseDetailsResponseDto>(expenseResult.Data));
         }
 
         private ApplicationResult<ExpenseDetailsResponseDto> Failure(IApplicationError error)

@@ -51,7 +51,7 @@ namespace PiggyApp.Expenses.Infrastructure.Persistance.EntitiesConfig
             builder.HasIndex(x => new { x.ExpenseId, x.Position })
                 .IsUnique();
 
-            builder.HasOne<SplitMethod>()
+            builder.HasOne(x => x.SplitMethod)
                 .WithMany()
                 .HasForeignKey(x => x.SplitMethodId)
                 .OnDelete(DeleteBehavior.Restrict);

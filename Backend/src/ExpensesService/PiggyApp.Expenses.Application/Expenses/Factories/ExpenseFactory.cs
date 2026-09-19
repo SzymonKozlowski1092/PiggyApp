@@ -1,3 +1,4 @@
+using PiggyApp.Backend.CurrenciesService.Abstractions;
 using PiggyApp.Backend.Shared.Application.Results;
 using PiggyApp.Backend.Shared.Application.Results.Errors;
 using PiggyApp.Backend.Shared.Domain.ValueObjects;
@@ -7,13 +8,14 @@ using PiggyApp.Expenses.Domain.ValueObjects;
 
 namespace PiggyApp.Expenses.Application.Expenses.Factories
 {
-    internal sealed class ExpenseFactory(ICurrencyCatalog catalog) : IExpenseFactory
+    internal sealed class ExpenseFactory(
+        ICurrencyCatalog catalog,
+        ICurrenciesFxRateService currenciesFxRateService) : IExpenseFactory
     {
         public async Task<ApplicationResult<Expense>> CreateAsync(
             string name,
             string originalCurrencyCode,
             string threadCurrencyCode,
-            decimal fxRateOriginalToThread,
             DateTimeOffset expenseDate,
             Guid createdByThreadMemberId,
             Guid threadId,
@@ -58,11 +60,18 @@ namespace PiggyApp.Expenses.Application.Expenses.Factories
                     return InvalidCatalogResponse();
             }
 
+            var fxRateResult = await currenciesFxRateService.GetCurrencyFxRateAsync(
+                currenciesSnapshots[originalCode].Code.Value,
+                currenciesSnapshots[threadCode].Code.Value,
+                cancellationToken);
+            if (fxRateResult.IsFailure)
+                return ApplicationResult<Expense>.Failure(fxRateResult.Error!);
+
             var expenseResult = Expense.Create(
                 name,
                 currenciesSnapshots[originalCode],
                 currenciesSnapshots[threadCode],
-                fxRateOriginalToThread,
+                fxRateResult.Data!.FxRate,
                 expenseDate,
                 createdByThreadMemberId,
                 threadId,

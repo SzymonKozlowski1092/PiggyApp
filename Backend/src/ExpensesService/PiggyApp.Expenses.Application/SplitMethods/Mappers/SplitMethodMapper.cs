@@ -1,0 +1,15 @@
+﻿using AutoMapper;
+using PiggyApp.Expenses.Application.SplitMethods.Dtos;
+using PiggyApp.Expenses.Domain.Entities;
+
+namespace PiggyApp.Expenses.Application.SplitMethods.Mappers
+{
+    public sealed class SplitMethodMapper : Profile
+    {
+        public SplitMethodMapper()
+        {
+            CreateMap<SplitMethod, SplitMethodResponseDto>()
+                .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Name.Value));
+        }
+    }
+}

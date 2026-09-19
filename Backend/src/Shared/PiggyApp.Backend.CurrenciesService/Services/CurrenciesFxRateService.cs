@@ -1,5 +1,6 @@
 ﻿using PiggyApp.Backend.CurrenciesService.Abstractions;
 using PiggyApp.Backend.CurrenciesService.Models;
+using PiggyApp.Backend.Shared.Application.Abstractions.Services;
 using PiggyApp.Backend.Shared.Application.Results;
 using PiggyApp.Backend.Shared.Application.Results.Errors;
 using PiggyApp.Backend.Shared.Domain.ValueObjects;
@@ -7,19 +8,15 @@ using System.Net.Http.Json;
 
 namespace PiggyApp.Backend.CurrenciesService.Services
 {
-    public sealed class CurrenciesFxRateService : ICurrenciesFxRateService
+    public sealed class CurrenciesFxRateService(
+        HttpClient httpClient, 
+        IDateTimeProvider dateTimeProvider) : ICurrenciesFxRateService
     {
-        private readonly HttpClient _httpClient;
-
-        public CurrenciesFxRateService(HttpClient httpClient)
-        {
-            ArgumentNullException.ThrowIfNull(httpClient);
-            _httpClient = httpClient;
-        }
-
         public async Task<ApplicationResult<CurrencyFxRate>> GetCurrencyFxRateAsync(
             string currencyCodeFrom, string currencyCodeTo, CancellationToken ct = default)
         {
+            var now = dateTimeProvider.UtcNow;
+
             var baseCurrencyNormalizationResult = NormalizeCurrencyCode(currencyCodeFrom, nameof(currencyCodeFrom));
             if(baseCurrencyNormalizationResult.IsFailure)
                 return ApplicationResult<CurrencyFxRate>.Failure(baseCurrencyNormalizationResult.Error!);
@@ -28,7 +25,16 @@ namespace PiggyApp.Backend.CurrenciesService.Services
             if(quoteCurrencyNormalizationResult.IsFailure)
                 return ApplicationResult<CurrencyFxRate>.Failure(quoteCurrencyNormalizationResult.Error!);
 
-            var response = await _httpClient.GetFromJsonAsync<FrankfurterRateResponse>(
+            if(baseCurrencyNormalizationResult.Data == quoteCurrencyNormalizationResult.Data)
+            {
+                return ApplicationResult<CurrencyFxRate>.Success(
+                    new CurrencyFxRate(baseCurrencyNormalizationResult.Data!, quoteCurrencyNormalizationResult.Data!, 1m)
+                    {
+                        Date = new DateOnly(now.Year, now.Month, now.Day)
+                    });
+            }
+
+            var response = await httpClient.GetFromJsonAsync<FrankfurterRateResponse>(
                 $"rate/{baseCurrencyNormalizationResult.Data}/{quoteCurrencyNormalizationResult.Data}", ct).ConfigureAwait(false);
 
             if (response is null)
@@ -49,7 +55,7 @@ namespace PiggyApp.Backend.CurrenciesService.Services
             if(baseCurrencyNormalizationResult.IsFailure)
                 return ApplicationResult<IEnumerable<CurrencyFxRate>>.Failure(baseCurrencyNormalizationResult.Error!);
 
-            var response = await _httpClient.GetFromJsonAsync<FrankfurterRateResponse?[]>(
+            var response = await httpClient.GetFromJsonAsync<FrankfurterRateResponse?[]>(
                 $"rates?base={baseCurrencyNormalizationResult.Data}", ct).ConfigureAwait(false);
             if (response is null)
                 return ApplicationResult<IEnumerable<CurrencyFxRate>>.Failure(

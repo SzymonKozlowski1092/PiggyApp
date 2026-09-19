@@ -12,7 +12,7 @@ namespace PiggyApp.Expenses.Application.Expenses.Dtos
         decimal TotalOriginalCurrency,
         decimal TotalThreadCurrency,
         DateTimeOffset ExpenseDate,
-        DateTimeOffset LastUpdate,
-        IEnumerable<ExpenseItemResponseDto> ExpenseItems,
-        IEnumerable<ExpensePayerResponseDto> ExpensePayers);
+        DateTimeOffset UpdatedAt,
+        List<ExpenseItemResponseDto> Items,
+        List<ExpensePayerResponseDto> Payers);
 }
