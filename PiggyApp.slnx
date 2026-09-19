@@ -17,6 +17,7 @@
     <Project Path="Backend/src/IdentityService/PiggyApp.Identity.Infrastructure/PiggyApp.Identity.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/Backend/src/Shared/">
+    <Project Path="Backend/src/Shared/PiggyApp.Backend.CurrenciesService/PiggyApp.Backend.CurrenciesService.csproj" Id="a8728cd6-da5b-43e6-b050-14dec4e9185b" />
     <Project Path="Backend/src/Shared/PiggyApp.Backend.Shared.API/PiggyApp.Backend.Shared.API.csproj" Id="6da73b34-6769-4867-bc81-370bc31248fb" />
     <Project Path="Backend/src/Shared/PiggyApp.Backend.Shared.Application/PiggyApp.Backend.Shared.Application.csproj" Id="d0496e8c-520c-494c-838d-d0c8524ca69c" />
     <Project Path="Backend/src/Shared/PiggyApp.Backend.Shared.Domain/PiggyApp.Backend.Shared.Domain.csproj" Id="a4c22527-f383-4959-b157-864e05db5792" />
@@ -35,6 +36,7 @@
     <Project Path="Backend/src/UserProfileService/PiggyApp.UserProfile.Infrastructure/PiggyApp.UserProfile.Infrastructure.csproj" Id="0700210e-6a0f-4976-88ff-b6a1398f775e" />
   </Folder>
   <Folder Name="/Backend/tests/">
+    <Project Path="Backend/tests/PiggyApp.Backend.CurrenciesService.Tests/PiggyApp.Backend.CurrenciesService.Tests.csproj" />
     <Project Path="Backend/tests/PiggyApp.Expenses.Domain.Tests/PiggyApp.Expenses.Domain.Tests.csproj" />
     <Project Path="Backend/tests/PiggyApp.Expenses.Infrastructure.Tests/PiggyApp.Expenses.Infrastructure.Tests.csproj" />
   </Folder>

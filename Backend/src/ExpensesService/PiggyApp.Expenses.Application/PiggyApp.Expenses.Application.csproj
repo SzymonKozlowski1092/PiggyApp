@@ -15,12 +15,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\Shared\PiggyApp.Backend.CurrenciesService\PiggyApp.Backend.CurrenciesService.csproj" />
     <ProjectReference Include="..\..\Shared\PiggyApp.Backend.Shared.Application\PiggyApp.Backend.Shared.Application.csproj" />
     <ProjectReference Include="..\PiggyApp.Expenses.Domain\PiggyApp.Expenses.Domain.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="ExpensePayers\Dtos\" />
     <InternalsVisibleTo Include="PiggyApp.Expenses.Application.Tests" />
   </ItemGroup>
 
