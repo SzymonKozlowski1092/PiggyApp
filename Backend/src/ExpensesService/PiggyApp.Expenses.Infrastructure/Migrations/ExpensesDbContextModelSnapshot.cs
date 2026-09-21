@@ -378,11 +378,13 @@ namespace PiggyApp.Expenses.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("PiggyApp.Expenses.Domain.Entities.SplitMethod", null)
+                    b.HasOne("PiggyApp.Expenses.Domain.Entities.SplitMethod", "SplitMethod")
                         .WithMany()
                         .HasForeignKey("SplitMethodId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("SplitMethod");
                 });
 
             modelBuilder.Entity("PiggyApp.Expenses.Domain.Entities.ExpenseItemAllocation", b =>

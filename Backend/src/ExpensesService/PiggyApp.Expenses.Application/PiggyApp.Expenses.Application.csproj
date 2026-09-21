@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -7,15 +7,16 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="AutoMapper" Version="16.2.0" />
-    <PackageReference Include="FluentValidation" Version="12.1.1" />
-    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.1.1" />
-    <PackageReference Include="MediatR" Version="14.1.0" />
-    <PackageReference Include="MediatR.Contracts" Version="2.0.1" />
+    <PackageReference Include="AutoMapper" />
+    <PackageReference Include="FluentValidation" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+    <PackageReference Include="MediatR" />
+    <PackageReference Include="MediatR.Contracts" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Shared\PiggyApp.Backend.CurrenciesService\PiggyApp.Backend.CurrenciesService.csproj" />
+    <ProjectReference Include="..\..\Shared\Integrations\Currencies\PiggyApp.Backend.Integrations.Currencies.Abstractions\PiggyApp.Backend.Integrations.Currencies.Abstractions.csproj" />
+    <ProjectReference Include="..\..\Shared\Integrations\Internal\Threads\PiggyApp.Backend.Integrations.Threads.Abstractions\PiggyApp.Backend.Integrations.Threads.Abstractions.csproj" />
     <ProjectReference Include="..\..\Shared\PiggyApp.Backend.Shared.Application\PiggyApp.Backend.Shared.Application.csproj" />
     <ProjectReference Include="..\PiggyApp.Expenses.Domain\PiggyApp.Expenses.Domain.csproj" />
   </ItemGroup>

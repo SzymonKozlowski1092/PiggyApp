@@ -16,6 +16,7 @@ namespace PiggyApp.Expenses.Application.Expenses.CreateExpense
     internal class CreateExpenseCommandHandler(
         IExpenseRepository expenseRepository,
         IExpenseFactory expenseFactory,
+        IThreadsMemberService threadsMemberService,
         IMapper mapper,
         IDateTimeProvider dateTimeProvider,
         IUserContext userContext,
@@ -32,6 +33,11 @@ namespace PiggyApp.Expenses.Application.Expenses.CreateExpense
 
             if(!userContext.IsAuthenticated || !userContext.UserId.HasValue)
                 return Failure(new Unauthorized("User is not authenticated"));
+
+            var getThreadMemberResult = await threadsMemberService.GetThreadMemberAsync(
+                request.threadId, userContext.UserId.Value, ct);
+            if (getThreadMemberResult.IsFailure)
+                return Failure(new Forbidden("User is not thread member"));
 
             var expenseResult = await expenseFactory.CreateAsync(
                 request.name,

@@ -1,4 +1,4 @@
-using PiggyApp.Backend.CurrenciesService.Abstractions;
+using PiggyApp.Backend.Integrations.Currencies.Abstractions.Services;
 using PiggyApp.Backend.Shared.Application.Results;
 using PiggyApp.Backend.Shared.Application.Results.Errors;
 using PiggyApp.Backend.Shared.Domain.ValueObjects;

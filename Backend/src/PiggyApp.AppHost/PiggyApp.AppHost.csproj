@@ -1,14 +1,15 @@
-<Project Sdk="Aspire.AppHost.Sdk/13.1.1">
+<Project Sdk="Aspire.AppHost.Sdk/13.5.3">
 
   <ItemGroup>
-    <PackageReference Include="Aspire.Hosting.SqlServer" Version="13.1.1" />
+    <PackageReference Include="Aspire.Hosting.AppHost" />
+    <PackageReference Include="Aspire.Hosting.SqlServer" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\ExpensesService\PiggyApp.Expenses.Api\PiggyApp.Expenses.Api.csproj" />
-    <ProjectReference Include="..\IdentityService\PiggyApp.Identity.Api\PiggyApp.Identity.Api.csproj" />
+    <ProjectReference Include="..\IdentityService\PiggyApp.Identity.API\PiggyApp.Identity.API.csproj" />
     <ProjectReference Include="..\ThreadsService\PiggyApp.Threads.API\PiggyApp.Threads.API.csproj" />
-    <ProjectReference Include="..\UserProfileService\PiggyApp.UserProfile.Api\PiggyApp.UserProfile.Api.csproj" />
+    <ProjectReference Include="..\UserProfileService\PiggyApp.UserProfile.API\PiggyApp.UserProfile.API.csproj" />
   </ItemGroup>
 
   <PropertyGroup>
