@@ -16,7 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Shared\Integrations\Currencies\PiggyApp.Backend.Integrations.Currencies.Abstractions\PiggyApp.Backend.Integrations.Currencies.Abstractions.csproj" />
-    <ProjectReference Include="..\..\Shared\Integrations\Internal\Threads\PiggyApp.Backend.Integrations.Threads.Abstractions\PiggyApp.Backend.Integrations.Threads.Abstractions.csproj" />
+    <ProjectReference Include="..\..\Shared\Integrations\Internal\ThreadsService\PiggyApp.Backend.Integrations.Threads.Abstractions\PiggyApp.Backend.Integrations.ThreadsService.Abstractions.csproj" />
     <ProjectReference Include="..\..\Shared\PiggyApp.Backend.Shared.Application\PiggyApp.Backend.Shared.Application.csproj" />
     <ProjectReference Include="..\PiggyApp.Expenses.Domain\PiggyApp.Expenses.Domain.csproj" />
   </ItemGroup>

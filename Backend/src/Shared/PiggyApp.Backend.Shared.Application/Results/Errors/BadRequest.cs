@@ -2,11 +2,9 @@
 
 namespace PiggyApp.Backend.Shared.Application.Results.Errors
 {
-    public class BadRequest : ApplicationErrorBase
+    public class BadRequest(string message) : ApplicationErrorBase(message)
     {
         public override string Name => "BadRequest";
         public override int Status => 400;
-
-        public BadRequest(string message) : base(message) { }
     }
 }

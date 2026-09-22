@@ -10,30 +10,25 @@
     <PackageReference Include="Aspire.Microsoft.EntityFrameworkCore.SqlServer" />
     <PackageReference Include="Google.Protobuf" />
     <PackageReference Include="Grpc.Net.ClientFactory" />
-    <PackageReference Include="Grpc.Tools" >
+    <PackageReference Include="Grpc.Tools">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" >
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\Shared\Integrations\Internal\UserProfileService\PiggyApp.Backend.Integrations.UserProfile.Infrastructure\PiggyApp.Backend.Integrations.UserProfileService.Infrastructure.csproj" />
     <ProjectReference Include="..\..\Shared\PiggyApp.Backend.Shared.Infrastructure\PiggyApp.Backend.Shared.Infrastructure.csproj" />
     <ProjectReference Include="..\PiggyApp.Threads.Application\PiggyApp.Threads.Application.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <Folder Include="Persistance\EntitiesConfig\" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Protobuf Include="..\..\UserProfileService\PiggyApp.UserProfile.API\Protos\profiles.proto" GrpcServices="Client">
-      <Link>Protos\profiles.proto</Link>
-    </Protobuf>
   </ItemGroup>
 
 </Project>

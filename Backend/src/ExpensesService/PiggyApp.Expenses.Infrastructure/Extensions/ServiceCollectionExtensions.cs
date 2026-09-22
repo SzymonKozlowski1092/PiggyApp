@@ -4,14 +4,16 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.IdentityModel.Tokens;
-using PiggyApp.Backend.Integrations.CurrenciesService.Extensions;
-using PiggyApp.Backend.Integrations.Threads.Infrastructure.Extensions;
+using PiggyApp.Backend.Integrations.ThreadsService.Infrastructure.Extensions;
 using PiggyApp.Backend.Shared.Application.Abstractions.Auth;
 using PiggyApp.Backend.Shared.Infrastructure.Extensions;
 using PiggyApp.Expenses.Application.Abstractions;
 using PiggyApp.Expenses.Infrastructure.Persistance;
 using PiggyApp.Expenses.Infrastructure.Services.Auth;
 using System.Security.Cryptography;
+using PiggyApp.Expenses.Domain.Repositories;
+using PiggyApp.Expenses.Infrastructure.Repositories;
+using PiggyApp.Backend.Integrations.Currencies.Infrastructure.Extensions;
 
 namespace PiggyApp.Expenses.Infrastructure.Extensions
 {
@@ -62,6 +64,8 @@ namespace PiggyApp.Expenses.Infrastructure.Extensions
         private static IServiceCollection AddPersistance(this IServiceCollection services)
         {
             services.AddScoped<IUnitOfWork, UnitOfWork>();
+            services.AddScoped<IExpenseRepository, ExpenseRepository>();
+            services.AddScoped<ISettlementRepository, SettlementRepository>();
 
             return services;
         }

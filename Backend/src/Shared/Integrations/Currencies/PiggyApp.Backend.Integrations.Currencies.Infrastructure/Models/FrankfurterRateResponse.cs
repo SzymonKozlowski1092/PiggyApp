@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace PiggyApp.Backend.Integrations.CurrenciesService.Models
+namespace PiggyApp.Backend.Integrations.Currencies.Infrastructure.Models
 {
     internal sealed class FrankfurterRateResponse
     {

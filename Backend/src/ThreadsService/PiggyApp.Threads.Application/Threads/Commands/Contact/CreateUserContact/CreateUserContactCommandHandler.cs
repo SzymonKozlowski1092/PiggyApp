@@ -1,12 +1,12 @@
 ﻿using AutoMapper;
 using MediatR;
 using Microsoft.Extensions.Logging;
+using PiggyApp.Backend.Integrations.UserProfileService.Abstractions.Services;
 using PiggyApp.Backend.Shared.Application.Abstractions.Auth;
 using PiggyApp.Backend.Shared.Application.Abstractions.Services;
 using PiggyApp.Backend.Shared.Application.Results;
 using PiggyApp.Backend.Shared.Application.Results.Errors;
 using PiggyApp.Threads.Application.Abstractions.Persistance;
-using PiggyApp.Threads.Application.Abstractions.Services.GrpcClients;
 using PiggyApp.Threads.Application.Threads.Dtos;
 using PiggyApp.Threads.Application.ThreadsMembers.Dtos.Responses;
 using PiggyApp.Threads.Application.ThreadTypes.Dtos.Responses;

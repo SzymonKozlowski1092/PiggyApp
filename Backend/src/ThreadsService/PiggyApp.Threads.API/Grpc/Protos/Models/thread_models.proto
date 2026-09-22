@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+option csharp_namespace = "ThreadsService.Grpc.Models";
+
+package threads;
+
+import "Models/thread_members_models.proto";
+import "google/protobuf/timestamp.proto";
+
+message ThreadDetailsResponse {
+    string id = 1;
+    string name = 2;
+    string currency_code = 3;
+    ThreadTypeResponsePreviewDto thread_type = 4;
+    google.protobuf.Timestamp updated_at = 5;
+    repeated ThreadMemberResponse members = 6;
+}
+
+message ThreadTypeResponsePreviewDto {
+    int32 id = 1;
+    string code = 2;
+    string name = 3;
+}

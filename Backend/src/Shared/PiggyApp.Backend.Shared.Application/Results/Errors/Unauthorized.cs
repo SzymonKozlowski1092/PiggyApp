@@ -2,11 +2,9 @@
 
 namespace PiggyApp.Backend.Shared.Application.Results.Errors
 {
-    public class Unauthorized : ApplicationErrorBase
+    public class Unauthorized(string message) : ApplicationErrorBase(message)
     {
         public override string Name => "Unauthorized";
         public override int Status => 401;
-
-        public Unauthorized(string message) : base(message) { }
     }
 }

@@ -14,7 +14,7 @@ namespace PiggyApp.Backend.Shared.Application.Results
 
         public static ApplicationResult<T> Success(T data) => new ApplicationResult<T>(true, data, null);
 
-        public static new ApplicationResult<T> Failure(IApplicationError error) =>
+        public new static ApplicationResult<T> Failure(IApplicationError error) =>
             new ApplicationResult<T>(false, default, error);
     }
 }

@@ -1,6 +1,7 @@
 ﻿using PiggyApp.Backend.Shared.Domain.Results;
 using PiggyApp.Backend.Shared.Domain.ValueObjects;
 using PiggyApp.Expenses.Domain.Errors;
+using PiggyApp.Expenses.Domain.Services.Settlement;
 using PiggyApp.Expenses.Domain.ValueObjects;
 
 namespace PiggyApp.Expenses.Domain.Entities
@@ -9,12 +10,12 @@ namespace PiggyApp.Expenses.Domain.Entities
     {
         public Guid Id { get; private set; }
         public Guid ThreadId { get; private set; }
-        public CurrencyCode ThreadCurrencyCode { get; private set; } = default!;
+        public CurrencyCode ThreadCurrencyCode { get; private set; } = null!;
 
         public Guid FromThreadMemberId { get; private set; }
         public Guid ToThreadMemberId { get; private set; }
         public Guid RecordedByThreadMemberId { get; private set; }
-        public Amount AmountThreadCurrency { get; private set; } = default!;
+        public Amount AmountThreadCurrency { get; private set; } = null!;
 
         public DateTimeOffset CreatedAt { get; private set; }
         public DateTimeOffset? DeletedAt { get; private set; }
@@ -51,37 +52,28 @@ namespace PiggyApp.Expenses.Domain.Entities
             decimal amountThreadCurrency,
             DateTimeOffset? createdAt = null)
         {
-            if(threadId == default)
-                return DomainResult<Settlement>.Failure(DomainErrors.Settlement.ThreadIdRequired());
+            var now = createdAt ?? DateTimeOffset.UtcNow;
 
-            var createThreadCurrencyCodeResult = CurrencyCode.Create(threadCurrencyCode);
-            if (createThreadCurrencyCodeResult.IsFailure)
-                return DomainResult<Settlement>.Failure(createThreadCurrencyCodeResult.Error!);
+            if (recorderByThreadMemberId != fromThreadMemberId &&
+                recorderByThreadMemberId != toThreadMemberId)
+                return DomainResult<Settlement>.Failure(
+                    DomainErrors.Settlement.CanBeModifiedOnlyBySenderOrReceiver());
 
-            if(fromThreadMemberId == default)
-                return DomainResult<Settlement>.Failure(DomainErrors.Settlement.FromThreadMemberIdRequired());
-
-            if(toThreadMemberId == default)
-                return DomainResult<Settlement>.Failure(DomainErrors.Settlement.ToThreadMemberIdRequired());
-
-            if(recorderByThreadMemberId == default)
-                return DomainResult<Settlement>.Failure(DomainErrors.Settlement.RecordedByThreadMemberIdRequired());
-
-            if(amountThreadCurrency <= 0)
-                return DomainResult<Settlement>.Failure(DomainErrors.Settlement.AmountMustBeGreaterThanZero());
-
-            var amountResult = Amount.Create(amountThreadCurrency);
-            if (amountResult.IsFailure)
-                return DomainResult<Settlement>.Failure(amountResult.Error!);
+            var createResult = SettlementValidator.Validate(
+                threadCurrencyCode, out var validCurrencyCode,
+                amountThreadCurrency, out var validAmount,
+                threadId, fromThreadMemberId, toThreadMemberId, recorderByThreadMemberId);
+            if (createResult.IsFailure)
+                return DomainResult<Settlement>.Failure(createResult.Error!);
 
             return DomainResult<Settlement>.Success(
                 new Settlement(
                     threadId,
-                    createThreadCurrencyCodeResult.Value!,
+                    validCurrencyCode!,
                     fromThreadMemberId,
                     toThreadMemberId,
                     recorderByThreadMemberId,
-                    amountResult.Value!,
+                    validAmount!,
                     createdAt));
         }
     }

@@ -3,7 +3,8 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using PiggyApp.Backend.Shared.Infrastructure.Grpc;
 using PiggyApp.Threads.Application.ThreadsMembers.Queries.GetThreadMember;
-using ThreadsService.ThreadMembers.Grpc;
+using ThreadsService.Grpc.Models;
+using ThreadsService.Grpc.Services;
 
 namespace PiggyApp.Threads.API.Grpc.GrpcServices
 {
@@ -11,7 +12,7 @@ namespace PiggyApp.Threads.API.Grpc.GrpcServices
     public sealed class ThreadMembersGrpcService(
         IMediator mediator) : ThreadMembersGrpc.ThreadMembersGrpcBase
     {
-        public override async Task<GetThreadMemberResponse> GetThreadMember(
+        public override async Task<ThreadMemberResponse> GetThreadMember(
             GetThreadMemberRequest request, 
             ServerCallContext context)
         {
@@ -27,17 +28,17 @@ namespace PiggyApp.Threads.API.Grpc.GrpcServices
             var profileId = result.Data!.ProfileId.HasValue
                 ? result.Data.ProfileId.Value.ToString("D") : null;
 
-            return new GetThreadMemberResponse
+            return new ThreadMemberResponse
             {
                 Id = result.Data!.Id.ToString("D"),
                 DisplayName = result.Data.DisplayName,
                 ProfileId = profileId,
                 ThreadId = result.Data.ThreadId.ToString("D"),
-                Role = result.Data.Role is not null ? new ThreadMemberRoleDto
+                Role = new ThreadMemberRoleDto
                 {
                     Id = result.Data.Role.Id,
                     Name = result.Data.Role.Name
-                } : null
+                }
             };
         }
     }

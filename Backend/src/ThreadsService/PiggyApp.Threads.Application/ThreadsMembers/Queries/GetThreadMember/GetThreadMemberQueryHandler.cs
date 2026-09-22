@@ -32,7 +32,7 @@ namespace PiggyApp.Threads.Application.ThreadsMembers.Queries.GetThreadMember
                 return Failure(new NotFound("Thread not found"));
             
             var authorizationResult = await threadAuthorizationService
-                .RequireMembershipAsync(request.ThreadId, request.ProfileId);
+                .RequireMembershipAsync(request.ThreadId, request.ProfileId, ct);
             if (!authorizationResult.IsSuccess)
                 return Failure(authorizationResult.Error!);
 
@@ -53,7 +53,7 @@ namespace PiggyApp.Threads.Application.ThreadsMembers.Queries.GetThreadMember
                 "======================================================" +
                 "|FAILED OPERATION: {query}|" +
                 "|REASON: {title}|" +
-                "DESCRYPTION: {description}", 
+                "DESCRIPTION: {description}", 
                 nameof(GetThreadMemberQuery), error.Name, error.Message);
 
             return ApplicationResult<ThreadMemberResponseDto>.Failure(error);

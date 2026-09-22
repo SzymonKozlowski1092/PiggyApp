@@ -7,7 +7,7 @@ using PiggyApp.Backend.Shared.Application.Results;
 using PiggyApp.Backend.Shared.Infrastructure.Grpc;
 using UserProfile.Currencies.Grpc;
 
-namespace PiggyApp.Expenses.Infrastructure.Services.GrpcClients
+namespace PiggyApp.Backend.Integrations.Currencies.Infrastructure.Services
 {
     internal sealed class CurrencyCatalogGrpcClient(
         CurrenciesGrpc.CurrenciesGrpcClient client,

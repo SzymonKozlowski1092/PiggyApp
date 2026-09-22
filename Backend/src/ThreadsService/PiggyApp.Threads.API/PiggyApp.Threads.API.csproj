@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -10,7 +10,7 @@
   <ItemGroup>
     <PackageReference Include="Grpc.AspNetCore" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" >
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
@@ -27,7 +27,25 @@
   </ItemGroup>
 
 	<ItemGroup>
-		<Protobuf Include="Grpc\Protos\thread_members.proto" GrpcServices="Server" />
+		<Protobuf Include="Grpc\Protos\Services\thread.proto"
+		          ProtoRoot="Grpc\Protos"
+		          GrpcServices="Server" />
+
+		<Protobuf Include="Grpc\Protos\Services\thread_members.proto"
+		          ProtoRoot="Grpc\Protos"
+		          GrpcServices="Server" />
+
+		<Protobuf Include="Grpc\Protos\Models\thread_models.proto"
+		          ProtoRoot="Grpc\Protos"
+		          GrpcServices="None" />
+
+		<Protobuf Include="Grpc\Protos\Models\thread_members_models.proto"
+		          ProtoRoot="Grpc\Protos"
+		          GrpcServices="None" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Folder Include="Grpc\Protos\Models\" />
 	</ItemGroup>
 
 </Project>

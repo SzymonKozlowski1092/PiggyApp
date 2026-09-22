@@ -20,6 +20,10 @@ namespace PiggyApp.Expenses.Domain.Errors
             
             public static DomainError AmountMustBeGreaterThanZero() =>
                 new DomainError("Settlement.AmountMustBeGreaterThanZero", "Amount must be greater than zero.");
+
+            public static DomainError CanBeModifiedOnlyBySenderOrReceiver() =>
+                new DomainError("Settlement.CanBeModifiedOnlyBySenderOrReceiver",
+                    "Settlement can be created or modified only by sender or receiver");
         }
     }
 }

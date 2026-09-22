@@ -1,13 +1,12 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using PiggyApp.Backend.Integrations.Currencies.Abstractions.Services;
-using PiggyApp.Backend.Integrations.CurrenciesService.Configuration;
-using PiggyApp.Backend.Integrations.CurrenciesService.Services;
-using PiggyApp.Expenses.Infrastructure.Services.GrpcClients;
+using PiggyApp.Backend.Integrations.Currencies.Infrastructure.Configuration;
+using PiggyApp.Backend.Integrations.Currencies.Infrastructure.Services;
 using System.Net.Http.Headers;
 using UserProfile.Currencies.Grpc;
 
-namespace PiggyApp.Backend.Integrations.CurrenciesService.Extensions
+namespace PiggyApp.Backend.Integrations.Currencies.Infrastructure.Extensions
 {
     public static class ServiceCollectionExtensions
     {
@@ -33,8 +32,7 @@ namespace PiggyApp.Backend.Integrations.CurrenciesService.Extensions
                     "Frankfurter BaseAddress must be an absolute HTTP(S) URI without a query or fragment.")
                 .Validate(options => options.Timeout > TimeSpan.Zero
                     && options.Timeout <= TimeSpan.FromMilliseconds(int.MaxValue),
-                    "Frankfurter Timeout must be positive and no greater than Int32.MaxValue milliseconds.")
-                .ValidateOnStart();
+                    "Frankfurter Timeout must be positive and no greater than Int32.MaxValue milliseconds.");
 
             if (configure is not null)
             {

@@ -13,7 +13,7 @@ namespace PiggyApp.Expenses.Infrastructure.Migrations
 {
     [DbContext(typeof(ExpensesDbContext))]
     [Migration("20260920154602_init")]
-    partial class init
+    partial class Init
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

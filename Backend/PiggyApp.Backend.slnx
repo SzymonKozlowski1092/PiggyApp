@@ -30,9 +30,13 @@
     <Project Path="src/Shared/Integrations/Currencies/PiggyApp.Backend.Integrations.Currencies.Infrastructure/PiggyApp.Backend.Integrations.Currencies.Infrastructure.csproj" Id="cce5ffe4-84be-4e6c-9514-f3bff560afb8" />
   </Folder>
   <Folder Name="/src/Shared/Integrations/Internal/" />
-  <Folder Name="/src/Shared/Integrations/Internal/Threads/">
-    <Project Path="src/Shared/Integrations/Internal/Threads/PiggyApp.Backend.Integrations.Threads.Abstractions/PiggyApp.Backend.Integrations.Threads.Abstractions.csproj" Id="2d6b5eff-4cfc-4a8c-bb24-2a5b4ff6286b" />
-    <Project Path="src/Shared/Integrations/Internal/Threads/PiggyApp.Backend.Integrations.Threads.Infrastructure/PiggyApp.Backend.Integrations.Threads.Infrastructure.csproj" Id="8c22fa24-38bd-4de0-9159-b310679533d3" />
+  <Folder Name="/src/Shared/Integrations/Internal/ThreadsService/">
+    <Project Path="src/Shared/Integrations/Internal/ThreadsService/PiggyApp.Backend.Integrations.Threads.Abstractions/PiggyApp.Backend.Integrations.ThreadsService.Abstractions.csproj" />
+    <Project Path="src/Shared/Integrations/Internal/ThreadsService/PiggyApp.Backend.Integrations.Threads.Infrastructure/PiggyApp.Backend.Integrations.ThreadsService.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Shared/Integrations/Internal/UserProfileService/">
+    <Project Path="src/Shared/Integrations/Internal/UserProfileService/PiggyApp.Backend.Integrations.UserProfile.Abstractions/PiggyApp.Backend.Integrations.UserProfileService.Abstractions.csproj" />
+    <Project Path="src/Shared/Integrations/Internal/UserProfileService/PiggyApp.Backend.Integrations.UserProfile.Infrastructure/PiggyApp.Backend.Integrations.UserProfileService.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/src/ThreadsService/">
     <Project Path="src/ThreadsService/PiggyApp.Threads.API/PiggyApp.Threads.API.csproj" Id="d3cf41fe-8cd1-49b6-b21f-4f49d1994e1a" />

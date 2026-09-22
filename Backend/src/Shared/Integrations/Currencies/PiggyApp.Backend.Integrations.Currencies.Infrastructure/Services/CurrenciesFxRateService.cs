@@ -1,13 +1,13 @@
 ﻿using PiggyApp.Backend.Integrations.Currencies.Abstractions.Models;
 using PiggyApp.Backend.Integrations.Currencies.Abstractions.Services;
-using PiggyApp.Backend.Integrations.CurrenciesService.Models;
+using PiggyApp.Backend.Integrations.Currencies.Infrastructure.Models;
 using PiggyApp.Backend.Shared.Application.Abstractions.Services;
 using PiggyApp.Backend.Shared.Application.Results;
 using PiggyApp.Backend.Shared.Application.Results.Errors;
 using PiggyApp.Backend.Shared.Domain.ValueObjects;
 using System.Net.Http.Json;
 
-namespace PiggyApp.Backend.Integrations.CurrenciesService.Services
+namespace PiggyApp.Backend.Integrations.Currencies.Infrastructure.Services
 {
     public sealed class CurrenciesFxRateService(
         HttpClient httpClient, 

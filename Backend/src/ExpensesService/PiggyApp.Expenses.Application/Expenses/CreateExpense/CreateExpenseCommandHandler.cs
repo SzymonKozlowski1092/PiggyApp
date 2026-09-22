@@ -35,24 +35,24 @@ namespace PiggyApp.Expenses.Application.Expenses.CreateExpense
                 return Failure(new Unauthorized("User is not authenticated"));
 
             var getThreadMemberResult = await threadsMemberService.GetThreadMemberAsync(
-                request.threadId, userContext.UserId.Value, ct);
+                request.ThreadId, userContext.UserId.Value, ct);
             if (getThreadMemberResult.IsFailure)
                 return Failure(new Forbidden("User is not thread member"));
 
             var expenseResult = await expenseFactory.CreateAsync(
-                request.name,
-                request.originalCurrencyCode,
-                request.threadCurrencyCode,
-                request.expenseDate,
-                request.createdByThreadMemberId,
-                request.threadId,
+                request.Name,
+                request.OriginalCurrencyCode,
+                request.ThreadCurrencyCode,
+                request.ExpenseDate,
+                request.CreatedByThreadMemberId,
+                request.ThreadId,
                 now,
                 ct);
             if (expenseResult.IsFailure)
                 return Failure(expenseResult.Error!);
 
             await expenseRepository.CreateAsync(expenseResult.Data!, ct);
-            await unitOfWork.SaveChangesAsync();
+            await unitOfWork.SaveChangesAsync(ct);
 
             logger.LogInformation("|Expense created successfully|");
 

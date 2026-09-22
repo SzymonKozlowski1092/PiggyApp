@@ -1,4 +1,4 @@
-namespace PiggyApp.Backend.Integrations.CurrenciesService.Configuration
+namespace PiggyApp.Backend.Integrations.Currencies.Infrastructure.Configuration
 {
     public sealed class FrankfurterOptions
     {

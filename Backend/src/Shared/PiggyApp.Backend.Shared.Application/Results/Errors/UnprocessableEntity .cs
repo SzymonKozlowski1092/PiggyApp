@@ -2,11 +2,9 @@
 
 namespace PiggyApp.Backend.Shared.Application.Results.Errors
 {
-    public class UnprocessableEntity : ApplicationErrorBase
+    public class UnprocessableEntity(string message) : ApplicationErrorBase(message)
     {
         public override string Name => "Unprocessable Entity";
         public override int Status => 422;
-
-        public UnprocessableEntity(string message) : base(message) { }
     }
 }

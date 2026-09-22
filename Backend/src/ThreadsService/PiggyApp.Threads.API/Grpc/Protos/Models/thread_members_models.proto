@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+option csharp_namespace = "ThreadsService.Grpc.Models";
+
+package threads;
+
+message ThreadMemberRoleDto {
+    int32 id = 1;
+    string name = 2;
+}
+
+message ThreadMemberResponse {
+    string id = 1;
+    string display_name = 2;
+    optional string profile_id = 3;
+    ThreadMemberRoleDto role = 4;
+    string thread_id = 5;
+}

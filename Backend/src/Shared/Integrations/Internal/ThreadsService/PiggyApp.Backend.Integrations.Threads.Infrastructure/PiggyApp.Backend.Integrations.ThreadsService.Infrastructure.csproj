@@ -1,0 +1,43 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+
+		<ThreadsProtoRoot>$(MSBuildThisFileDirectory)..\..\..\..\..\ThreadsService\PiggyApp.Threads.API\Grpc\Protos</ThreadsProtoRoot>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Google.Protobuf" />
+		<PackageReference Include="Grpc.Net.ClientFactory" />
+		<PackageReference Include="Grpc.Tools">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\..\..\PiggyApp.Backend.Shared.Infrastructure\PiggyApp.Backend.Shared.Infrastructure.csproj" />
+		<ProjectReference Include="..\PiggyApp.Backend.Integrations.Threads.Abstractions\PiggyApp.Backend.Integrations.ThreadsService.Abstractions.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Protobuf Include="$(ThreadsProtoRoot)\Models\thread_members_models.proto" ProtoRoot="$(ThreadsProtoRoot)" GrpcServices="None">
+			<Link>Protos\Models\thread_members_models.proto</Link>
+		</Protobuf>
+
+		<Protobuf Include="$(ThreadsProtoRoot)\Models\thread_models.proto" ProtoRoot="$(ThreadsProtoRoot)" GrpcServices="None">
+			<Link>Protos\Models\thread_models.proto</Link>
+		</Protobuf>
+
+		<Protobuf Include="$(ThreadsProtoRoot)\Services\thread.proto" ProtoRoot="$(ThreadsProtoRoot)" GrpcServices="Client">
+			<Link>Protos\Services\thread.proto</Link>
+		</Protobuf>
+
+		<Protobuf Include="$(ThreadsProtoRoot)\Services\thread_members.proto" ProtoRoot="$(ThreadsProtoRoot)" GrpcServices="Client">
+			<Link>Protos\Services\thread_members.proto</Link>
+		</Protobuf>
+	</ItemGroup>
+
+</Project>

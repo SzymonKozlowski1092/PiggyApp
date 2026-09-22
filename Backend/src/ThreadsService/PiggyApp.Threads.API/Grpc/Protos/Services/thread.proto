@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+option csharp_namespace = "ThreadsService.Grpc.Services";
+
+package threads;
+
+import "Models/thread_models.proto";
+
+service ThreadsGrpc {
+    rpc GetThreadById(GetThreadByIdRequest) returns (ThreadDetailsResponse);
+}
+
+message GetThreadByIdRequest {
+    string thread_id = 1;
+}

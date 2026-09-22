@@ -39,10 +39,9 @@ namespace PiggyApp.Expenses.Infrastructure.Services.Auth
                 if (string.IsNullOrWhiteSpace(authorizationHeader))
                     return null;
 
-                if (!authorizationHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
-                    return null;
-
-                return authorizationHeader["Bearer ".Length..];
+                return !authorizationHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase) 
+                    ? null 
+                    : authorizationHeader["Bearer ".Length..];
             }
         }
     }

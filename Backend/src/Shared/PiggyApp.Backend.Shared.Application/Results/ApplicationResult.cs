@@ -4,9 +4,9 @@ namespace PiggyApp.Backend.Shared.Application.Results
 {
     public class ApplicationResult
     {
-        public bool IsSuccess { get; init; }
+        public bool IsSuccess { get; }
         public bool IsFailure => !IsSuccess;
-        public IApplicationError? Error { get; init; }
+        public IApplicationError? Error { get; }
 
         protected ApplicationResult(bool isSuccess, IApplicationError? error) 
         {
@@ -14,7 +14,7 @@ namespace PiggyApp.Backend.Shared.Application.Results
             Error = error;
         }
 
-        public static ApplicationResult Success() => new ApplicationResult(true, null);
-        public static ApplicationResult Failure(IApplicationError error) => new ApplicationResult(false, error);
+        public static ApplicationResult Success() => new(true, null);
+        public static ApplicationResult Failure(IApplicationError error) => new(false, error);
     }
 }
