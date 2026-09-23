@@ -7,7 +7,6 @@ namespace PiggyApp.Expenses.Application.Expenses.CreateExpense
     public sealed record CreateExpenseCommand(
         string Name,
         string OriginalCurrencyCode,
-        string ThreadCurrencyCode,
         DateTimeOffset ExpenseDate,
         Guid CreatedByThreadMemberId,
         Guid ThreadId,

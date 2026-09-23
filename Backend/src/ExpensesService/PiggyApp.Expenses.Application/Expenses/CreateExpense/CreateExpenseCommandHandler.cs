@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using MediatR;
 using Microsoft.Extensions.Logging;
+using PiggyApp.Backend.Integrations.ThreadsService.Abstractions.Services;
 using PiggyApp.Backend.Shared.Application.Abstractions.Auth;
 using PiggyApp.Backend.Shared.Application.Abstractions.Services;
 using PiggyApp.Backend.Shared.Application.Results;
@@ -15,8 +16,8 @@ namespace PiggyApp.Expenses.Application.Expenses.CreateExpense
 {
     internal class CreateExpenseCommandHandler(
         IExpenseRepository expenseRepository,
+        IThreadClient threadClient,
         IExpenseFactory expenseFactory,
-        IThreadsMemberService threadsMemberService,
         IMapper mapper,
         IDateTimeProvider dateTimeProvider,
         IUserContext userContext,
@@ -33,16 +34,18 @@ namespace PiggyApp.Expenses.Application.Expenses.CreateExpense
 
             if(!userContext.IsAuthenticated || !userContext.UserId.HasValue)
                 return Failure(new Unauthorized("User is not authenticated"));
+            var userId = userContext.UserId.Value;
 
-            var getThreadMemberResult = await threadsMemberService.GetThreadMemberAsync(
-                request.ThreadId, userContext.UserId.Value, ct);
-            if (getThreadMemberResult.IsFailure)
-                return Failure(new Forbidden("User is not thread member"));
+            // This method also checks whether the caller can access the thread.
+            var getThreadResult = await threadClient.GetThreadPreviewAsync(
+                request.ThreadId, userContext.AccessToken!, ct);
+            if (getThreadResult.IsFailure)
+                return Failure(getThreadResult.Error!);
 
             var expenseResult = await expenseFactory.CreateAsync(
                 request.Name,
                 request.OriginalCurrencyCode,
-                request.ThreadCurrencyCode,
+                getThreadResult.Data!.CurrencyCode,
                 request.ExpenseDate,
                 request.CreatedByThreadMemberId,
                 request.ThreadId,
