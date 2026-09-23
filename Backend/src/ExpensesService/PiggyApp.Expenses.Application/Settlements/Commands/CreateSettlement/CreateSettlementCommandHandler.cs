@@ -17,6 +17,7 @@ namespace PiggyApp.Expenses.Application.Settlements.Commands.CreateSettlement
 {
     internal sealed class CreateSettlementCommandHandler(
         ISettlementRepository settlementRepository,
+        IThreadClient threadClient,
         IThreadMemberClient threadMemberClient,
         IUnitOfWork unitOfWork,
         IUserContext userContext,
@@ -36,18 +37,24 @@ namespace PiggyApp.Expenses.Application.Settlements.Commands.CreateSettlement
                 !userContext.UserId.HasValue || 
                 userContext.AccessToken is null)
                 return Failure(new Unauthorized("User is not authorized"));
+            var accessToken = userContext.AccessToken;
+
+            var getThreadResult = await threadClient.GetThreadPreviewAsync(
+                request.ThreadId, accessToken, ct);
+            if (getThreadResult.IsFailure)
+                return Failure(getThreadResult.Error!);
 
             var getCreatorThreadMembership =
                 await threadMemberClient.GetThreadMemberAsync(
                     new GetThreadMemberQuery(request.ThreadId, userContext.UserId.Value),
-                    userContext.AccessToken,
+                    accessToken,
                     ct);
             if (getCreatorThreadMembership.IsFailure)
                 Failure(getCreatorThreadMembership.Error!);
 
             var createSettlementResult = Settlement.Create(
                 request.ThreadId, 
-                request.ThreadCurrencyCode, 
+                getThreadResult.Data!.CurrencyCode, 
                 request.FromThreadMemberId, 
                 request.ToThreadMemberId, 
                 request.RecordedByThreadMemberId,
@@ -72,10 +79,10 @@ namespace PiggyApp.Expenses.Application.Settlements.Commands.CreateSettlement
 
         private ApplicationResult<SettlementDetailsResponseDto> Failure(IApplicationError error)
         {
-            logger.LogWarning("===============================================" +
-                              "|FAILED TO HANDLE COMMAND: {command}|" +
-                              "|REASON: {title} |" +
-                              "|DESCRIPTION: {description}|" +
+            logger.LogWarning("===============================================\n" +
+                              "|FAILED TO HANDLE COMMAND: {command}\n" +
+                              "|REASON: {title} \n" +
+                              "|DESCRIPTION: {description}\n" +
                               "================================================", 
                 nameof(CreateSettlementCommand), error.Name, error.Message);
             return ApplicationResult<SettlementDetailsResponseDto>.Failure(error);
