@@ -14,7 +14,6 @@ using PiggyApp.Threads.Infrastructure.Services.Auth;
 using PiggyApp.Threads.Infrastructure.Services.Policies;
 using System.Security.Cryptography;
 using PiggyApp.Backend.Integrations.UserProfileService.Infrastructure.Extensions;
-using UserProfile.Grpc;
 
 namespace PiggyApp.Threads.Infrastructure.Extensions
 {

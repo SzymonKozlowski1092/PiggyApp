@@ -5,6 +5,9 @@ namespace PiggyApp.Backend.Integrations.ThreadsService.Abstractions.Services;
 
 public interface IThreadClient
 {
+    Task<ApplicationResult<ThreadPreviewResponseDto>> GetThreadPreviewAsync(
+        Guid threadId, string accessToken, CancellationToken ct);
+
     Task<ApplicationResult<ThreadDetailsResponseDto>> GetThreadByIdAsync(
         Guid threadId, string accessToken, CancellationToken ct);
 }

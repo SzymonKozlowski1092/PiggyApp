@@ -2,6 +2,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using PiggyApp.Backend.Shared.Infrastructure.Grpc;
+using PiggyApp.Threads.API.Grpc.Mappers;
 using PiggyApp.Threads.Application.ThreadsMembers.Queries.GetThreadMember;
 using ThreadsService.Grpc.Models;
 using ThreadsService.Grpc.Services;
@@ -21,25 +22,12 @@ namespace PiggyApp.Threads.API.Grpc.GrpcServices
             if (!Guid.TryParse(request.ProfileId, out var parsedProfileId))
                 throw new RpcException(new Status(StatusCode.InvalidArgument, "Invalid UserId format."));
 
-            var result = await mediator.Send(new GetThreadMemberQuery(parsedThreadId, parsedProfileId));
-            if(result.IsFailure)
-                throw result.ToRpcException();
+            var result = await mediator.Send(
+                new GetThreadMemberQuery(parsedThreadId, parsedProfileId));
 
-            var profileId = result.Data!.ProfileId.HasValue
-                ? result.Data.ProfileId.Value.ToString("D") : null;
-
-            return new ThreadMemberResponse
-            {
-                Id = result.Data!.Id.ToString("D"),
-                DisplayName = result.Data.DisplayName,
-                ProfileId = profileId,
-                ThreadId = result.Data.ThreadId.ToString("D"),
-                Role = new ThreadMemberRoleDto
-                {
-                    Id = result.Data.Role.Id,
-                    Name = result.Data.Role.Name
-                }
-            };
+            return result.IsSuccess 
+                ? result.Data!.ToGrpc() 
+                : throw result.ToRpcException();
         }
     }
 }

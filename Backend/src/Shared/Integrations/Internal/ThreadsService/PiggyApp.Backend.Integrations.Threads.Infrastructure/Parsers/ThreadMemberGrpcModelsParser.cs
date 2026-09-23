@@ -2,7 +2,7 @@
 using PiggyApp.Backend.Integrations.ThreadsService.Infrastructure.Mappers;
 using ThreadsService.Grpc.Models;
 
-namespace PiggyApp.Backend.Integrations.ThreadsService.Infrastructure.Validators
+namespace PiggyApp.Backend.Integrations.ThreadsService.Infrastructure.Parsers
 {
     internal static class ThreadMemberGrpcModelsParser
     {

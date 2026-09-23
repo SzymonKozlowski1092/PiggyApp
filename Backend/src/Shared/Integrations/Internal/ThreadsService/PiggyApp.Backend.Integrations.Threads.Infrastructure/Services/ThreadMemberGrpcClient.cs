@@ -2,7 +2,7 @@
 using Microsoft.Extensions.Logging;
 using PiggyApp.Backend.Integrations.ThreadsService.Abstractions.Models.ThreadMember;
 using PiggyApp.Backend.Integrations.ThreadsService.Abstractions.Services;
-using PiggyApp.Backend.Integrations.ThreadsService.Infrastructure.Validators;
+using PiggyApp.Backend.Integrations.ThreadsService.Infrastructure.Parsers;
 using PiggyApp.Backend.Shared.Application.Results;
 using PiggyApp.Backend.Shared.Application.Results.Errors;
 using PiggyApp.Backend.Shared.Application.Results.Errors.Abstractions;

@@ -27,21 +27,13 @@
   </ItemGroup>
 
 	<ItemGroup>
-		<Protobuf Include="Grpc\Protos\Services\thread.proto"
-		          ProtoRoot="Grpc\Protos"
-		          GrpcServices="Server" />
+		<Protobuf Include="Grpc\Protos\Services\thread.proto" ProtoRoot="Grpc\Protos" GrpcServices="Server" />
 
-		<Protobuf Include="Grpc\Protos\Services\thread_members.proto"
-		          ProtoRoot="Grpc\Protos"
-		          GrpcServices="Server" />
+		<Protobuf Include="Grpc\Protos\Services\thread_members.proto" ProtoRoot="Grpc\Protos" GrpcServices="Server" />
 
-		<Protobuf Include="Grpc\Protos\Models\thread_models.proto"
-		          ProtoRoot="Grpc\Protos"
-		          GrpcServices="None" />
+		<Protobuf Include="Grpc\Protos\Models\thread_models.proto" ProtoRoot="Grpc\Protos" GrpcServices="None" />
 
-		<Protobuf Include="Grpc\Protos\Models\thread_members_models.proto"
-		          ProtoRoot="Grpc\Protos"
-		          GrpcServices="None" />
+		<Protobuf Include="Grpc\Protos\Models\thread_members_models.proto" ProtoRoot="Grpc\Protos" GrpcServices="None" />
 	</ItemGroup>
 
 	<ItemGroup>

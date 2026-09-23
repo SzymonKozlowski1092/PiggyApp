@@ -8,6 +8,7 @@ import "Models/thread_models.proto";
 
 service ThreadsGrpc {
     rpc GetThreadById(GetThreadByIdRequest) returns (ThreadDetailsResponse);
+    rpc GetThreadPreviewById(GetThreadByIdRequest) returns (ThreadPreviewResponse);
 }
 
 message GetThreadByIdRequest {
