@@ -14,6 +14,7 @@ using System.Security.Cryptography;
 using PiggyApp.Expenses.Domain.Repositories;
 using PiggyApp.Expenses.Infrastructure.Repositories;
 using PiggyApp.Backend.Integrations.Currencies.Infrastructure.Extensions;
+using PiggyApp.Expenses.Application.Abstractions.Services;
 
 namespace PiggyApp.Expenses.Infrastructure.Extensions
 {
@@ -72,6 +73,7 @@ namespace PiggyApp.Expenses.Infrastructure.Extensions
 
         private static IServiceCollection AddServices(this IServiceCollection services)
         {
+            services.AddScoped<IExpenseAuthorizationService, ExpenseAuthorizationService>();
             services.AddScoped<IUserContext, UserContext>();
             services.AddCurrenciesFxRateService();
             services.AddCurrenciesGrpcClient();

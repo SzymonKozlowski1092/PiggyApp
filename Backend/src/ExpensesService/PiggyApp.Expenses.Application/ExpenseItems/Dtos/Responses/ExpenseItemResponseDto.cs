@@ -1,7 +1,7 @@
 ﻿using PiggyApp.Expenses.Application.ExpenseItemAllocations.Dtos;
 using PiggyApp.Expenses.Application.SplitMethods.Dtos;
 
-namespace PiggyApp.Expenses.Application.ExpenseItems.Dtos
+namespace PiggyApp.Expenses.Application.ExpenseItems.Dtos.Responses
 {
     public sealed record ExpenseItemResponseDto(
         Guid Id,

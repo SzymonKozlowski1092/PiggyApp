@@ -1,5 +1,5 @@
 ﻿using AutoMapper;
-using PiggyApp.Expenses.Application.Expenses.Dtos;
+using PiggyApp.Expenses.Application.Expenses.Dtos.Responses;
 using PiggyApp.Expenses.Domain.Entities;
 
 namespace PiggyApp.Expenses.Application.Expenses.Mappers

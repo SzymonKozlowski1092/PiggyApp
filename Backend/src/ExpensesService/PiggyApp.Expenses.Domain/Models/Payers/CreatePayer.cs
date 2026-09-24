@@ -13,7 +13,7 @@ namespace PiggyApp.Expenses.Domain.Models.Payers
 
         public DomainResult<Amount> Validate(int originalCurrencyPrecision)
         {
-            if (ThreadMemberId == default)
+            if (ThreadMemberId == Guid.Empty)
                 return DomainResult<Amount>.Failure(DomainErrors.ExpensePayer.ThreadMemberIdRequired());
 
             if (AmountPaidOriginalCurrency <= 0)

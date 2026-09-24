@@ -9,7 +9,7 @@ using PiggyApp.Backend.Shared.Application.Results.Errors;
 using PiggyApp.Backend.Shared.Application.Results.Errors.Abstractions;
 using PiggyApp.Expenses.Application.Abstractions;
 using PiggyApp.Expenses.Application.Abstractions.Services;
-using PiggyApp.Expenses.Application.Expenses.Dtos;
+using PiggyApp.Expenses.Application.Expenses.Dtos.Responses;
 using PiggyApp.Expenses.Domain.Repositories;
 
 namespace PiggyApp.Expenses.Application.Expenses.Commands.CreateExpense

@@ -1,4 +1,4 @@
-﻿namespace PiggyApp.Expenses.Application.ExpensePayers.Dtos
+﻿namespace PiggyApp.Expenses.Application.ExpensePayers.Dtos.Responses
 {
     public sealed record ExpensePayerResponseDto(
         Guid ExpenseId,

@@ -1,6 +1,6 @@
-﻿using PiggyApp.Expenses.Application.ExpenseItems.Dtos;
-using PiggyApp.Expenses.Application.ExpensePayers.Dtos;
-namespace PiggyApp.Expenses.Application.Expenses.Dtos
+﻿using PiggyApp.Expenses.Application.ExpenseItems.Dtos.Responses;
+using PiggyApp.Expenses.Application.ExpensePayers.Dtos.Responses;
+namespace PiggyApp.Expenses.Application.Expenses.Dtos.Responses
 {
     public sealed record ExpenseDetailsResponseDto(
         Guid Id,

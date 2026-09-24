@@ -1,6 +1,8 @@
 ﻿using AutoMapper;
-using PiggyApp.Expenses.Application.ExpensePayers.Dtos;
+using PiggyApp.Expenses.Application.ExpensePayers.Dtos.Requests;
+using PiggyApp.Expenses.Application.ExpensePayers.Dtos.Responses;
 using PiggyApp.Expenses.Domain.Entities;
+using PiggyApp.Expenses.Domain.Models.Payers;
 
 namespace PiggyApp.Expenses.Application.ExpensePayers.Mappers
 {
@@ -11,6 +13,8 @@ namespace PiggyApp.Expenses.Application.ExpensePayers.Mappers
             CreateMap<ExpensePayer, ExpensePayerResponseDto>()
                 .ForMember(dest => dest.AmountPaidOriginalCurrency, opt => opt.MapFrom(src => src.AmountPaidOriginalCurrency.Value))
                 .ForMember(dest => dest.AmountPaidThreadCurrency, opt => opt.MapFrom(src => src.AmountPaidThreadCurrency.Value));
+
+            CreateMap<UpdateExpensePayerRequestDto, CreatePayer>();
         }
     }
 }
