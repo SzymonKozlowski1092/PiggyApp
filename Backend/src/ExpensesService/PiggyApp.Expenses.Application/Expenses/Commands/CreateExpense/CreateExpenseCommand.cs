@@ -2,7 +2,7 @@
 using PiggyApp.Backend.Shared.Application.Results;
 using PiggyApp.Expenses.Application.Expenses.Dtos;
 
-namespace PiggyApp.Expenses.Application.Expenses.CreateExpense
+namespace PiggyApp.Expenses.Application.Expenses.Commands.CreateExpense
 {
     public sealed record CreateExpenseCommand(
         string Name,

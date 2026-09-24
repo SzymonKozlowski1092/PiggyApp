@@ -12,7 +12,7 @@ using PiggyApp.Expenses.Application.Abstractions.Services;
 using PiggyApp.Expenses.Application.Expenses.Dtos;
 using PiggyApp.Expenses.Domain.Repositories;
 
-namespace PiggyApp.Expenses.Application.Expenses.CreateExpense
+namespace PiggyApp.Expenses.Application.Expenses.Commands.CreateExpense
 {
     internal class CreateExpenseCommandHandler(
         IExpenseRepository expenseRepository,
