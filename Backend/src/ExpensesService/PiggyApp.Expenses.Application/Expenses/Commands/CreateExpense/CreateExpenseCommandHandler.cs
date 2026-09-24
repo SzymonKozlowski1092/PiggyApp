@@ -9,6 +9,7 @@ using PiggyApp.Backend.Shared.Application.Results.Errors;
 using PiggyApp.Backend.Shared.Application.Results.Errors.Abstractions;
 using PiggyApp.Expenses.Application.Abstractions;
 using PiggyApp.Expenses.Application.Abstractions.Services;
+using PiggyApp.Expenses.Application.Expenses.Commands.UpdateExpense;
 using PiggyApp.Expenses.Application.Expenses.Dtos.Responses;
 using PiggyApp.Expenses.Domain.Repositories;
 
@@ -65,12 +66,10 @@ namespace PiggyApp.Expenses.Application.Expenses.Commands.CreateExpense
         private ApplicationResult<ExpenseDetailsResponseDto> Failure(IApplicationError error)
         {
             logger.LogWarning(
-                "=============================================================" +
-                "|FAILED TO HANDLE {command}|\n" +
-                "|REASON {error}|" +
-                "|DETAILS {details}|" +
-                "==============================================================", 
-                nameof(CreateExpenseCommand), error.Name, error.Message);
+                "Failed to handle {CommandName}. Error: {ErrorName}. Description: {ErrorDescription}",
+                nameof(CreateExpenseCommand),
+                error.Name,
+                error.Message);
 
             return ApplicationResult<ExpenseDetailsResponseDto>.Failure(error);
         }

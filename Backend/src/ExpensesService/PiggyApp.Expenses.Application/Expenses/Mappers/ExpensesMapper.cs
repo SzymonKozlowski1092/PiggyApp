@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using PiggyApp.Expenses.Application.Expenses.Dtos.Responses;
 using PiggyApp.Expenses.Domain.Entities;
+using PiggyApp.Expenses.Domain.Models;
 
 namespace PiggyApp.Expenses.Application.Expenses.Mappers
 {
@@ -14,6 +15,8 @@ namespace PiggyApp.Expenses.Application.Expenses.Mappers
                 .ForMember(dest => dest.ThreadCurrencyCode, opt => opt.MapFrom(src => src.ThreadCurrencyCode.Value))
                 .ForMember(dest => dest.TotalOriginalCurrency, opt => opt.MapFrom(src => src.TotalOriginalCurrency.Value))
                 .ForMember(dest => dest.TotalThreadCurrency, opt => opt.MapFrom(src => src.TotalThreadCurrency.Value));
+
+            CreateMap<ThreadMemberBalance, MemberBalanceResponseDto>();
         }
     }
 }

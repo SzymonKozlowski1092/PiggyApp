@@ -9,6 +9,7 @@ using PiggyApp.Backend.Shared.Application.Results;
 using PiggyApp.Backend.Shared.Application.Results.Errors;
 using PiggyApp.Backend.Shared.Application.Results.Errors.Abstractions;
 using PiggyApp.Expenses.Application.Abstractions;
+using PiggyApp.Expenses.Application.Expenses.Commands.UpdateExpense;
 using PiggyApp.Expenses.Application.Settlements.Dtos.Responses;
 using PiggyApp.Expenses.Domain.Entities;
 using PiggyApp.Expenses.Domain.Repositories;
@@ -79,12 +80,11 @@ namespace PiggyApp.Expenses.Application.Settlements.Commands.CreateSettlement
 
         private ApplicationResult<SettlementDetailsResponseDto> Failure(IApplicationError error)
         {
-            logger.LogWarning("===============================================\n" +
-                              "|FAILED TO HANDLE COMMAND: {command}\n" +
-                              "|REASON: {title} \n" +
-                              "|DESCRIPTION: {description}\n" +
-                              "================================================", 
-                nameof(CreateSettlementCommand), error.Name, error.Message);
+            logger.LogWarning(
+                "Failed to handle {CommandName}. Error: {ErrorName}. Description: {ErrorDescription}",
+                nameof(CreateSettlementCommand),
+                error.Name,
+                error.Message);
             return ApplicationResult<SettlementDetailsResponseDto>.Failure(error);
         }
     }
