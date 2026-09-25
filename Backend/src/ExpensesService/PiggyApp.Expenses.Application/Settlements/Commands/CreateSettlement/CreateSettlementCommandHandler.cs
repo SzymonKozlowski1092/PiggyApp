@@ -25,9 +25,9 @@ namespace PiggyApp.Expenses.Application.Settlements.Commands.CreateSettlement
         IDateTimeProvider dateTimeProvider,
         IMapper mapper,
         ILogger<CreateSettlementCommandHandler> logger) 
-        : IRequestHandler<CreateSettlementCommand, ApplicationResult<SettlementDetailsResponseDto>>
+        : IRequestHandler<CreateSettlementCommand, ApplicationResult<SettlementResponseDto>>
     {
-        public async Task<ApplicationResult<SettlementDetailsResponseDto>> Handle(
+        public async Task<ApplicationResult<SettlementResponseDto>> Handle(
             CreateSettlementCommand request, CancellationToken ct)
         {
             logger.LogInformation("Handling {command}", nameof(CreateSettlementCommand));
@@ -63,7 +63,7 @@ namespace PiggyApp.Expenses.Application.Settlements.Commands.CreateSettlement
                 now);
             if (createSettlementResult.IsFailure)
                 return Failure(createSettlementResult
-                    .ToFailureApplicationResult<SettlementDetailsResponseDto>().Error!);
+                    .ToFailureApplicationResult<SettlementResponseDto>().Error!);
 
             var settlement = createSettlementResult.Value!;
 
@@ -74,18 +74,18 @@ namespace PiggyApp.Expenses.Application.Settlements.Commands.CreateSettlement
                 "Successfully completed command: {commandName}", 
                 nameof(CreateSettlementCommand));
 
-            return ApplicationResult<SettlementDetailsResponseDto>.Success(
-                mapper.Map<SettlementDetailsResponseDto>(settlement));
+            return ApplicationResult<SettlementResponseDto>.Success(
+                mapper.Map<SettlementResponseDto>(settlement));
         }
 
-        private ApplicationResult<SettlementDetailsResponseDto> Failure(IApplicationError error)
+        private ApplicationResult<SettlementResponseDto> Failure(IApplicationError error)
         {
             logger.LogWarning(
                 "Failed to handle {CommandName}. Error: {ErrorName}. Description: {ErrorDescription}",
                 nameof(CreateSettlementCommand),
                 error.Name,
                 error.Message);
-            return ApplicationResult<SettlementDetailsResponseDto>.Failure(error);
+            return ApplicationResult<SettlementResponseDto>.Failure(error);
         }
     }
 }

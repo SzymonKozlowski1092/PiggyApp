@@ -9,7 +9,7 @@ namespace PiggyApp.Expenses.Application.SplitMethods.Mappers
         public SplitMethodMapper()
         {
             CreateMap<SplitMethod, SplitMethodResponseDto>()
-                .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Name.Value));
+                .ForCtorParam(nameof(SplitMethodResponseDto.Name), opt => opt.MapFrom(src => src.Name.Value));
         }
     }
 }

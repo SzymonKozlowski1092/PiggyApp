@@ -11,8 +11,8 @@ namespace PiggyApp.Expenses.Application.ExpensePayers.Mappers
         public ExpensePayerMapper()
         {
             CreateMap<ExpensePayer, ExpensePayerResponseDto>()
-                .ForMember(dest => dest.AmountPaidOriginalCurrency, opt => opt.MapFrom(src => src.AmountPaidOriginalCurrency.Value))
-                .ForMember(dest => dest.AmountPaidThreadCurrency, opt => opt.MapFrom(src => src.AmountPaidThreadCurrency.Value));
+                .ForCtorParam(nameof(ExpensePayerResponseDto.AmountPaidOriginalCurrency), opt => opt.MapFrom(src => src.AmountPaidOriginalCurrency.Value))
+                .ForCtorParam(nameof(ExpensePayerResponseDto.AmountPaidThreadCurrency), opt => opt.MapFrom(src => src.AmountPaidThreadCurrency.Value));
 
             CreateMap<UpdateExpensePayerRequestDto, CreatePayer>();
         }

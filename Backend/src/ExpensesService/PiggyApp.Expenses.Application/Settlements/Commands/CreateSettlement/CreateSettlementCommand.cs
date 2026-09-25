@@ -9,5 +9,5 @@ namespace PiggyApp.Expenses.Application.Settlements.Commands.CreateSettlement
         Guid FromThreadMemberId,
         Guid ToThreadMemberId,
         Guid RecordedByThreadMemberId,
-        decimal Amount) : IRequest<ApplicationResult<SettlementDetailsResponseDto>>;
+        decimal Amount) : IRequest<ApplicationResult<SettlementResponseDto>>;
 }

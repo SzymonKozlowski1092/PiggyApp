@@ -7,6 +7,7 @@ using PiggyApp.Expenses.Application.Expenses.Dtos.Responses;
 namespace PiggyApp.Expenses.Application.Expenses.Commands.UpdateExpense
 {
     public sealed record UpdateExpenseCommand(
+        Guid ThreadId,
         Guid ExpenseId,
         string? Name,
         List<UpdateExpensePayerRequestDto>? Payers,

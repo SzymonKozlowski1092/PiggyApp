@@ -43,7 +43,7 @@ namespace PiggyApp.Expenses.Application.Expenses.Commands.UpdateExpense
                 return Failure(new NotFound($"Not found expense with id: {request.ExpenseId}"));
 
             var threadMemberResult = await threadMemberClient.GetThreadMemberAsync(
-                new GetThreadMemberQuery(expense.ThreadId, userContext.UserId.Value), 
+                new GetThreadMemberQuery(request.ThreadId, userContext.UserId.Value), 
                 userContext.AccessToken!, ct);
             if (threadMemberResult.IsFailure)
                 return Failure(threadMemberResult.Error!);

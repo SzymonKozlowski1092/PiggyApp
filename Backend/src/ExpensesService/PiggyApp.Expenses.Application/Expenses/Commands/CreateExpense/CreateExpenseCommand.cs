@@ -9,6 +9,5 @@ namespace PiggyApp.Expenses.Application.Expenses.Commands.CreateExpense
         string OriginalCurrencyCode,
         DateTimeOffset ExpenseDate,
         Guid CreatedByThreadMemberId,
-        Guid ThreadId,
-        DateTimeOffset? CreatedAt) : IRequest<ApplicationResult<ExpenseDetailsResponseDto>>;
+        Guid ThreadId) : IRequest<ApplicationResult<ExpenseDetailsResponseDto>>;
 }

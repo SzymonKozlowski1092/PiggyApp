@@ -9,8 +9,8 @@ namespace PiggyApp.Expenses.Application.ExpenseItemAllocations.Mappers
         public ExpenseItemAllocationMapper()
         {
             CreateMap<ExpenseItemAllocation, ExpenseItemAllocationResponseDto>()
-                .ForMember(dest => dest.AmountOwedThreadCurrency, opt => opt.MapFrom(src => src.AmountOwedThreadCurrency.Value))
-                .ForMember(dest => dest.AmountOwedOriginalCurrency, opt => opt.MapFrom(src => src.AmountOwedOriginalCurrency.Value));
+                .ForCtorParam(nameof(ExpenseItemAllocationResponseDto.AmountOwedThreadCurrency), opt => opt.MapFrom(src => src.AmountOwedThreadCurrency.Value))
+                .ForCtorParam(nameof(ExpenseItemAllocationResponseDto.AmountOwedOriginalCurrency), opt => opt.MapFrom(src => src.AmountOwedOriginalCurrency.Value));
         }
     }
 }

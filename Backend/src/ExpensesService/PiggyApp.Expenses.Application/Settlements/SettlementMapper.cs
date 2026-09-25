@@ -8,9 +8,9 @@ namespace PiggyApp.Expenses.Application.Settlements
     {
         public SettlementMapper()
         {
-            CreateMap<Settlement, SettlementDetailsResponseDto>()
-                .ForMember(dest => dest.CurrencyCode, opt => opt.MapFrom(src => src.ThreadCurrencyCode.Value))
-                .ForMember(dest => dest.Amount, opt => opt.MapFrom(src => src.AmountThreadCurrency.Value));
+            CreateMap<Settlement, SettlementResponseDto>()
+                .ForCtorParam(nameof(SettlementResponseDto.CurrencyCode), opt => opt.MapFrom(src => src.ThreadCurrencyCode.Value))
+                .ForCtorParam(nameof(SettlementResponseDto.Amount), opt => opt.MapFrom(src => src.AmountThreadCurrency.Value));
         }
     }
 }

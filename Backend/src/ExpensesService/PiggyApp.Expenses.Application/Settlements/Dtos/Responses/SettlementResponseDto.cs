@@ -1,6 +1,6 @@
 ﻿namespace PiggyApp.Expenses.Application.Settlements.Dtos.Responses;
 
-public sealed record SettlementDetailsResponseDto(
+public sealed record SettlementResponseDto(
     Guid Id,
     Guid ThreadId,
     string CurrencyCode,

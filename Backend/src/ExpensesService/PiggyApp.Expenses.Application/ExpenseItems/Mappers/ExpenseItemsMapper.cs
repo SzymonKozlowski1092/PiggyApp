@@ -12,11 +12,11 @@ namespace PiggyApp.Expenses.Application.ExpenseItems.Mappers
         public ExpenseItemsMapper()
         {
             CreateMap<ExpenseItem, ExpenseItemResponseDto>()
-                .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Name.Value))
-                .ForMember(dest => dest.UnitCostOriginalCurrency, opt => opt.MapFrom(src => src.UnitCostOriginalCurrency.Value))
-                .ForMember(dest => dest.Quantity, opt => opt.MapFrom(src => src.Quantity.Value))
-                .ForMember(dest => dest.LineTotalOriginalCurrency, opt => opt.MapFrom(src => src.LineTotalOriginalCurrency.Value))
-                .ForMember(dest => dest.LineTotalThreadCurrency, opt => opt.MapFrom(src => src.LineTotalThreadCurrency.Value));
+                .ForCtorParam(nameof(ExpenseItemResponseDto.Name), opt => opt.MapFrom(src => src.Name.Value))
+                .ForCtorParam(nameof(ExpenseItemResponseDto.UnitCostOriginalCurrency), opt => opt.MapFrom(src => src.UnitCostOriginalCurrency.Value))
+                .ForCtorParam(nameof(ExpenseItemResponseDto.Quantity), opt => opt.MapFrom(src => src.Quantity.Value))
+                .ForCtorParam(nameof(ExpenseItemResponseDto.LineTotalOriginalCurrency), opt => opt.MapFrom(src => src.LineTotalOriginalCurrency.Value))
+                .ForCtorParam(nameof(ExpenseItemResponseDto.LineTotalThreadCurrency), opt => opt.MapFrom(src => src.LineTotalThreadCurrency.Value));
 
             CreateMap<UpdateExpenseItemRequest, CreateExpenseItem>()
                 .ConstructUsing(src => new CreateExpenseItem(
