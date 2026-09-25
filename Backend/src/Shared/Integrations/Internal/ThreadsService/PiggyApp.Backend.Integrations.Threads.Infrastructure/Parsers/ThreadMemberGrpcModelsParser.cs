@@ -19,7 +19,7 @@ namespace PiggyApp.Backend.Integrations.ThreadsService.Infrastructure.Parsers
                     return false;
 
                 if(memberGrpc.HasProfileId)
-                    if (!Guid.TryParse(memberGrpc.ProfileId, out var validProfileId))
+                    if (Guid.TryParse(memberGrpc.ProfileId, out var validProfileId))
                         profileId = validProfileId;
                     else
                         return false;

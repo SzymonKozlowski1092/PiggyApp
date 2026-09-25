@@ -29,7 +29,7 @@ namespace PiggyApp.Expenses.Application.Expenses.Queries.GetExpenseById
                 return Failure(new Unauthorized("The user is not authenticated."));
 
             var expense = await expenseRepository.GetByIdAsync(request.ExpenseId, ct);
-            if (expense is null || expense.DeletedAt.HasValue)
+            if (expense is null || expense.DeletedAt.HasValue || expense.ThreadId != request.ThreadId)
                 return Failure(new NotFound($"Not found expense with id: {request.ExpenseId}"));
 
             var threadMemberResult = await threadMemberClient.GetThreadMemberAsync(

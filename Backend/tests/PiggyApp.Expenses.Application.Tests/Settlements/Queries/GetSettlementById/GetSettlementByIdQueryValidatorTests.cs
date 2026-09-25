@@ -10,13 +10,13 @@ namespace PiggyApp.Expenses.Application.Tests.Settlements.Queries.GetSettlementB
         [Fact]
         public void Validate_NonEmptySettlementId_AcceptsQuery()
         {
-            Assert.True(_validator.Validate(new GetSettlementByIdQuery(Guid.NewGuid())).IsValid);
+            Assert.True(_validator.Validate(new GetSettlementByIdQuery(Guid.NewGuid(), Guid.NewGuid())).IsValid);
         }
 
         [Fact]
         public void Validate_EmptySettlementId_RejectsSettlementId()
         {
-            var result = _validator.Validate(new GetSettlementByIdQuery(Guid.Empty));
+            var result = _validator.Validate(new GetSettlementByIdQuery(Guid.NewGuid(), Guid.Empty));
 
             Assert.Contains(result.Errors, error => error.PropertyName == nameof(GetSettlementByIdQuery.SettlementId));
         }

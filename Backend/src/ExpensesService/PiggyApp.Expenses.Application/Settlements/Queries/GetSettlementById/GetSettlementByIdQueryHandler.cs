@@ -29,7 +29,7 @@ namespace PiggyApp.Expenses.Application.Settlements.Queries.GetSettlementById
                 return Failure(new Unauthorized("The user is not authenticated."));
 
             var settlement = await settlementRepository.GetByIdAsync(request.SettlementId, ct);
-            if (settlement is null)
+            if (settlement is null || settlement.ThreadId != request.ThreadId)
                 return Failure(new NotFound($"Not found settlement with id: {request.SettlementId}"));
 
             var threadMemberResult = await threadMemberClient.GetThreadMemberAsync(

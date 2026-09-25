@@ -42,7 +42,7 @@ namespace PiggyApp.Expenses.Application.Tests.Expenses.Queries.GetExpenseById
             var repository = new ExpenseRepository();
 
             var result = await CreateHandler(context, members, repository).Handle(
-                new GetExpenseByIdQuery(Guid.NewGuid()), CancellationToken.None);
+                new GetExpenseByIdQuery(Guid.NewGuid(), Guid.NewGuid()), CancellationToken.None);
 
             Assert.True(result.IsFailure);
             Assert.IsType<Unauthorized>(result.Error);
@@ -55,7 +55,7 @@ namespace PiggyApp.Expenses.Application.Tests.Expenses.Queries.GetExpenseById
         {
             var members = new ThreadMemberClient();
             var repository = new ExpenseRepository();
-            var request = new GetExpenseByIdQuery(Guid.NewGuid());
+            var request = new GetExpenseByIdQuery(Guid.NewGuid(), Guid.NewGuid());
             using var cancellation = new CancellationTokenSource();
 
             var result = await CreateHandler(new UserContext(true, Guid.NewGuid()), members, repository)
@@ -79,13 +79,37 @@ namespace PiggyApp.Expenses.Application.Tests.Expenses.Queries.GetExpenseById
             var repository = new ExpenseRepository { Expense = expense };
 
             var result = await CreateHandler(new UserContext(true, Guid.NewGuid()), members, repository)
-                .Handle(new GetExpenseByIdQuery(expense.Id), CancellationToken.None);
+                .Handle(new GetExpenseByIdQuery(expense.ThreadId, expense.Id), CancellationToken.None);
 
             Assert.True(result.IsFailure);
             Assert.IsType<NotFound>(result.Error);
             Assert.Null(result.Data);
             Assert.Equal(0, members.Calls);
             Assert.Equal(1, repository.Calls);
+        }
+
+        [Fact]
+        public async Task Handle_WhenExpenseBelongsToAnotherThread_ReturnsNotFoundWithoutCheckingMembership()
+        {
+            var context = new UserContext(true, Guid.NewGuid());
+            var expense = CreateExpense(Guid.NewGuid());
+            var request = new GetExpenseByIdQuery(Guid.NewGuid(), expense.Id);
+            var repository = new ExpenseRepository { Expense = expense };
+            var members = new ThreadMemberClient
+            {
+                Result = ApplicationResult<ThreadMemberResponseDto>.Success(new ThreadMemberResponseDto(
+                    Guid.NewGuid(), "Reader", context.UserId!.Value,
+                    new ThreadMemberRoleResponseDto(1, "Member"), request.ThreadId))
+            };
+
+            var result = await CreateHandler(context, members, repository).Handle(request, CancellationToken.None);
+
+            Assert.True(result.IsFailure);
+            Assert.IsType<NotFound>(result.Error);
+            Assert.Null(result.Data);
+            Assert.Equal(1, repository.Calls);
+            Assert.Equal(expense.Id, repository.ExpenseId);
+            Assert.Equal(0, members.Calls);
         }
 
         [Theory]
@@ -105,7 +129,7 @@ namespace PiggyApp.Expenses.Application.Tests.Expenses.Queries.GetExpenseById
             };
 
             var result = await CreateHandler(context, members, repository).Handle(
-                new GetExpenseByIdQuery(expense.Id), CancellationToken.None);
+                new GetExpenseByIdQuery(expense.ThreadId, expense.Id), CancellationToken.None);
 
             Assert.True(result.IsFailure);
             Assert.Same(error, result.Error);
@@ -131,7 +155,7 @@ namespace PiggyApp.Expenses.Application.Tests.Expenses.Queries.GetExpenseById
             using var cancellation = new CancellationTokenSource();
 
             var result = await CreateHandler(context, members, repository).Handle(
-                new GetExpenseByIdQuery(expense.Id), cancellation.Token);
+                new GetExpenseByIdQuery(expense.ThreadId, expense.Id), cancellation.Token);
 
             Assert.True(result.IsSuccess);
             Assert.Equivalent(ToExpectedDetails(expense), result.Data, strict: true);

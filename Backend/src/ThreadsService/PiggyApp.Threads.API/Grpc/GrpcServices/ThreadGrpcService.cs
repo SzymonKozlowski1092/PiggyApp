@@ -17,7 +17,7 @@ namespace PiggyApp.Threads.API.Grpc.GrpcServices
         public override async Task<ThreadDetailsResponse> GetThreadById(
             GetThreadByIdRequest request, ServerCallContext context)
         {
-            if (Guid.TryParse(request.ThreadId, out var threadId))
+            if (!Guid.TryParse(request.ThreadId, out var threadId))
                 throw new RpcException(new Status(
                     StatusCode.InvalidArgument, 
                     $"Value of {nameof(request.ThreadId)} was invalid"));
@@ -32,7 +32,7 @@ namespace PiggyApp.Threads.API.Grpc.GrpcServices
         public override async Task<ThreadPreviewResponse> GetThreadPreviewById(
             GetThreadByIdRequest request, ServerCallContext context)
         {
-            if (Guid.TryParse(request.ThreadId, out var threadId))
+            if (!Guid.TryParse(request.ThreadId, out var threadId))
                 throw new RpcException(new Status(
                     StatusCode.InvalidArgument,
                     $"Value of {nameof(request.ThreadId)} was invalid"));

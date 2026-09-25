@@ -14,7 +14,7 @@ namespace PiggyApp.Expenses.Api.Controllers
     public class SettlementController(IMediator mediator) : ControllerBase
     {
         [HttpGet("{settlementId:guid}")]
-        public async Task<ActionResult<SettlementResponseDto>> GetByIdAsync(
+        public async Task<ActionResult<SettlementResponseDto>> GetById(
             [FromRoute]Guid threadId,
             [FromRoute]Guid settlementId, 
             CancellationToken ct)
@@ -55,7 +55,10 @@ namespace PiggyApp.Expenses.Api.Controllers
                 request.RecordedByThreadMemberId, 
                 request.Amount), ct);
             return result.IsSuccess
-                ? CreatedAtAction(nameof(GetByIdAsync), new { settlementId = result.Data!.Id }, result.Data)
+                ? CreatedAtAction(
+                    nameof(GetById),
+                    new { threadId = result.Data!.ThreadId, settlementId = result.Data.Id },
+                    result.Data)
                 : this.ToProblem(result.Error!);
         }
     }

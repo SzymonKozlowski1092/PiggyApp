@@ -17,12 +17,12 @@ namespace PiggyApp.Expenses.Api.Controllers
     public class ExpensesController(IMediator mediator) : ControllerBase
     {
         [HttpGet("{expenseId:guid}")]
-        public async Task<ActionResult<ExpenseDetailsResponseDto>> GetByIdAsync(
+        public async Task<ActionResult<ExpenseDetailsResponseDto>> GetById(
             [FromRoute] Guid threadId,
             [FromRoute] Guid expenseId,
             CancellationToken ct)
         {
-            var result = await mediator.Send(new GetExpenseByIdQuery(threadId, expenseId));
+            var result = await mediator.Send(new GetExpenseByIdQuery(threadId, expenseId), ct);
             return result.IsSuccess
                 ? Ok(result.Data)
                 : this.ToProblem<ExpenseDetailsResponseDto>(result.Error!);
@@ -59,7 +59,7 @@ namespace PiggyApp.Expenses.Api.Controllers
                 threadId), ct);
             return result.IsSuccess
                 ? CreatedAtAction(
-                    nameof(GetByIdAsync),
+                    nameof(GetById),
                     new {
                         threadId = result.Data!.ThreadId,
                         expenseId = result.Data.Id

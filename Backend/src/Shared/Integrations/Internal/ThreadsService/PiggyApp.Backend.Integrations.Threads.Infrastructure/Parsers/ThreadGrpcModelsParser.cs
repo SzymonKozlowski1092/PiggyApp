@@ -13,7 +13,7 @@ namespace PiggyApp.Backend.Integrations.ThreadsService.Infrastructure.Parsers
             {
                 dto = null;
 
-                if (Guid.TryParse(grpcModel.Id, out var id))
+                if (!Guid.TryParse(grpcModel.Id, out var id))
                     return false;
 
                 try
@@ -46,7 +46,7 @@ namespace PiggyApp.Backend.Integrations.ThreadsService.Infrastructure.Parsers
                 var memberList = new List<ThreadMemberResponseDto>();
                 foreach (var member in grpcModel.Members)
                 {
-                    if (member.TryParse(out var memberApplicationResponse))
+                    if (!member.TryParse(out var memberApplicationResponse))
                         return false;
                     memberList.Add(memberApplicationResponse!);
                 }

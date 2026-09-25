@@ -29,7 +29,7 @@ public class ThreadGrpcClient(
                 headers: headers,
                 cancellationToken: ct);
 
-            if (response.TryParse(out var applicationResponse))
+            if (!response.TryParse(out var applicationResponse))
                 return Failure<ThreadPreviewResponseDto>(
                     new BadGateway("Invalid response from threads service"));
 
@@ -62,7 +62,7 @@ public class ThreadGrpcClient(
                 headers: headers,
                 cancellationToken: ct);
 
-            if (response.TryParse(out var applicationResponse))
+            if (!response.TryParse(out var applicationResponse))
                 return Failure<ThreadDetailsResponseDto>(
                     new BadGateway("Invalid response from threads service"));
 

@@ -39,6 +39,7 @@ namespace PiggyApp.Threads.API.Extensions
 
         public static WebApplication AddGrpc(this WebApplication app)
         {
+            app.MapGrpcService<ThreadGrpcService>();
             app.MapGrpcService<ThreadMembersGrpcService>();
             app.MapGet("/", () => "gRPC ProfileService is running");
 
