@@ -13,6 +13,10 @@ namespace PiggyApp.Threads.Domain.Repositories
             Guid id,
             CancellationToken cancellationToken = default);
 
+        Task<DomainThread?> GetByIdWithAllMembersAsync(
+            Guid id,
+            CancellationToken cancellationToken = default);
+
         Task<(IEnumerable<DomainThread> Threads, int TotalCount)> GetAllUserMatchingAsync(
             Guid userId,
             string? searchPhrase,

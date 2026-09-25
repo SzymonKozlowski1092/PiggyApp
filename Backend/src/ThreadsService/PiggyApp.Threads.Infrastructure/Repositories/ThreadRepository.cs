@@ -28,6 +28,16 @@ namespace PiggyApp.Threads.Infrastructure.Repositories
                     thread => thread.Id == id && thread.DeletedAt == null,
                     cancellationToken);
 
+        public async Task<DomainThread?> GetByIdWithAllMembersAsync(
+            Guid id,
+            CancellationToken cancellationToken = default) =>
+            await dbContext.Threads
+                .AsNoTracking()
+                .Include(thread => thread.Members)
+                .FirstOrDefaultAsync(
+                    thread => thread.Id == id && thread.DeletedAt == null,
+                    cancellationToken);
+
         public async Task<(IEnumerable<DomainThread> Threads, int TotalCount)> GetAllUserMatchingAsync(
             Guid userId,
             string? searchPhrase,

@@ -80,6 +80,44 @@ public class ThreadGrpcClient(
         }
     }
 
+    public async Task<ApplicationResult<ThreadParticipantsResponseDto>> GetThreadParticipantsAsync(
+        Guid threadId, string accessToken, CancellationToken ct)
+    {
+        try
+        {
+            ct.ThrowIfCancellationRequested();
+            var headers = new Metadata { { "Authorization", $"Bearer {accessToken}" } };
+            var response = await client.GetThreadParticipantsAsync(
+                new GetThreadByIdRequest { ThreadId = threadId.ToString("D") },
+                headers: headers,
+                cancellationToken: ct);
+
+            if (!response.TryParse(threadId, out var applicationResponse))
+                return Failure<ThreadParticipantsResponseDto>(
+                    new BadGateway("Invalid participants response from threads service"));
+
+            return ApplicationResult<ThreadParticipantsResponseDto>.Success(applicationResponse!);
+        }
+        catch (RpcException ex) when (ex.StatusCode == StatusCode.Cancelled && ct.IsCancellationRequested)
+        {
+            throw new OperationCanceledException("The participants request was cancelled.", ex, ct);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (RpcException ex)
+        {
+            return Failure<ThreadParticipantsResponseDto>(
+                ex.ToApplicationResult<ThreadParticipantsResponseDto>().Error!);
+        }
+        catch (Exception)
+        {
+            return Failure<ThreadParticipantsResponseDto>(
+                new InternalServerError("Something went wrong"));
+        }
+    }
+
     private ApplicationResult<T> Failure<T>(IApplicationError error)
     {
         logger.LogError("=================================================" +

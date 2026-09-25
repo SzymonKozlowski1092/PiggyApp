@@ -1,7 +1,6 @@
 ﻿using AutoMapper;
 using PiggyApp.Expenses.Application.Expenses.Dtos.Responses;
 using PiggyApp.Expenses.Domain.Entities;
-using PiggyApp.Expenses.Domain.Models;
 
 namespace PiggyApp.Expenses.Application.Expenses.Mappers
 {
@@ -22,8 +21,6 @@ namespace PiggyApp.Expenses.Application.Expenses.Mappers
                 .ForCtorParam(nameof(ExpensePreviewResponseDto.FxRateOriginalToThread), opt => opt.MapFrom(src => src.FxRateOriginalToThread.Value))
                 .ForCtorParam(nameof(ExpensePreviewResponseDto.TotalOriginalCurrency), opt => opt.MapFrom(src => src.TotalOriginalCurrency.Value))
                 .ForCtorParam(nameof(ExpensePreviewResponseDto.TotalThreadCurrency), opt => opt.MapFrom(src => src.TotalThreadCurrency.Value));
-
-            CreateMap<ThreadMemberBalance, MemberBalanceResponseDto>();
         }
     }
 }

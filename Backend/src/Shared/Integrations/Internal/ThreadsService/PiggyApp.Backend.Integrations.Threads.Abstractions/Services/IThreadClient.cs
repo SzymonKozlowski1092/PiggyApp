@@ -10,4 +10,7 @@ public interface IThreadClient
 
     Task<ApplicationResult<ThreadDetailsResponseDto>> GetThreadByIdAsync(
         Guid threadId, string accessToken, CancellationToken ct);
+
+    Task<ApplicationResult<ThreadParticipantsResponseDto>> GetThreadParticipantsAsync(
+        Guid threadId, string accessToken, CancellationToken ct);
 }

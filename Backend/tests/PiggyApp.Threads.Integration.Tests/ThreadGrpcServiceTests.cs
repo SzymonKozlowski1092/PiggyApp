@@ -70,6 +70,7 @@ public sealed class ThreadGrpcServiceTests
             .ToList();
         Assert.Contains("/threads.ThreadsGrpc/GetThreadById", routes);
         Assert.Contains("/threads.ThreadsGrpc/GetThreadPreviewById", routes);
+        Assert.Contains("/threads.ThreadsGrpc/GetThreadParticipants", routes);
         Assert.Contains("/threads.ThreadMembersGrpc/GetThreadMember", routes);
     }
 

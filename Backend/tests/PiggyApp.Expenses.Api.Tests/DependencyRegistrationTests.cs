@@ -52,7 +52,7 @@ public sealed class DependencyRegistrationTests
         Resolve<UpdateExpenseCommand, ExpenseDetailsResponseDto>(scope.ServiceProvider);
         Resolve<GetExpenseByIdQuery, ExpenseDetailsResponseDto>(scope.ServiceProvider);
         Resolve<GetExpensesByThreadIdQuery, List<ExpensePreviewResponseDto>>(scope.ServiceProvider);
-        Resolve<GetBalancesQuery, List<MemberBalanceResponseDto>>(scope.ServiceProvider);
+        Resolve<GetBalancesQuery, ThreadBalancesResponseDto>(scope.ServiceProvider);
         Resolve<CreateSettlementCommand, SettlementResponseDto>(scope.ServiceProvider);
         Resolve<GetSettlementByIdQuery, SettlementResponseDto>(scope.ServiceProvider);
         Resolve<GetSettlementsByThreadIdQuery, List<SettlementResponseDto>>(scope.ServiceProvider);

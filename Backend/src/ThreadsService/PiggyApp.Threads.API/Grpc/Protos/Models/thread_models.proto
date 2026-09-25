@@ -29,3 +29,16 @@ message ThreadTypeResponsePreviewDto {
     string code = 2;
     string name = 3;
 }
+
+message ThreadParticipantsResponse {
+    string thread_id = 1;
+    string currency_code = 2;
+    repeated ThreadParticipantResponse members = 3;
+}
+
+message ThreadParticipantResponse {
+    string thread_member_id = 1;
+    string display_name = 2;
+    optional string profile_id = 3;
+    bool is_active = 4;
+}
