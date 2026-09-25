@@ -7,6 +7,13 @@ public partial class CreatePersonPage : ContentPage
 	public CreatePersonPage(CreatePersonViewModel vm)
 	{
 		InitializeComponent();
-		BindingContext = vm;
+        BindingContext = vm;
+    }
+
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        if (BindingContext is CreatePersonViewModel viewModel)
+            await viewModel.LoadCommand.ExecuteAsync(null);
     }
 }

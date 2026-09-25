@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<pages:ParameterizedContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:pages="clr-namespace:PiggyApp.Mobile.Common.Pages"
+    xmlns:threads="clr-namespace:PiggyApp.Mobile.Controls.Threads"
+    x:Class="PiggyApp.Mobile.Views.Threads.ThreadEditorPage" Title="{Binding PageTitle}">
+    <threads:ThreadEditorForm Margin="26,32" MaximumWidthRequest="360" HorizontalOptions="Fill" VerticalOptions="Center"/>
+</pages:ParameterizedContentPage>

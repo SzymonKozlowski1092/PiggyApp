@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="PiggyApp.Mobile.Views.Auth.RegistrationCompletePage" Title="Konto aktywowane" Shell.NavBarIsVisible="False">
+    <ScrollView>
+        <VerticalStackLayout Padding="24,190,24,48" Spacing="104" MaximumWidthRequest="375" HorizontalOptions="Fill">
+            <Image Source="figma_registration_complete.png" Aspect="AspectFit" HeightRequest="260" MaximumWidthRequest="300" HorizontalOptions="Fill" SemanticProperties.Description="Rejestracja zakończona"/>
+            <Button Text="Back to login page" Style="{StaticResource PrimaryButtonStyle}" HeightRequest="48" Command="{Binding BackToLoginCommand}" SemanticProperties.Description="Wróć do logowania"/>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

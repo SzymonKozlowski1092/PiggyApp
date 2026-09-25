@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<pages:ParameterizedContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:pages="clr-namespace:PiggyApp.Mobile.Common.Pages"
+    x:Class="PiggyApp.Mobile.Views.Threads.ThreadDetailsPage" x:Name="Page" Title="{Binding Name}">
+    <Grid Padding="21,20,21,16" RowDefinitions="Auto,1,*" RowSpacing="20" MaximumWidthRequest="620" HorizontalOptions="Fill">
+        <Grid ColumnDefinitions="44,45,*,44" ColumnSpacing="6">
+            <ImageButton Source="figma_back.png" Command="{Binding GoBackCommand}" BackgroundColor="Transparent"
+                         WidthRequest="44" HeightRequest="44" Padding="7" SemanticProperties.Description="Wróć" />
+            <Image Grid.Column="1" Source="{Binding ThreadImage}" WidthRequest="45" HeightRequest="45" Aspect="AspectFit" />
+            <Label Grid.Column="2" Text="{Binding Name}" FontSize="16" FontAttributes="Bold" VerticalOptions="Center"
+                   LineBreakMode="TailTruncation" MaxLines="2" SemanticProperties.HeadingLevel="Level1" />
+            <ImageButton Grid.Column="3" Source="figma_info.png" Command="{Binding SettingsCommand}" BackgroundColor="Transparent"
+                         WidthRequest="44" HeightRequest="44" Padding="7" SemanticProperties.Description="Informacje o rachunku i członkowie" />
+        </Grid>
+        <BoxView Grid.Row="1" HeightRequest="1" BackgroundColor="{AppThemeBinding Light={StaticResource LightLinesColor}, Dark={StaticResource DarkLinesColor}}" />
+        <ScrollView Grid.Row="2">
+            <VerticalStackLayout Padding="5,10,5,10" Spacing="30">
+                <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}" Color="{StaticResource LightAccentColor}" />
+                <VerticalStackLayout IsVisible="{Binding HasError}" Spacing="12">
+                    <Label Text="{Binding ErrorMessage}" HorizontalTextAlignment="Center" />
+                    <Button Text="Spróbuj ponownie" Command="{Binding RefreshCommand}" Style="{StaticResource SecondaryButtonStyle}" />
+                </VerticalStackLayout>
+                <Border Style="{StaticResource CardBorderStyle}" IsVisible="{Binding HasDetails}" MinimumHeightRequest="519" Padding="14,12,14,22">
+                    <VerticalStackLayout Spacing="18">
+                        <Label Text="Podsumowanie" IsVisible="{Binding IsGroup}" Style="{StaticResource SectionTitleStyle}" HorizontalTextAlignment="Center" SemanticProperties.HeadingLevel="Level2" />
+                        <Grid ColumnDefinitions="*,36" ColumnSpacing="4" IsVisible="{Binding IsGroup}">
+                            <ScrollView Orientation="Horizontal">
+                                <HorizontalStackLayout BindableLayout.ItemsSource="{Binding Members}" Spacing="0">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate>
+                                            <VerticalStackLayout WidthRequest="61" Spacing="5">
+                                                <!-- Member DTO has no avatar URL; use the original default avatar. -->
+                                                <Image Source="figma_avatar.png" WidthRequest="33" HeightRequest="33" HorizontalOptions="Center" />
+                                                <Label Text="{Binding Name}" FontSize="10" HorizontalTextAlignment="Center" MaxLines="1" LineBreakMode="TailTruncation" />
+                                                <Label Text="{Binding BalanceText}" FontSize="10" HorizontalTextAlignment="Center" TextColor="{Binding BalanceColor}" />
+                                            </VerticalStackLayout>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </HorizontalStackLayout>
+                            </ScrollView>
+                            <ImageButton Grid.Column="1" Source="figma_members.png" Padding="8" HeightRequest="44" WidthRequest="36"
+                                         Command="{Binding SettingsCommand}" BackgroundColor="Transparent" VerticalOptions="Center"
+                                         SemanticProperties.Description="Wszyscy członkowie rachunku" />
+                        </Grid>
+                        <BoxView IsVisible="{Binding IsGroup}" HeightRequest="1" BackgroundColor="{AppThemeBinding Light={StaticResource LightLinesColor}, Dark={StaticResource DarkLinesColor}}" />
+                        <VerticalStackLayout Spacing="0">
+                            <Label Text="{Binding BalanceHeading}" FontSize="16" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                            <Button Text="{Binding BalanceText}" Command="{Binding SettleCommand}" BackgroundColor="Transparent"
+                                    TextColor="{Binding BalanceColor}" FontSize="24" FontAttributes="Bold" MinimumHeightRequest="48"
+                                    SemanticProperties.Hint="Otwiera rozliczenie salda" />
+                            <Label Text="{Binding BalanceError}" Style="{StaticResource SecondaryLabelStyle}" HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                        <Label Text="{Binding ExpensesHeading}" FontSize="16" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                        <Grid Padding="10,0" RowDefinitions="Auto,Auto" RowSpacing="5" IsVisible="{Binding IsGroup}">
+                            <Label Text="{Binding LatestExpenseName}" Style="{StaticResource BodyLabelStyle}" />
+                            <Label Grid.Row="1" Text="{Binding LatestExpenseDescription}" Style="{StaticResource SecondaryLabelStyle}" MaxLines="2" LineBreakMode="TailTruncation" />
+                            <Button Grid.RowSpan="2" BackgroundColor="Transparent" Text="" Command="{Binding LatestExpenseCommand}"
+                                    SemanticProperties.Description="{Binding LatestExpenseName}" SemanticProperties.Hint="Otwórz szczegóły ostatniego wydatku" />
+                        </Grid>
+                        <VerticalStackLayout IsVisible="{Binding IsContact}" Spacing="12">
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding RecentExpenses}" Spacing="12">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid RowDefinitions="Auto,Auto,1" Padding="4,0" RowSpacing="6">
+                                            <Label Text="{Binding Name}" Style="{StaticResource BodyLabelStyle}"/>
+                                            <Label Grid.Row="1" Text="{Binding Description}" Style="{StaticResource SecondaryLabelStyle}" MaxLines="2" LineBreakMode="TailTruncation"/>
+                                            <BoxView Grid.Row="2" HeightRequest="1" Background="{StaticResource InputBoxesBackgroundBrush}"/>
+                                            <Button Grid.RowSpan="3" BackgroundColor="Transparent" BorderWidth="0"
+                                                    Command="{Binding BindingContext.OpenRecentExpenseCommand, Source={x:Reference Page}}"
+                                                    CommandParameter="{Binding .}" SemanticProperties.Description="{Binding Name}"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                            <Label Text="{Binding LatestExpenseName}" Style="{StaticResource SecondaryLabelStyle}">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding HasRecentExpenses}" Value="True"><Setter Property="IsVisible" Value="False"/></DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                        </VerticalStackLayout>
+                        <Button Text="{Binding ViewExpensesLabel}" Style="{StaticResource LinkButtonStyle}" Command="{Binding ViewExpensesCommand}" />
+                        <Button Text="Odnotuj spłatę" IsVisible="{Binding IsContact}" Command="{Binding SettleCommand}"
+                                Style="{StaticResource PrimaryButtonStyle}" HorizontalOptions="Center" Padding="24,10"/>
+                        <Button Text="Dodaj wydatek" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding AddExpenseCommand}" MinimumHeightRequest="47" />
+                        <!-- No debt-notification endpoint exists. Keep the slot without a false success action. -->
+                        <Button Text="Powiadomienia o należnościach niedostępne" Style="{StaticResource SecondaryButtonStyle}"
+                                IsEnabled="False" MinimumHeightRequest="47" FontSize="13" />
+                    </VerticalStackLayout>
+                </Border>
+                <!-- No chat endpoint or messages in thread DTOs: honest unavailable state replaces the mock message. -->
+                <Border Style="{StaticResource CardBorderStyle}" IsVisible="{Binding HasDetails}" MinimumHeightRequest="122">
+                    <VerticalStackLayout Spacing="14">
+                        <HorizontalStackLayout Spacing="12" HorizontalOptions="Center">
+                            <Image Source="figma_chat.png" WidthRequest="34" HeightRequest="34" />
+                            <Label Text="Czat" Style="{StaticResource SectionTitleStyle}" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                        <BoxView HeightRequest="1" BackgroundColor="{AppThemeBinding Light={StaticResource LightLinesColor}, Dark={StaticResource DarkLinesColor}}" />
+                        <Label Text="Czat nie jest jeszcze dostępny." Style="{StaticResource SecondaryLabelStyle}" HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</pages:ParameterizedContentPage>

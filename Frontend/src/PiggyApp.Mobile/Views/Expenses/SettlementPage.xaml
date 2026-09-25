@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<pages:ParameterizedContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:pages="clr-namespace:PiggyApp.Mobile.Common.Pages"
+    x:Class="PiggyApp.Mobile.Views.Expenses.SettlementPage" Title="Odnotuj spłatę"
+    Shell.NavBarIsVisible="False"
+    BackgroundColor="{AppThemeBinding Light={StaticResource LightInfoTextColor}, Dark={StaticResource DarkBackgroundColor}}">
+    <ScrollView>
+        <VerticalStackLayout Padding="26,36" Spacing="20" MaximumWidthRequest="592" HorizontalOptions="Fill" VerticalOptions="Center">
+            <Border Style="{StaticResource CardBorderStyle}" Padding="22,20">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Odnotuj spłatę" Style="{StaticResource PageTitleStyle}" HorizontalTextAlignment="Center" SemanticProperties.HeadingLevel="Level1"/>
+                    <Label Text="{Binding ThreadName}" Style="{StaticResource SecondaryLabelStyle}" HorizontalTextAlignment="Center"/>
+                    <Image Source="figma_avatar.png" WidthRequest="34" HeightRequest="34" HorizontalOptions="Center" SemanticProperties.Description="Uczestnik rachunku"/>
+                    <!-- Makieta pokazuje jedną osobę; kontrakt wymaga jednoznacznego wskazania kierunku spłaty. -->
+                    <Label Text="Kto zapłacił?" FontSize="12"/>
+                    <Picker Title="Wybierz wpłacającego" ItemsSource="{Binding Members}" ItemDisplayBinding="{Binding Name}"
+                            SelectedItem="{Binding FromMember}" SemanticProperties.Description="Osoba przekazująca pieniądze"/>
+                    <Label Text="Komu?" FontSize="12"/>
+                    <Picker Title="Wybierz odbiorcę" ItemsSource="{Binding Members}" ItemDisplayBinding="{Binding Name}"
+                            SelectedItem="{Binding ToMember}" SemanticProperties.Description="Odbiorca pieniędzy"/>
+                    <Label Text="Kwota" FontSize="12"/>
+                    <Border StrokeThickness="0" StrokeShape="RoundRectangle 7" Padding="12,0"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource LightInputBackgroundColor}, Dark={StaticResource DarkInputBackgroundColor}}">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <Entry Text="{Binding Amount}" Keyboard="Numeric" Placeholder="Wpisz kwotę" BackgroundColor="Transparent"
+                                   Style="{StaticResource FormEntryStyle}" SemanticProperties.Description="Kwota spłaty"/>
+                            <Label Grid.Column="1" Text="{Binding CurrencyCode}" VerticalOptions="Center" FontAttributes="Italic"/>
+                        </Grid>
+                    </Border>
+                    <Label Text="Zapisz kwotę, która została już przekazana drugiej osobie." Style="{StaticResource SecondaryLabelStyle}"/>
+                    <Label Text="{Binding ErrorMessage}" TextColor="{StaticResource LightRedColor}"/>
+                    <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}"/>
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="22">
+                        <Button Text="Anuluj" Command="{Binding CloseCommand}" Style="{StaticResource SecondaryButtonStyle}"/>
+                        <Button Grid.Column="1" Text="Zapisz" Command="{Binding SaveCommand}" IsEnabled="{Binding CanSave}" Style="{StaticResource PrimaryButtonStyle}"/>
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+            <Border Style="{StaticResource CardBorderStyle}" Padding="18" IsVisible="{Binding HasHistory}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Historia spłat" Style="{StaticResource SectionTitleStyle}" SemanticProperties.HeadingLevel="Level2"/>
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding History}" Spacing="12">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="4">
+                                    <Label Text="{Binding Description}" FontSize="14"/>
+                                    <Label Grid.Column="1" Text="{Binding Amount}" TextColor="{StaticResource LightAccentColor}" FontAttributes="Bold"/>
+                                    <Label Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Date}" Style="{StaticResource SecondaryLabelStyle}"/>
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    <Button Text="Pokaż starsze spłaty" Command="{Binding LoadMoreHistoryCommand}" IsVisible="{Binding CanLoadMoreHistory}" Style="{StaticResource LinkButtonStyle}"/>
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</pages:ParameterizedContentPage>

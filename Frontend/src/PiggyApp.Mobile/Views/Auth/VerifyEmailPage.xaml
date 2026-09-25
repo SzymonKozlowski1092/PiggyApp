@@ -1,55 +1,18 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<pages:ParameterizedContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="PiggyApp.Mobile.Views.Auth.VerifyEmailPage"
-             xmlns:controls="clr-namespace:PiggyApp.Mobile.Controls.Basics"
-             xmlns:pages="clr-namespace:PiggyApp.Mobile.Common.Pages">
-    <VerticalStackLayout
-        Background="{AppThemeBinding 
-            Light={StaticResource LightBackgroundColor}, 
-            Dark={StaticResource DarkBackgroundColor}}">
-        <VerticalStackLayout
-            Margin="15, 100, 15, 80">
-            <Label
-                TextColor="{AppThemeBinding Light={StaticResource LightTextColor}, Dark={StaticResource DarkTextColor}}"
-                Text="Podaj kod weryfikacyjny"
-                FontAttributes="Bold"
-                FontSize="30" 
-                HorizontalOptions="Center"/>
-            <Label 
-                TextColor="{AppThemeBinding Light={StaticResource LightInfoTextColor}, Dark={StaticResource DarkInfoTextColor}}"
-                Text="Wysłaliśmy na twój email 6-cyfrowy kod, potwierdź go wpisując kod ze skrzynki"
-                FontSize="16"
-                HorizontalOptions="Center"
-                HorizontalTextAlignment="Center"/>
+<pages:ParameterizedContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:PiggyApp.Mobile.Controls.Basics" xmlns:pages="clr-namespace:PiggyApp.Mobile.Common.Pages"
+             x:Class="PiggyApp.Mobile.Views.Auth.VerifyEmailPage" Title="Potwierdź email">
+    <ScrollView>
+        <VerticalStackLayout Padding="24,100,24,32" Spacing="24" MaximumWidthRequest="375" HorizontalOptions="Fill">
+            <Label Text="Podaj kod weryfikacyjny" FontSize="16" FontAttributes="Bold" HorizontalTextAlignment="Center" SemanticProperties.HeadingLevel="Level1"/>
+            <!-- Figma shows four digits; Identity verification tokens require six digits. -->
+            <Label Text="Sześciocyfrowy kod został wysłany na email:" Style="{StaticResource SecondaryLabelStyle}" HorizontalTextAlignment="Center"/>
+            <Label Text="{Binding Email}" Style="{StaticResource SecondaryLabelStyle}" HorizontalTextAlignment="Center"/>
+            <controls:CodeInput Length="6" Code="{Binding Code}" Margin="0,16,0,48" HorizontalOptions="Fill"/>
+            <Button Text="Wyślij kod ponownie" Style="{StaticResource LinkButtonStyle}" FontSize="12" Command="{Binding ResendCodeCommand}"/>
+            <Button Text="Dalej" Style="{StaticResource PrimaryButtonStyle}" HeightRequest="48" Command="{Binding VerifyEmailCommand}"/>
+            <ActivityIndicator IsRunning="{Binding VerifyEmailCommand.IsRunning}" IsVisible="{Binding VerifyEmailCommand.IsRunning}"/>
+            <Button Text="Zrobię to później" Style="{StaticResource LinkButtonStyle}" Command="{Binding CancelEmailVerificationCommand}"/>
         </VerticalStackLayout>
-
-        <controls:CodeInput 
-            Length="6"
-            Code="{Binding Code}"
-            CompletedCommand="{Binding VerifyEmailCommand}"
-            Margin="0, 10, 0, 100"
-            HorizontalOptions="Center"/>
-        
-        <VerticalStackLayout>
-            <Label 
-                TextColor="{StaticResource LightAccentColor}"
-                FontSize="16"
-                Margin="25, 25"
-                Text="Wyślij kod ponownie"
-                HorizontalOptions="Center">
-                <Label.GestureRecognizers>
-                    <TapGestureRecognizer Command="{Binding ResendCodeCommand}" />
-                </Label.GestureRecognizers>
-            </Label>
-
-            <Button
-                Style="{StaticResource SecondaryButtonStyle}"
-                Text="Zrobię to później"
-                Command="{Binding CancelEmailVerificationCommand}"
-                Padding="15"
-                Margin="25, 20"/>
-        </VerticalStackLayout>
-
-    </VerticalStackLayout>
+    </ScrollView>
 </pages:ParameterizedContentPage>

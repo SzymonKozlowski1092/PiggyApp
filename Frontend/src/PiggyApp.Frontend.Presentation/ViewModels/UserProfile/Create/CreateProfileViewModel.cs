@@ -17,7 +17,14 @@ namespace PiggyApp.Frontend.Presentation.ViewModels.UserProfile.Create
         public partial string Username { get; set; } = string.Empty;
 
         [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(AvatarPreview))]
         public partial string? AvatarUrl { get; set; }
+
+        public string AvatarPreview => IsValidAvatarUrl(AvatarUrl) ? AvatarUrl!.Trim() : "figma_avatar.png";
+
+        private static bool IsValidAvatarUrl(string? url) =>
+            Uri.TryCreate(url?.Trim(), UriKind.Absolute, out var uri) &&
+            (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp);
 
         [RelayCommand]
         private async Task CreateAsync()
@@ -30,7 +37,7 @@ namespace PiggyApp.Frontend.Presentation.ViewModels.UserProfile.Create
                     await popupService.ShowErrorAsync(
                         "Błąd",
                         "Profil jest już uzupełniony.");
-                    await navigationService.GoToAsync<HomeViewModel>();
+                    await navigationService.GoToAndClearStackAsync<HomeViewModel>();
                     return;
                 }
 
@@ -42,15 +49,21 @@ namespace PiggyApp.Frontend.Presentation.ViewModels.UserProfile.Create
                     return;
                 }
 
-                if (string.IsNullOrWhiteSpace(Username))
+                if (string.IsNullOrWhiteSpace(Username) || Username.Trim().Length is < 2 or > 50)
                 {
                     await popupService.ShowErrorAsync(
                         "Błędy w formularzu",
-                        "Nazwa użytkownika nie może być pusta.");
+                        "Nazwa użytkownika musi mieć od 2 do 50 znaków.");
                     return;
                 }
 
-                var result = await mediator.Send(new CreateProfileCommand(Username, AvatarUrl));
+                if (!string.IsNullOrWhiteSpace(AvatarUrl) && (AvatarUrl.Trim().Length > 300 || !IsValidAvatarUrl(AvatarUrl)))
+                {
+                    await popupService.ShowErrorAsync("Niepoprawny adres zdjęcia", "Podaj pełny adres HTTP lub HTTPS (do 300 znaków) albo pozostaw pole puste.");
+                    return;
+                }
+
+                var result = await mediator.Send(new CreateProfileCommand(Username.Trim(), string.IsNullOrWhiteSpace(AvatarUrl) ? null : AvatarUrl.Trim()));
                 if (!result.IsSuccess) 
                 {
                     await popupService.ShowErrorAsync(
@@ -62,7 +75,7 @@ namespace PiggyApp.Frontend.Presentation.ViewModels.UserProfile.Create
                 await popupService.ShowInfoAsync(
                     "Sukces!",
                     "Profil został utworzony. Możesz korzystać z aplikacji.");
-                await navigationService.GoToAsync<HomeViewModel>();
+                await navigationService.GoToAndClearStackAsync<HomeViewModel>();
             }
             catch (Exception ex)
             {

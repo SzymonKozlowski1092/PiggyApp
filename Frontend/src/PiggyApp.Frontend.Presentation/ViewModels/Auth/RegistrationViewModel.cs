@@ -20,10 +20,14 @@ namespace PiggyApp.Frontend.Presentation.ViewModels.Auth.Registration
         public partial RegistrationModel AccountData { get; set; } = new();
 
         [RelayCommand]
+        private Task BackToLoginAsync() => navigationService.GoToAndClearStackAsync<LoginViewModel>();
+
+        [RelayCommand]
         private async Task RegisterAsync()
         {
             try
             {
+                AccountData.Email = AccountData.Email.Trim();
                 var result = accountValidator.Validate(AccountData);
                 if (!result.IsValid)
                 {

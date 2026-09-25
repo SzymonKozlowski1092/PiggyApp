@@ -1,54 +1,26 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="PiggyApp.Mobile.Views.Auth.Registration.CreateProfilePage"
-             xmlns:controls="clr-namespace:PiggyApp.Mobile.Controls"
-             xmlns:validation="clr-namespace:PiggyApp.Mobile.Common.Validators">
-    <VerticalStackLayout 
-        Background="{AppThemeBinding Light={StaticResource LightBackgroundColor}, Dark={StaticResource DarkBackgroundColor}}">
-
-        <VerticalStackLayout
-            Margin="15, 80, 0, 0">
-            <Label
-                TextColor="{AppThemeBinding Light={StaticResource LightTextColor}, Dark={StaticResource DarkTextColor}}"
-                Text="Stwórz profil"
-                FontAttributes="Bold"
-                FontSize="30" />
-            <Label 
-                TextColor="{AppThemeBinding Light={StaticResource LightInfoTextColor}, Dark={StaticResource DarkInfoTextColor}}"
-                Text="Dokończ tworzenie profilu aby rozpocząć korzystanie z aplikacji"
-                FontSize="16"/>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:PiggyApp.Mobile.Controls.Basics"
+             x:Class="PiggyApp.Mobile.Views.Auth.Registration.CreateProfilePage" Title="Twój profil">
+    <ScrollView>
+        <VerticalStackLayout Padding="24,48,24,32" Spacing="24" MaximumWidthRequest="375" HorizontalOptions="Fill">
+            <Image Source="{Binding AvatarPreview}" HeightRequest="190" WidthRequest="190" Aspect="AspectFill" HorizontalOptions="Center" SemanticProperties.Description="Podgląd awatara"/>
+            <VerticalStackLayout Spacing="8">
+                <Label Text="Pseudonim" FontSize="12" FontAttributes="Bold" SemanticProperties.HeadingLevel="Level1"/>
+                <controls:ValidatedInput Text="{Binding Username}" Placeholder="Pseudonim" InputDescription="Pseudonim"/>
+                <Label Text="Od 2 do 50 znaków" Style="{StaticResource SecondaryLabelStyle}"/>
+            </VerticalStackLayout>
+            <!-- Figma adaptation: POST profiles accepts AvatarUrl, but there is no media upload
+                 endpoint and GET profiles does not return it. Use an optional existing image URL. -->
+            <VerticalStackLayout Spacing="8">
+                <Label Text="Adres zdjęcia (opcjonalnie)" FontSize="12" FontAttributes="Bold"/>
+                <controls:ValidatedInput Text="{Binding AvatarUrl}" Placeholder="https://…" Keyboard="Url" InputDescription="Adres internetowy zdjęcia"/>
+                <Label Text="Możesz podać link do istniejącego zdjęcia. Przesyłanie zdjęć z urządzenia nie jest obecnie dostępne." Style="{StaticResource SecondaryLabelStyle}"/>
+            </VerticalStackLayout>
+            <!-- Figma's Pomiń action cannot skip profile creation: POST profiles requires Username
+                 and the startup flow requires a profile. A photo is optional, the pseudonym is not. -->
+            <Button Text="Dalej" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding CreateCommand}" HeightRequest="48" Margin="0,24,0,0"/>
+            <ActivityIndicator IsRunning="{Binding CreateCommand.IsRunning}" IsVisible="{Binding CreateCommand.IsRunning}"/>
         </VerticalStackLayout>
-
-        <VerticalStackLayout
-            Margin="30, 40">
-            <Label
-                Text="Tu kiedyś będzie można dodać zdjęcie profilowe"
-                FontAttributes="Bold"
-                FontSize="16"
-                TextColor="{AppThemeBinding 
-                    Light={StaticResource LightTextColor}, 
-                    Dark={StaticResource DarkTextColor}}"
-                Margin="10, 10"/>
-
-            <controls:LabeledTextInput
-                Title="Nazwa użytkownika"
-                Placeholder="Nazwa użytkownika"
-                Text="{Binding Username}"
-                Margin="0, 10">
-                <controls:LabeledTextInput.Validator>
-                    <validation:RequiredValidator/>
-                </controls:LabeledTextInput.Validator>
-            </controls:LabeledTextInput>
-        </VerticalStackLayout>
-
-        <Button 
-            Style="{StaticResource PrimaryButtonStyle}"
-            Margin="30, 40"
-            Padding="15"
-            Text="Utwórz"
-            FontAttributes="Bold"
-            Command="{Binding CreateCommand}">
-        </Button>
-    </VerticalStackLayout>
+    </ScrollView>
 </ContentPage>

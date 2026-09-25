@@ -17,6 +17,7 @@
             <controls:ValidatedInput 
                 x:Name="Input"
                 Text="{Binding Text, Source={x:Reference This}}"
+                InputDescription="{Binding Title, Source={x:Reference This}}"
                 Validator="{Binding Validator, Source={x:Reference This}}"/>
     </VerticalStackLayout>
 </ContentView>

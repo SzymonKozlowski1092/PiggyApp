@@ -16,14 +16,11 @@ namespace PiggyApp.Mobile.Common.Navigation
 
         public async Task CloseAsync(TResult? result)
         {
-            try
-            {
-                await _popup.CloseAsync();
-            }
-            finally
-            {
-                _tcs.TrySetResult(result);
-            }
+            // Publish the choice before ShowPopupAsync completes; otherwise its dismissal
+            // fallback can replace this value with default. PopupService still waits for
+            // the actual close before returning to navigation or opening another popup.
+            _tcs.TrySetResult(result);
+            await _popup.CloseAsync();
         }
     }
 }

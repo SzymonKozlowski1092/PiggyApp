@@ -22,6 +22,12 @@ internal abstract class BaseApiClient
     protected Task<ApiResult<TResponse>> SendAsync<TResponse>(
         HttpMethod httpMethod,
         string url,
+        CancellationToken ct = default)
+        => SendAsync<TResponse, object?>(httpMethod, url, null, ct);
+
+    protected Task<ApiResult<TResponse>> SendAsync<TResponse>(
+        HttpMethod httpMethod,
+        string url,
         object? queryParams,
         CancellationToken ct = default)
         => SendAsync<TResponse, object?>(httpMethod, BuildUrl(url, queryParams), null, ct);

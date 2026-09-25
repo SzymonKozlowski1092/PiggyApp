@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<toolkit:Popup xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+               xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+               x:Class="PiggyApp.Mobile.Popups.Settings.SettingsProfilePopup"
+               BackgroundColor="{AppThemeBinding Light={StaticResource LightBackgroundColor}, Dark={StaticResource DarkBackgroundColor}}">
+    <ScrollView MaximumHeightRequest="640" MaximumWidthRequest="340">
+        <VerticalStackLayout Spacing="20" Padding="16">
+            <Label Text="Ustawienia profilu" FontSize="20" FontAttributes="Bold" HorizontalTextAlignment="Center" SemanticProperties.HeadingLevel="Level1"/>
+            <!-- Figma adaptation: GET profiles returns Username, but no profile update or media upload
+                 endpoint exists. Preserve the modal layout with readonly data instead of a fake save. -->
+            <Label Text="Nazwa użytkownika" FontSize="12" FontAttributes="Bold"/>
+            <Border Padding="16" StrokeThickness="0" StrokeShape="RoundRectangle 12"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource LightInputBackgroundColor}, Dark={StaticResource DarkInputBackgroundColor}}">
+                <Label Text="{Binding Username}"/>
+            </Border>
+            <Image Source="figma_avatar.png" HeightRequest="80" WidthRequest="80" Aspect="AspectFit" HorizontalOptions="Center" SemanticProperties.Description="Domyślny awatar"/>
+            <Button Text="Zmień zdjęcie" Style="{StaticResource PrimaryButtonStyle}" IsEnabled="False" SemanticProperties.Description="Zmiana zdjęcia jest obecnie niedostępna"/>
+            <Label Text="Edycja nazwy i zdjęcia nie jest obecnie dostępna." Style="{StaticResource SecondaryLabelStyle}" HorizontalTextAlignment="Center"/>
+            <Button Text="Zamknij" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding CloseCommand}"/>
+        </VerticalStackLayout>
+    </ScrollView>
+</toolkit:Popup>

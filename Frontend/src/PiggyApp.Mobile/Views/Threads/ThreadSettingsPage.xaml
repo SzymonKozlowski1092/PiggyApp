@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<pages:ParameterizedContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:pages="clr-namespace:PiggyApp.Mobile.Common.Pages"
+    x:Class="PiggyApp.Mobile.Views.Threads.ThreadSettingsPage" Title="{Binding PageTitle}">
+    <Grid Padding="22,20" RowDefinitions="Auto,1,*" RowSpacing="20" MaximumWidthRequest="600" HorizontalOptions="Fill">
+        <Grid ColumnDefinitions="44,*" ColumnSpacing="12">
+            <ImageButton Source="figma_back.png" Command="{Binding GoBackCommand}" BackgroundColor="Transparent"
+                         Padding="7" WidthRequest="44" HeightRequest="44" SemanticProperties.Description="Wróć" />
+            <Label Grid.Column="1" Text="{Binding PageTitle}" Style="{StaticResource PageTitleStyle}" VerticalOptions="Center" SemanticProperties.HeadingLevel="Level1" />
+        </Grid>
+        <BoxView Grid.Row="1" HeightRequest="1" BackgroundColor="{AppThemeBinding Light={StaticResource LightLinesColor}, Dark={StaticResource DarkLinesColor}}" />
+        <ScrollView Grid.Row="2">
+            <VerticalStackLayout Spacing="24" Padding="4,12,4,28">
+                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource LightAccentColor}" />
+                <VerticalStackLayout IsVisible="{Binding HasError}" Spacing="12">
+                    <Label Text="{Binding ErrorMessage}" />
+                    <Button Text="Spróbuj ponownie" Command="{Binding RefreshCommand}" Style="{StaticResource SecondaryButtonStyle}" />
+                </VerticalStackLayout>
+                <Border Style="{StaticResource CardBorderStyle}">
+                    <VerticalStackLayout Spacing="16">
+                        <Image Source="{Binding ThreadImage}" WidthRequest="88" HeightRequest="88" HorizontalOptions="Center" />
+                        <Label Text="{Binding Name}" FontSize="22" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                        <Label Text="{Binding CurrencyCode, StringFormat='Waluta: {0}'}" Style="{StaticResource SecondaryLabelStyle}" HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Style="{StaticResource CardBorderStyle}">
+                    <VerticalStackLayout Spacing="18">
+                        <Label Text="Członkowie" Style="{StaticResource SectionTitleStyle}" SemanticProperties.HeadingLevel="Level2" />
+                        <!-- No public member mutation endpoints: roles/names are read-only. -->
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Members}" Spacing="18">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid ColumnDefinitions="44,*" ColumnSpacing="14">
+                                        <Image Source="figma_avatar.png" HeightRequest="38" WidthRequest="38" />
+                                        <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                            <Label Text="{Binding Name}" FontSize="16" FontAttributes="Bold" />
+                                            <Label Text="{Binding Role}" Style="{StaticResource SecondaryLabelStyle}" />
+                                            <Label Text="{Binding Description}" Style="{StaticResource SecondaryLabelStyle}" />
+                                        </VerticalStackLayout>
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+                <Border Style="{StaticResource CardBorderStyle}" IsVisible="{Binding CanInvite}">
+                    <VerticalStackLayout Spacing="16">
+                        <Label Text="Zaproś do rachunku" Style="{StaticResource SectionTitleStyle}" HorizontalTextAlignment="Center" />
+                        <Label Text="Przekaż kod osobie, którą chcesz dodać do wspólnych rozliczeń." Style="{StaticResource SecondaryLabelStyle}" HorizontalTextAlignment="Center" />
+                        <Label Text="{Binding InviteCode}" IsVisible="{Binding HasInviteCode}" FontSize="30" FontAttributes="Bold"
+                               HorizontalTextAlignment="Center" TextColor="{StaticResource LightAccentColor}" />
+                        <Button Text="Kopiuj kod" IsVisible="{Binding HasInviteCode}" Clicked="OnCopyCodeClicked" Style="{StaticResource LinkButtonStyle}" />
+                        <Button Text="Pokaż kod zaproszenia" Command="{Binding ShowInviteCommand}" Style="{StaticResource PrimaryButtonStyle}" MinimumHeightRequest="48" />
+                    </VerticalStackLayout>
+                </Border>
+                <!-- Thread rename/avatar/member edits, deleting and leaving are absent from the backend API. -->
+                <Label Text="Edycja danych i zarządzanie członkami nie są jeszcze dostępne." Style="{StaticResource SecondaryLabelStyle}" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</pages:ParameterizedContentPage>
