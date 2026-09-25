@@ -10,11 +10,18 @@ namespace PiggyApp.Expenses.Application.Expenses.Mappers
         public ExpensesMapper()
         {
             CreateMap<Expense, ExpenseDetailsResponseDto>()
-                .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Name.Value))
-                .ForMember(dest => dest.OriginalCurrencyCode, opt => opt.MapFrom(src => src.OriginalCurrencyCode.Value))
-                .ForMember(dest => dest.ThreadCurrencyCode, opt => opt.MapFrom(src => src.ThreadCurrencyCode.Value))
-                .ForMember(dest => dest.TotalOriginalCurrency, opt => opt.MapFrom(src => src.TotalOriginalCurrency.Value))
-                .ForMember(dest => dest.TotalThreadCurrency, opt => opt.MapFrom(src => src.TotalThreadCurrency.Value));
+                .ForCtorParam(nameof(ExpensePreviewResponseDto.Name), opt => opt.MapFrom(src => src.Name.Value))
+                .ForCtorParam(nameof(ExpensePreviewResponseDto.OriginalCurrencyCode), opt => opt.MapFrom(src => src.OriginalCurrencyCode.Value))
+                .ForCtorParam(nameof(ExpensePreviewResponseDto.FxRateOriginalToThread), opt => opt.MapFrom(src => src.FxRateOriginalToThread.Value))
+                .ForCtorParam(nameof(ExpensePreviewResponseDto.TotalOriginalCurrency), opt => opt.MapFrom(src => src.TotalOriginalCurrency.Value))
+                .ForCtorParam(nameof(ExpensePreviewResponseDto.TotalThreadCurrency), opt => opt.MapFrom(src => src.TotalThreadCurrency.Value));
+
+            CreateMap<Expense, ExpensePreviewResponseDto>()
+                .ForCtorParam(nameof(ExpensePreviewResponseDto.Name), opt => opt.MapFrom(src => src.Name.Value))
+                .ForCtorParam(nameof(ExpensePreviewResponseDto.OriginalCurrencyCode), opt => opt.MapFrom(src => src.OriginalCurrencyCode.Value))
+                .ForCtorParam(nameof(ExpensePreviewResponseDto.FxRateOriginalToThread), opt => opt.MapFrom(src => src.FxRateOriginalToThread.Value))
+                .ForCtorParam(nameof(ExpensePreviewResponseDto.TotalOriginalCurrency), opt => opt.MapFrom(src => src.TotalOriginalCurrency.Value))
+                .ForCtorParam(nameof(ExpensePreviewResponseDto.TotalThreadCurrency), opt => opt.MapFrom(src => src.TotalThreadCurrency.Value));
 
             CreateMap<ThreadMemberBalance, MemberBalanceResponseDto>();
         }
