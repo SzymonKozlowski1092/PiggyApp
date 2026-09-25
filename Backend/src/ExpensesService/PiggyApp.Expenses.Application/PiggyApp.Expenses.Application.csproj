@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AutoMapper" />
+    <PackageReference Include="FluentValidation" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+    <PackageReference Include="MediatR" />
+    <PackageReference Include="MediatR.Contracts" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Shared\Integrations\Currencies\PiggyApp.Backend.Integrations.Currencies.Abstractions\PiggyApp.Backend.Integrations.Currencies.Abstractions.csproj" />
+    <ProjectReference Include="..\..\Shared\Integrations\Internal\ThreadsService\PiggyApp.Backend.Integrations.Threads.Abstractions\PiggyApp.Backend.Integrations.ThreadsService.Abstractions.csproj" />
+    <ProjectReference Include="..\..\Shared\Integrations\Internal\UserProfileService\PiggyApp.Backend.Integrations.UserProfile.Abstractions\PiggyApp.Backend.Integrations.UserProfileService.Abstractions.csproj" />
+    <ProjectReference Include="..\..\Shared\PiggyApp.Backend.Shared.Application\PiggyApp.Backend.Shared.Application.csproj" />
+    <ProjectReference Include="..\PiggyApp.Expenses.Domain\PiggyApp.Expenses.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="PiggyApp.Expenses.Application.Tests" />
+  </ItemGroup>
+
+</Project>

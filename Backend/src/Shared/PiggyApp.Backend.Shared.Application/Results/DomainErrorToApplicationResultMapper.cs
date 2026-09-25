@@ -1,5 +1,5 @@
-﻿using PiggyApp.Backend.Shared.Application.Domain.Results;
-using PiggyApp.Backend.Shared.Application.Domain.Results.Errors;
+﻿using PiggyApp.Backend.Shared.Domain.Results;
+using PiggyApp.Backend.Shared.Domain.Results.Errors;
 using PiggyApp.Backend.Shared.Application.Results.Errors;
 using PiggyApp.Backend.Shared.Application.Results.Errors.Abstractions;
 
@@ -7,26 +7,29 @@ namespace PiggyApp.Backend.Shared.Application.Results
 {
     public static class DomainResultMapper
     {
-        public static ApplicationResult ToFailureApplicationResult(this DomainResult domainResult)
+        extension(DomainResult domainResult)
         {
-            if (domainResult.IsSuccess)
+            public ApplicationResult ToFailureApplicationResult()
             {
-                throw new InvalidOperationException(
-                    "Cannot map successful DomainResult to failed ApplicationResult.");
+                if (domainResult.IsSuccess)
+                {
+                    throw new InvalidOperationException(
+                        "Cannot map successful DomainResult to failed ApplicationResult.");
+                }
+
+                return ApplicationResult.Failure(domainResult.Error!.ToApplicationError());
             }
 
-            return ApplicationResult.Failure(domainResult.Error!.ToApplicationError());
-        }
-
-        public static ApplicationResult<T> ToFailureApplicationResult<T>(this DomainResult domainResult)
-        {
-            if (domainResult.IsSuccess)
+            public ApplicationResult<T> ToFailureApplicationResult<T>()
             {
-                throw new InvalidOperationException(
-                    "Cannot map successful DomainResult to failed ApplicationResult.");
-            }
+                if (domainResult.IsSuccess)
+                {
+                    throw new InvalidOperationException(
+                        "Cannot map successful DomainResult to failed ApplicationResult.");
+                }
 
-            return ApplicationResult<T>.Failure(domainResult.Error!.ToApplicationError());
+                return ApplicationResult<T>.Failure(domainResult.Error!.ToApplicationError());
+            }
         }
 
         public static ApplicationResult<T> ToFailureApplicationResult<T>(this DomainResult<T> domainResult)

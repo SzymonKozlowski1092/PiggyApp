@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using PiggyApp.Backend.Shared.API.Extensions;
 using PiggyApp.Threads.Application.InviteCodes.Dtos;
 using PiggyApp.Threads.Application.InviteCodes.GetActiveContactInviteCode;
-using PiggyApp.Threads.Application.Threads.Contact.CreatePlaceholderContact;
+using PiggyApp.Threads.Application.Threads.Commands.Contact.CreatePlaceholderContact;
 
 namespace PiggyApp.Threads.API.Controllers
 {

@@ -58,11 +58,9 @@ namespace PiggyApp.Backend.Shared.API.Extensions
             );
         }
 
-        private static string GetTitle(int statusCode)
-        {
-            return Enum.IsDefined(typeof(HttpStatusCode), statusCode)
+        private static string GetTitle(int statusCode) => 
+            Enum.IsDefined(typeof(HttpStatusCode), statusCode)
                 ? ((HttpStatusCode)statusCode).ToString()
                 : "Error";
-        }
     }
 }

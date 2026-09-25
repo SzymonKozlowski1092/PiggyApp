@@ -2,11 +2,9 @@
 
 namespace PiggyApp.Backend.Shared.Application.Results.Errors
 {
-    public class Forbidden : ApplicationErrorBase
+    public class Forbidden(string message) : ApplicationErrorBase(message)
     {
         public override string Name => "Forbidden";
         public override int Status => 403;
-
-        public Forbidden(string message) : base(message) { }
     }
 }

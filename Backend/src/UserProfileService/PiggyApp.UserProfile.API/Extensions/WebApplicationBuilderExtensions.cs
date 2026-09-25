@@ -40,6 +40,7 @@ namespace PiggyApp.UserProfile.API.Extensions
         public static WebApplication AddGrpc(this WebApplication app)
         {
             app.MapGrpcService<ProfileGrpcService>();
+            app.MapGrpcService<CurrencyGrpcService>();
 
             app.MapGet("/", () => "gRPC ProfileService is running");
 

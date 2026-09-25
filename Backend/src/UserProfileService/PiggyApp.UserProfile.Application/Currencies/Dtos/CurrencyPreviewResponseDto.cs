@@ -2,5 +2,6 @@
 {
     public sealed record CurrencyPreviewResponseDto(
         int Id,
-        string Code);
+        string Code,
+        int Precision);
 }

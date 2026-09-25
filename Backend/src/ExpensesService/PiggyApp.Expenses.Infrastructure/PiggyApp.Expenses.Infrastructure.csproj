@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aspire.Microsoft.EntityFrameworkCore.SqlServer" />
+    <PackageReference Include="Google.Protobuf" />
+    <PackageReference Include="Grpc.Net.ClientFactory" />
+    <PackageReference Include="Grpc.Tools">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Shared\Integrations\Currencies\PiggyApp.Backend.Integrations.Currencies.Infrastructure\PiggyApp.Backend.Integrations.Currencies.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Shared\Integrations\Internal\ThreadsService\PiggyApp.Backend.Integrations.Threads.Infrastructure\PiggyApp.Backend.Integrations.ThreadsService.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Shared\PiggyApp.Backend.Shared.Infrastructure\PiggyApp.Backend.Shared.Infrastructure.csproj" />
+    <ProjectReference Include="..\PiggyApp.Expenses.Application\PiggyApp.Expenses.Application.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="PiggyApp.Expenses.Application.Tests" />
+    <InternalsVisibleTo Include="PiggyApp.Expenses.Infrastructure.Tests" />
+  </ItemGroup>
+
+</Project>

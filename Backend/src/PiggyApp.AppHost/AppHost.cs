@@ -15,12 +15,13 @@ var sql = builder.AddSqlServer("sql", password: sqlPassword, port: 14333)
 var identityDb = sql.AddDatabase("piggyapp-identity");
 var userProfileDb = sql.AddDatabase("piggyapp-user-profile");
 var threadsDb = sql.AddDatabase("piggyapp-threads");
+var expensesDb = sql.AddDatabase("piggyapp-expenses");
 
 var mailpit = builder.AddContainer("mailpit", "axllent/mailpit")
     .WithHttpEndpoint(port: 8025, targetPort: 8025, name: "http")
     .WithEndpoint(port: 1025, targetPort: 1025, name: "smtp");
 
-var identityApi = builder.AddProject<PiggyApp_Identity_Api>("identity-api")
+var identityApi = builder.AddProject<PiggyApp_Identity_API>("identity-api")
     .WithHttpsEndpoint(8080, name: "identity-api")
     .WithHttpEndpoint(8081, name: "identity-api-debug")
     .WithReference(identityDb)
@@ -34,7 +35,7 @@ var identityApi = builder.AddProject<PiggyApp_Identity_Api>("identity-api")
     .WithEnvironment("Jwt__KeyId", jwtKeyId)
     .WaitFor(mailpit);
 
-var userProfileApi = builder.AddProject<PiggyApp_UserProfile_Api>("user-profile-api")
+var userProfileApi = builder.AddProject<PiggyApp_UserProfile_API>("user-profile-api")
     .WithHttpsEndpoint(8082, name: "user-profile-api")
     .WithHttpEndpoint(8083, name: "user-profile-api-debug")
     .WithReference(userProfileDb)
@@ -57,5 +58,20 @@ var threadsApi = builder.AddProject<PiggyApp_Threads_API>("threads-api")
     .WaitFor(threadsDb)
     .WaitFor(identityApi)
     .WaitFor(userProfileApi);
+
+var expensesApi = builder.AddProject<Projects.PiggyApp_Expenses_Api>("expenses-api")
+    .WithHttpsEndpoint(8086, name: "expenses-api")
+    .WithHttpEndpoint(8087, name: "expenses-api-debug")
+    .WithReference(expensesDb)
+    .WithReference(userProfileApi)
+    .WithReference(threadsApi)
+    .WithReference(identityApi)
+    .WithEnvironment("Jwt__PublicKeyPem", jwtPublicKey)
+    .WithEnvironment("Jwt__Issuer", jwtIssuer)
+    .WithEnvironment("Jwt__Audience", jwtAudience)
+    .WaitFor(expensesDb)
+    .WaitFor(userProfileApi)
+    .WaitFor(threadsApi)
+    .WaitFor(identityApi);
 
 builder.Build().Run();

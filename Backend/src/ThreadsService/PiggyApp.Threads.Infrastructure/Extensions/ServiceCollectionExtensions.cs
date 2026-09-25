@@ -6,16 +6,14 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.IdentityModel.Tokens;
 using PiggyApp.Backend.Shared.Application.Abstractions.Auth;
 using PiggyApp.Threads.Application.Abstractions.Persistance;
-using PiggyApp.Threads.Application.Abstractions.Services.GrpcClients;
 using PiggyApp.Threads.Application.Abstractions.Services.Policies;
 using PiggyApp.Threads.Domain.Repositories;
 using PiggyApp.Threads.Infrastructure.Persistance;
 using PiggyApp.Threads.Infrastructure.Repositories;
 using PiggyApp.Threads.Infrastructure.Services.Auth;
-using PiggyApp.Threads.Infrastructure.Services.GrpcClients;
 using PiggyApp.Threads.Infrastructure.Services.Policies;
 using System.Security.Cryptography;
-using UserProfile.Grpc;
+using PiggyApp.Backend.Integrations.UserProfileService.Infrastructure.Extensions;
 
 namespace PiggyApp.Threads.Infrastructure.Extensions
 {
@@ -29,7 +27,6 @@ namespace PiggyApp.Threads.Infrastructure.Extensions
 
             builder.Services.AddPersistance();
             builder.Services.AddServices();
-            builder.AddGrpcClients();
 
             var publicKeyPem = builder.Configuration["Jwt:PublicKeyPem"];
 
@@ -77,19 +74,11 @@ namespace PiggyApp.Threads.Infrastructure.Extensions
 
         private static IServiceCollection AddServices(this IServiceCollection services)
         {
-            services.AddScoped<IProfileService, ProfileService>();
             services.AddScoped<IUserContext, UserContext>();
             services.AddScoped<IThreadAuthorizationService, ThreadAuthorizationService>();
+            services.AddProfileClient();
 
             return services;
-        }
-
-        public static void AddGrpcClients(this IHostApplicationBuilder builder)
-        {
-            builder.Services.AddGrpcClient<ProfilesGrpc.ProfilesGrpcClient>(options =>
-            {
-                options.Address = new Uri("https://user-profile-api");
-            });
         }
     }
 }

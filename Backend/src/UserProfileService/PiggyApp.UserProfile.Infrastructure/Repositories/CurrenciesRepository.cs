@@ -8,6 +8,17 @@ namespace PiggyApp.UserProfile.Infrastructure.Repositories
     internal sealed class CurrenciesRepository(
         UserProfileDbContext dbContext) : ICurrenciesRepository
     {
+        public async Task<IReadOnlyList<Currency>> GetAllAsync(CancellationToken cancellationToken) =>
+            await dbContext.Currencies.AsNoTracking()
+                .OrderBy(currency => currency.Code)
+                .ToListAsync(cancellationToken);
+
+        public async Task<IReadOnlyList<Currency>> GetByCodesAsync(IReadOnlyCollection<string> codes, CancellationToken cancellationToken) =>
+            await dbContext.Currencies.AsNoTracking()
+                .Where(currency => codes.Contains(currency.Code))
+                .OrderBy(currency => currency.Code)
+                .ToListAsync(cancellationToken);
+
         public async Task<Currency?> GetByCodeAsync(string code, CancellationToken cancellationToken) =>
             await dbContext.Currencies.FirstOrDefaultAsync(c => c.Code == code, cancellationToken);
 

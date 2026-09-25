@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+option csharp_namespace = "UserProfile.Currencies.Grpc";
+
+package currencies;
+
+service CurrenciesGrpc {
+    rpc GetCurrencies(GetCurrenciesRequest) returns (GetCurrenciesResponse);
+}
+
+message GetCurrenciesRequest {
+    repeated string codes = 1;
+}
+
+message GetCurrenciesResponse {
+    repeated CurrencyResponse currencies = 1;
+}
+
+message CurrencyResponse {
+    string code = 1;
+    string name = 2;
+    string symbol = 3;
+    int32 precision = 4;
+}
