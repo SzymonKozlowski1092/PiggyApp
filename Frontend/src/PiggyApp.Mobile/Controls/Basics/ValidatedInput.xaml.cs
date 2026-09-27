@@ -188,7 +188,7 @@ public partial class ValidatedInput : ContentView
     private void UpdateVisualState()
     {
         InputBorderStyle.SetDynamicResource(Border.StrokeProperty,
-            HasError ? "RedBrush" : Input.IsFocused ? "SecondaryBrush" : "LinesBrush");
+            HasError ? "RedBrush" : Input.IsFocused ? "SecondaryBrush" : "InputOutlineBrush");
         InputBorderStyle.StrokeThickness = Input.IsFocused ? 2 : 1;
     }
 }

@@ -30,8 +30,8 @@ public partial class ThreadEditorPopup : Popup
 
     private void UpdateSize()
     {
-        WidthRequest = _window?.Width > 0 ? Math.Max(1, Math.Min(360, _window.Width - 52)) : 280;
+        // Let the popup host constrain its content after applying margins and its border.
+        MaximumWidthRequest = 480;
         if (_window?.Height > 0) MaximumHeightRequest = Math.Max(1, _window.Height - 64);
     }
 }
-

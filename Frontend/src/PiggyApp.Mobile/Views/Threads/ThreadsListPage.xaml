@@ -1,40 +1,56 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:navigation="clr-namespace:PiggyApp.Mobile.Controls.Navigation"
              xmlns:threads="clr-namespace:PiggyApp.Mobile.Controls.Threads"
+             xmlns:controls="clr-namespace:PiggyApp.Mobile.Controls.Basics"
              x:Class="PiggyApp.Mobile.Views.Threads.ThreadsListPage"
              x:Name="Page" Title="{Binding PageTitle}">
-    <Grid RowDefinitions="*,Auto" MaximumWidthRequest="640" HorizontalOptions="Fill">
-        <Grid Padding="22,20,22,8" RowDefinitions="Auto,1,Auto,*" RowSpacing="26">
-            <Grid ColumnDefinitions="44,*,44">
-                <ImageButton Source="figma_avatar.png" WidthRequest="44" HeightRequest="44" Padding="6"
-                             BackgroundColor="Transparent" Command="{Binding SettingsCommand}"
-                             SemanticProperties.Description="Twój profil i ustawienia" />
-                <Label Grid.Column="1" Text="{Binding PageTitle}" Style="{StaticResource PageTitleStyle}"
-                       HorizontalTextAlignment="Center" VerticalOptions="Center" SemanticProperties.HeadingLevel="Level1" />
-                <ImageButton Grid.Column="2" Source="figma_settings.png" WidthRequest="44" HeightRequest="44" Padding="6"
-                             BackgroundColor="Transparent" Command="{Binding SettingsCommand}" SemanticProperties.Description="Ustawienia" />
+    <Grid RowDefinitions="*,Auto">
+        <Grid Padding="24,20,24,12" RowDefinitions="Auto,Auto,*" RowSpacing="24"
+              MaximumWidthRequest="{StaticResource ContentMaxWidth}" HorizontalOptions="Fill">
+            <Grid ColumnDefinitions="*,48,48" ColumnSpacing="8">
+                <Label Text="{Binding PageTitle}" Style="{StaticResource PageTitleStyle}" VerticalOptions="Center" />
+                <ImageButton Grid.Column="1" Source="figma_avatar.png" Style="{StaticResource IconButtonStyle}"
+                             Command="{Binding SettingsCommand}" SemanticProperties.Description="Twój profil i ustawienia" />
+                <ImageButton Grid.Column="2" Source="ui_settings.png" Style="{StaticResource IconButtonStyle}"
+                             Command="{Binding SettingsCommand}" SemanticProperties.Description="Ustawienia">
+                                 <ImageButton.Behaviors>
+                                     <toolkit:IconTintColorBehavior TintColor="{StaticResource IconColor}" />
+                                 </ImageButton.Behaviors>
+                             </ImageButton>
             </Grid>
-            <BoxView Grid.Row="1" HeightRequest="1" BackgroundColor="{AppThemeBinding Light={StaticResource LightLinesColor}, Dark={StaticResource DarkLinesColor}}" />
-            <Border Grid.Row="2" StrokeThickness="0" StrokeShape="RoundRectangle 24" Padding="14,0" HeightRequest="46"
-                    BackgroundColor="{AppThemeBinding Light={StaticResource LightInputBackgroundColor}, Dark={StaticResource DarkInputBackgroundColor}}">
-                <Grid ColumnDefinitions="25,*" ColumnSpacing="12">
-                    <Image Source="figma_search.png" WidthRequest="25" HeightRequest="25" VerticalOptions="Center" />
-                    <Entry Grid.Column="1" Text="{Binding SearchPhrase}" Placeholder="{Binding SearchPlaceholder}"
+            <Border Grid.Row="1" Style="{StaticResource InputBorderStyle}" Padding="16,0" MinimumHeightRequest="52">
+                <Grid ColumnDefinitions="20,*" ColumnSpacing="12">
+                    <Image Source="search_icon.png" WidthRequest="20" HeightRequest="20" VerticalOptions="Center">
+                        <Image.Behaviors>
+                            <toolkit:IconTintColorBehavior TintColor="{StaticResource IconColor}" />
+                        </Image.Behaviors>
+                    </Image>
+                    <controls:FormEntry x:Name="SearchInput" Grid.Column="1" Text="{Binding SearchPhrase}" Placeholder="{Binding SearchPlaceholder}"
                            ReturnType="Search" ReturnCommand="{Binding SearchCommand}" ClearButtonVisibility="WhileEditing"
-                           FontSize="15" FontAttributes="Italic" BackgroundColor="Transparent" SemanticProperties.Description="{Binding SearchPlaceholder}" />
+                           Style="{StaticResource FormEntryStyle}" BackgroundColor="Transparent" SemanticProperties.Description="{Binding SearchPlaceholder}" />
                 </Grid>
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border" Binding="{Binding IsFocused, Source={x:Reference SearchInput}}" Value="True">
+                        <Setter Property="Stroke" Value="{StaticResource SecondaryBrush}" />
+                        <Setter Property="StrokeThickness" Value="2" />
+                    </DataTrigger>
+                </Border.Triggers>
             </Border>
-            <Grid Grid.Row="3" RowDefinitions="*,72" RowSpacing="12">
+            <Grid Grid.Row="2" RowDefinitions="*,Auto" RowSpacing="16">
                 <RefreshView Command="{Binding RefreshCommand}" IsRefreshing="{Binding IsRefreshing}">
                     <CollectionView x:Name="ThreadsCollectionView" ItemsSource="{Binding Threads}" SelectionMode="None"
                                     RemainingItemsThreshold="3" RemainingItemsThresholdReachedCommand="{Binding LoadMoreCommand}"
                                     Scrolled="OnThreadsScrolled">
                         <CollectionView.ItemsLayout><LinearItemsLayout Orientation="Vertical" ItemSpacing="{Binding ListItemSpacing}" /></CollectionView.ItemsLayout>
                         <CollectionView.EmptyView>
-                            <VerticalStackLayout Padding="0,42" Spacing="8">
-                                <Label Text="{Binding EmptyTitle}" FontSize="18" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                            <VerticalStackLayout Padding="16,40" Spacing="16">
+                                <Border WidthRequest="64" HeightRequest="64" HorizontalOptions="Center" Background="{StaticResource AccentSoftBrush}" StrokeThickness="0" StrokeShape="RoundRectangle 20">
+                                    <Image Source="figma_thread.png" WidthRequest="40" HeightRequest="40" />
+                                </Border>
+                                <Label Text="{Binding EmptyTitle}" Style="{StaticResource SectionTitleStyle}" HorizontalTextAlignment="Center" />
                                 <Label Text="{Binding EmptyMessage}" Style="{StaticResource SecondaryLabelStyle}" HorizontalTextAlignment="Center" />
                                 <Button Text="Odśwież" Style="{StaticResource LinkButtonStyle}" Command="{Binding RefreshCommand}" />
                             </VerticalStackLayout>
@@ -51,17 +67,16 @@
                     </CollectionView>
                 </RefreshView>
                 <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}" VerticalOptions="Start"
-                                   Color="{StaticResource LightAccentColor}" InputTransparent="True" />
-                <ImageButton x:Name="NewThreadButton" Grid.Row="1" Source="figma_add.png" Command="{Binding NewThreadCommand}"
-                             WidthRequest="63" HeightRequest="63" Padding="0" HorizontalOptions="Center" VerticalOptions="Center"
-                             BackgroundColor="Transparent" SemanticProperties.Description="Dodaj rachunek lub kontakt" />
+                                   Color="{AppThemeBinding Light={StaticResource LightAccentColor}, Dark={StaticResource DarkAccentColor}}" InputTransparent="True" />
+                <Button x:Name="NewThreadButton" Grid.Row="1" Text="＋ Dodaj" Command="{Binding NewThreadCommand}"
+                        Style="{StaticResource PrimaryButtonStyle}" SemanticProperties.Description="Dodaj rachunek lub kontakt" />
             </Grid>
         </Grid>
         <navigation:BottomNavigationBar x:Name="BottomNavigation" Grid.Row="1" ZIndex="1"
-                                        LeftIcon="figma_nav_bills.png" LeftLabel="Rachunki" LeftRoute="//ThreadsListPage?threadType=Group"
-                                        CenterIcon="figma_nav_home.png" CenterLabel="Home" CenterRoute="//HomePage"
-                                        RightIcon="figma_nav_contacts.png" RightLabel="Kontakty" RightRoute="//ThreadsListPage?threadType=Contact"
+                                        LeftIcon="navigation_groups.png" LeftLabel="Rachunki" LeftRoute="//ThreadsListPage?threadType=Group"
+                                        CenterIcon="navigation_home.png" CenterLabel="Start" CenterRoute="//HomePage"
+                                        RightIcon="navigation_contacts.png" RightLabel="Kontakty" RightRoute="//ThreadsListPage?threadType=Contact"
                                         PrimaryColor="{AppThemeBinding Light={StaticResource LightAccentColor}, Dark={StaticResource DarkAccentColor}}"
-                                        SecondaryColor="{AppThemeBinding Light={StaticResource LightLinesColor}, Dark={StaticResource DarkLinesColor}}" />
+                                        SecondaryColor="{AppThemeBinding Light={StaticResource LightInfoTextColor}, Dark={StaticResource DarkInfoTextColor}}" />
     </Grid>
 </ContentPage>

@@ -1,53 +1,26 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<toolkit:Popup 
-    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    x:Class="PiggyApp.Mobile.Popups.Common.Auth.EmailVerificationInputPopup"
-    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-    xmlns:controls="clr-namespace:PiggyApp.Mobile.Controls"
-    xmlns:validation="clr-namespace:PiggyApp.Mobile.Common.Validators"
-    BackgroundColor="{AppThemeBinding Light={StaticResource LightBackgroundColor}, Dark={StaticResource DarkBackgroundColor}}">
-
-    <VerticalStackLayout BackgroundColor="Transparent">
-
-        <Label 
-            Text="Weryfikacja Email"
-            TextColor="{AppThemeBinding Light={StaticResource LightTextColor}, Dark={StaticResource DarkTextColor}}"
-            FontAttributes="Bold"
-            FontSize="20"
-            Margin="10,10,10,0"/>
-
-        <Label 
-            Text="Wprowadź email, bo nie wiemy gdzie wysłać kod :/" 
-            FontSize="16"
-            TextColor="{AppThemeBinding Light={StaticResource LightInfoTextColor}, Dark={StaticResource DarkInfoTextColor}}"
-            Margin="10,0,10,15"/>
-
-        <controls:LabeledTextInput
-            Title="Email"
-            Placeholder="Email"
-            Text="{Binding Email}">
-            <controls:LabeledTextInput.Validator>
-                <validation:EmailValidator/>
-            </controls:LabeledTextInput.Validator>
-        </controls:LabeledTextInput>
-
-        <HorizontalStackLayout
-            Margin="25"
-            HorizontalOptions="Center"
-            Spacing="50">
-
-            <Button
-                Text="Anuluj"
-                Style="{StaticResource SecondaryButtonStyle}"
-                Command="{Binding CancelCommand}"/>
-            
-            <Button
-                Text="Dalej"
-                Style="{StaticResource PrimaryButtonStyle}"
-                Command="{Binding NextCommand}"/>
-
-        </HorizontalStackLayout>
-
-    </VerticalStackLayout>
+<toolkit:Popup xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+               x:Class="PiggyApp.Mobile.Popups.Common.Auth.EmailVerificationInputPopup"
+               xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+               xmlns:controls="clr-namespace:PiggyApp.Mobile.Controls"
+               xmlns:validation="clr-namespace:PiggyApp.Mobile.Common.Validators"
+               Background="{StaticResource SurfaceBrush}">
+    <ScrollView MaximumHeightRequest="560" MaximumWidthRequest="420">
+        <VerticalStackLayout Spacing="24" Padding="24" MinimumWidthRequest="240">
+            <VerticalStackLayout Spacing="8">
+                <Label Text="Potwierdź swój email" Style="{StaticResource SectionTitleStyle}" SemanticProperties.HeadingLevel="Level1"/>
+                <Label Text="Podaj adres email swojego konta. Wyślemy na niego kod weryfikacyjny." Style="{StaticResource BodyLabelStyle}"/>
+            </VerticalStackLayout>
+            <controls:LabeledTextInput Title="Adres email" Placeholder="name@email.com" Text="{Binding Email}">
+                <controls:LabeledTextInput.Validator>
+                    <validation:EmailValidator/>
+                </controls:LabeledTextInput.Validator>
+            </controls:LabeledTextInput>
+            <VerticalStackLayout Spacing="8">
+                <Button Text="Wyślij kod" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding NextCommand}"/>
+                <Button Text="Anuluj" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding CancelCommand}"/>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
 </toolkit:Popup>

@@ -1,45 +1,71 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="PiggyApp.Mobile.Controls.Threads.ThreadListItem"
              x:Name="Root">
+    <ContentView.Resources>
+        <Color x:Key="OriginalPositiveBalanceColor">#00B106</Color>
+        <Color x:Key="OriginalNegativeBalanceColor">#E50B0B</Color>
+        <Color x:Key="OriginalNeutralBalanceColor">#0084FF</Color>
+        <Style x:Key="ThreadItemBalanceStyle" TargetType="Label">
+            <Setter Property="TextColor" Value="{Binding BalanceColor, Source={x:Reference Root}}" />
+            <Style.Triggers>
+                <DataTrigger TargetType="Label" Binding="{Binding BalanceColor, Source={x:Reference Root}}" Value="{StaticResource OriginalPositiveBalanceColor}">
+                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource LightGreenColor}, Dark={StaticResource DarkGreenColor}}" />
+                </DataTrigger>
+                <DataTrigger TargetType="Label" Binding="{Binding BalanceColor, Source={x:Reference Root}}" Value="{StaticResource OriginalNegativeBalanceColor}">
+                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource LightRedColor}, Dark={StaticResource DarkRedColor}}" />
+                </DataTrigger>
+                <DataTrigger TargetType="Label" Binding="{Binding BalanceColor, Source={x:Reference Root}}" Value="{StaticResource OriginalNeutralBalanceColor}">
+                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource LightAccentColor}, Dark={StaticResource DarkAccentColor}}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </ContentView.Resources>
     <Grid>
-    <Border Style="{StaticResource CardBorderStyle}" MinimumHeightRequest="139" Padding="8,10,16,10">
-        <Border.Triggers>
-            <DataTrigger TargetType="Border" Binding="{Binding IsContact, Source={x:Reference Root}}" Value="True">
-                <Setter Property="IsVisible" Value="False" />
-            </DataTrigger>
-        </Border.Triggers>
-        <Grid ColumnDefinitions="96,*" ColumnSpacing="10" RowDefinitions="Auto,Auto,Auto" RowSpacing="12">
-            <Image Grid.RowSpan="3" Source="{Binding ImageSource, Source={x:Reference Root}}"
-                   WidthRequest="96" HeightRequest="96" Aspect="AspectFit" VerticalOptions="Center" />
-            <Label Grid.Column="1" Text="{Binding TitleText, Source={x:Reference Root}}"
-                   FontSize="17" FontAttributes="Bold" HorizontalTextAlignment="Center"
-                   MaxLines="2" LineBreakMode="TailTruncation" />
-            <!-- Figma's chat preview is omitted: Threads API does not expose messages. -->
-            <Label Grid.Row="1" Grid.Column="1" Text="{Binding Subtitle, Source={x:Reference Root}}"
-                   Style="{StaticResource SecondaryLabelStyle}" FontSize="14" />
-            <Label Grid.Row="2" Grid.Column="1" Text="{Binding BalanceText, Source={x:Reference Root}}"
-                   FontSize="20" FontAttributes="Bold" HorizontalTextAlignment="Center"
-                   TextColor="{Binding BalanceColor, Source={x:Reference Root}}" />
-            <Button Grid.RowSpan="3" Grid.ColumnSpan="2" Text="" BackgroundColor="Transparent"
-                    Command="{Binding TapCommand, Source={x:Reference Root}}"
-                    CommandParameter="{Binding TapCommandParameter, Source={x:Reference Root}}"
-                    SemanticProperties.Description="{Binding TitleText, Source={x:Reference Root}}" />
-        </Grid>
-    </Border>
-    <Grid IsVisible="{Binding IsContact, Source={x:Reference Root}}" MinimumHeightRequest="70" Padding="10,12" ColumnDefinitions="33,*,Auto" ColumnSpacing="14">
-        <Image Source="{Binding ImageSource, Source={x:Reference Root}}" WidthRequest="33" HeightRequest="33" VerticalOptions="Center" />
-        <VerticalStackLayout Grid.Column="1" Spacing="5" VerticalOptions="Center">
-            <Label Text="{Binding TitleText, Source={x:Reference Root}}" FontSize="14" FontAttributes="Bold" MaxLines="1" LineBreakMode="TailTruncation" />
-            <!-- No chat endpoint: use the actual currency in the message preview slot. -->
-            <Label Text="{Binding Subtitle, Source={x:Reference Root}}" Style="{StaticResource SecondaryLabelStyle}" MaxLines="1" LineBreakMode="TailTruncation" />
-        </VerticalStackLayout>
-        <Label Grid.Column="2" Text="{Binding BalanceText, Source={x:Reference Root}}" FontSize="14" FontAttributes="Bold"
-               TextColor="{Binding BalanceColor, Source={x:Reference Root}}" VerticalOptions="Center" HorizontalTextAlignment="End" MaximumWidthRequest="120" />
-        <Button Grid.ColumnSpan="3" Text="" BackgroundColor="Transparent"
-                Command="{Binding TapCommand, Source={x:Reference Root}}" CommandParameter="{Binding TapCommandParameter, Source={x:Reference Root}}"
-                SemanticProperties.Description="{Binding TitleText, Source={x:Reference Root}}" />
-    </Grid>
+        <Border Style="{StaticResource CardBorderStyle}" Padding="16" MinimumHeightRequest="132">
+            <Border.Triggers>
+                <DataTrigger TargetType="Border" Binding="{Binding IsContact, Source={x:Reference Root}}" Value="True">
+                    <Setter Property="IsVisible" Value="False" />
+                </DataTrigger>
+            </Border.Triggers>
+            <Grid RowDefinitions="Auto,Auto" RowSpacing="16">
+                <Grid ColumnDefinitions="52,*" ColumnSpacing="12">
+                    <Border Background="{StaticResource AccentSoftBrush}" StrokeThickness="0" StrokeShape="RoundRectangle 16" WidthRequest="52" HeightRequest="52">
+                        <Image Source="{Binding ImageSource, Source={x:Reference Root}}" WidthRequest="40" HeightRequest="40" Aspect="AspectFit" />
+                    </Border>
+                    <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                        <Label Text="{Binding TitleText, Source={x:Reference Root}}" FontSize="17" FontAttributes="Bold"
+                               MaxLines="2" LineBreakMode="TailTruncation" />
+                        <Label Text="{Binding Subtitle, Source={x:Reference Root}}" Style="{StaticResource SecondaryLabelStyle}" />
+                    </VerticalStackLayout>
+                </Grid>
+                <Border Grid.Row="1" Background="{StaticResource InputBoxesBackgroundBrush}" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="12,10">
+                    <Label Text="{Binding BalanceText, Source={x:Reference Root}}" FontSize="18" FontAttributes="Bold"
+                           Style="{StaticResource ThreadItemBalanceStyle}" />
+                </Border>
+                <Button Grid.RowSpan="2" Text="" BackgroundColor="Transparent" BorderWidth="2" Padding="0"
+                        Command="{Binding TapCommand, Source={x:Reference Root}}"
+                        CommandParameter="{Binding TapCommandParameter, Source={x:Reference Root}}"
+                        SemanticProperties.Description="{Binding TitleText, Source={x:Reference Root}}" SemanticProperties.Hint="Otwórz podsumowanie rachunku" />
+            </Grid>
+        </Border>
+        <Border IsVisible="{Binding IsContact, Source={x:Reference Root}}" Style="{StaticResource CardBorderStyle}" Padding="16" Margin="0,0,0,12">
+            <Grid ColumnDefinitions="48,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="8">
+                <Border Grid.RowSpan="2" Background="{StaticResource AccentSoftBrush}" StrokeThickness="0" StrokeShape="RoundRectangle 16" WidthRequest="48" HeightRequest="48" VerticalOptions="Start">
+                    <Image Source="{Binding ImageSource, Source={x:Reference Root}}" WidthRequest="36" HeightRequest="36" />
+                </Border>
+                <VerticalStackLayout Grid.Column="1" Spacing="4">
+                    <Label Text="{Binding TitleText, Source={x:Reference Root}}" Style="{StaticResource BodyLabelStyle}" FontAttributes="Bold" MaxLines="2" LineBreakMode="TailTruncation" />
+                    <Label Text="{Binding Subtitle, Source={x:Reference Root}}" Style="{StaticResource SecondaryLabelStyle}" />
+                </VerticalStackLayout>
+                <Label Grid.Row="1" Grid.Column="1" Text="{Binding BalanceText, Source={x:Reference Root}}" FontSize="16" FontAttributes="Bold"
+                       Style="{StaticResource ThreadItemBalanceStyle}" />
+                <Button Grid.ColumnSpan="2" Grid.RowSpan="2" Text="" BackgroundColor="Transparent" BorderWidth="2" Padding="0"
+                        Command="{Binding TapCommand, Source={x:Reference Root}}" CommandParameter="{Binding TapCommandParameter, Source={x:Reference Root}}"
+                        SemanticProperties.Description="{Binding TitleText, Source={x:Reference Root}}" SemanticProperties.Hint="Otwórz wspólne rozliczenia" />
+            </Grid>
+        </Border>
     </Grid>
 </ContentView>

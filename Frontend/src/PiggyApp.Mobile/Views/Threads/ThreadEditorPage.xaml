@@ -4,5 +4,5 @@
     xmlns:pages="clr-namespace:PiggyApp.Mobile.Common.Pages"
     xmlns:threads="clr-namespace:PiggyApp.Mobile.Controls.Threads"
     x:Class="PiggyApp.Mobile.Views.Threads.ThreadEditorPage" Title="{Binding PageTitle}">
-    <threads:ThreadEditorForm Margin="26,32" MaximumWidthRequest="360" HorizontalOptions="Fill" VerticalOptions="Center"/>
+    <threads:ThreadEditorForm Margin="24,20" MaximumWidthRequest="480" HorizontalOptions="Fill" VerticalOptions="Fill"/>
 </pages:ParameterizedContentPage>

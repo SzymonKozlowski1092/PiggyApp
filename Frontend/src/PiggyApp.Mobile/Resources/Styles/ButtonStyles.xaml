@@ -1,60 +1,16 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
-<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
-
-    <Style x:Key="PrimaryButtonStyle" TargetType="Button">
-        <Setter Property="FontFamily" Value="Inter" />
-        <Setter Property="MinimumHeightRequest" Value="48" />
-        <Setter Property="BorderWidth" Value="0" />
-        <Setter Property="BorderColor" Value="Transparent" />
-
-        <Setter Property="BackgroundColor" Value="{AppThemeBinding 
-            Light={StaticResource LightAccentColor}, 
-            Dark={StaticResource DarkAccentColor}}" />
-        <Setter Property="TextColor" Value="{AppThemeBinding 
-            Light={StaticResource LightBackgroundColor}, 
-            Dark={StaticResource DarkBackgroundColor}}" />
-
-        <Setter Property="CornerRadius" Value="10" />
-        <Setter Property="FontSize" Value="16" />
-        <Setter Property="FontAttributes" Value="Bold" />
-
-        <Style.Triggers>
-            <Trigger TargetType="Button" Property="IsEnabled" Value="False">
-                <Setter Property="BackgroundColor" Value="{AppThemeBinding 
-                    Light={StaticResource LightAccentColorTransparent}, 
-                    Dark={StaticResource DarkAccentColorTransparent}}" />
-            </Trigger>
-        </Style.Triggers>
-
+<?xml version="1.0" encoding="utf-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+    <Style x:Key="PrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource ActionButtonBaseStyle}">
+        <Setter Property="MinimumHeightRequest" Value="52" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource LightAccentColor}, Dark={StaticResource DarkAccentColor}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource LightOnAccentColor}, Dark={StaticResource DarkOnAccentColor}}" />
     </Style>
-
-    <Style x:Key="SecondaryButtonStyle" TargetType="Button">
-        <Setter Property="FontFamily" Value="Inter" />
-        <Setter Property="MinimumHeightRequest" Value="48" />
-        <Setter Property="BackgroundColor" Value="{AppThemeBinding 
-            Light={StaticResource LightBackgroundColor}, 
-            Dark={StaticResource DarkBackgroundColor}}" />
-        <Setter Property="TextColor" Value="{AppThemeBinding 
-            Light={StaticResource LightAccentColor}, 
-            Dark={StaticResource DarkAccentColor}}" />
-        <Setter Property="BorderColor" Value="{AppThemeBinding 
-            Light={StaticResource LightLinesColor}, 
-            Dark={StaticResource DarkLinesColor}}" />
-        <Setter Property="BorderWidth" Value="1" />
-
-        <Setter Property="CornerRadius" Value="10" />
-
-        <Setter Property="FontSize" Value="16" />
-        <Setter Property="FontAttributes" Value="Bold" />
-
-        <Setter Property="HorizontalOptions" Value="Fill" />
-
-        <Style.Triggers>
-            <Trigger TargetType="Button" Property="IsEnabled" Value="False">
-                <Setter Property="Opacity" Value="0.6" />
-            </Trigger>
-        </Style.Triggers>
+    <Style x:Key="SecondaryButtonStyle" TargetType="Button" BasedOn="{StaticResource ActionButtonBaseStyle}">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource LightAccentColorTransparent}, Dark={StaticResource DarkAccentColorTransparent}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource LightAccentColor}, Dark={StaticResource DarkAccentColor}}" />
     </Style>
-
+    <Style x:Key="DangerButtonStyle" TargetType="Button" BasedOn="{StaticResource ActionButtonBaseStyle}">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource LightDangerSurfaceColor}, Dark={StaticResource DarkDangerSurfaceColor}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource LightRedColor}, Dark={StaticResource DarkRedColor}}" />
+    </Style>
 </ResourceDictionary>

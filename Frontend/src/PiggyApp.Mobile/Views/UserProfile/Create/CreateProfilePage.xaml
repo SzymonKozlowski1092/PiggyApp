@@ -3,24 +3,32 @@
              xmlns:controls="clr-namespace:PiggyApp.Mobile.Controls.Basics"
              x:Class="PiggyApp.Mobile.Views.Auth.Registration.CreateProfilePage" Title="Twój profil">
     <ScrollView>
-        <VerticalStackLayout Padding="24,48,24,32" Spacing="24" MaximumWidthRequest="375" HorizontalOptions="Fill">
-            <Image Source="{Binding AvatarPreview}" HeightRequest="190" WidthRequest="190" Aspect="AspectFill" HorizontalOptions="Center" SemanticProperties.Description="Podgląd awatara"/>
+        <VerticalStackLayout Padding="24,24,24,32" Spacing="24" MaximumWidthRequest="520" HorizontalOptions="Fill">
             <VerticalStackLayout Spacing="8">
-                <Label Text="Pseudonim" FontSize="12" FontAttributes="Bold" SemanticProperties.HeadingLevel="Level1"/>
-                <controls:ValidatedInput Text="{Binding Username}" Placeholder="Pseudonim" InputDescription="Pseudonim"/>
-                <Label Text="Od 2 do 50 znaków" Style="{StaticResource SecondaryLabelStyle}"/>
+                <Label Text="Twój profil" Style="{StaticResource EyebrowLabelStyle}"/>
+                <Label Text="Daj się rozpoznać" Style="{StaticResource PageTitleStyle}" SemanticProperties.HeadingLevel="Level1"/>
+                <Label Text="Wybierz nazwę, którą zobaczą osoby dzielące z Tobą wydatki." Style="{StaticResource PageSubtitleStyle}"/>
             </VerticalStackLayout>
-            <!-- Figma adaptation: POST profiles accepts AvatarUrl, but there is no media upload
-                 endpoint and GET profiles does not return it. Use an optional existing image URL. -->
-            <VerticalStackLayout Spacing="8">
-                <Label Text="Adres zdjęcia (opcjonalnie)" FontSize="12" FontAttributes="Bold"/>
-                <controls:ValidatedInput Text="{Binding AvatarUrl}" Placeholder="https://…" Keyboard="Url" InputDescription="Adres internetowy zdjęcia"/>
-                <Label Text="Możesz podać link do istniejącego zdjęcia. Przesyłanie zdjęć z urządzenia nie jest obecnie dostępne." Style="{StaticResource SecondaryLabelStyle}"/>
-            </VerticalStackLayout>
-            <!-- Figma's Pomiń action cannot skip profile creation: POST profiles requires Username
-                 and the startup flow requires a profile. A photo is optional, the pseudonym is not. -->
-            <Button Text="Dalej" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding CreateCommand}" HeightRequest="48" Margin="0,24,0,0"/>
-            <ActivityIndicator IsRunning="{Binding CreateCommand.IsRunning}" IsVisible="{Binding CreateCommand.IsRunning}"/>
+            <Border Background="{StaticResource AccentSoftBrush}" StrokeThickness="0" StrokeShape="RoundRectangle 64" Padding="12" HeightRequest="128" WidthRequest="128" HorizontalOptions="Center">
+                <Image Source="{Binding AvatarPreview}" Aspect="AspectFit" SemanticProperties.Description="Podgląd awatara"/>
+            </Border>
+            <Border Style="{StaticResource CardBorderStyle}">
+                <VerticalStackLayout Spacing="20">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Pseudonim" Style="{StaticResource FormLabelStyle}"/>
+                        <controls:ValidatedInput Text="{Binding Username}" Placeholder="Jak mamy Cię nazywać?" InputDescription="Pseudonim"/>
+                        <Label Text="Od 2 do 50 znaków" Style="{StaticResource SecondaryLabelStyle}"/>
+                    </VerticalStackLayout>
+                    <!-- Profile creation supports an optional existing image URL. -->
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Adres zdjęcia (opcjonalnie)" Style="{StaticResource FormLabelStyle}"/>
+                        <controls:ValidatedInput Text="{Binding AvatarUrl}" Placeholder="https://…" Keyboard="Url" InputDescription="Adres internetowy zdjęcia"/>
+                        <Label Text="Wklej link do zdjęcia lub zostaw to pole puste." Style="{StaticResource SecondaryLabelStyle}"/>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+            <Button Text="Zapisz profil" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding CreateCommand}"/>
+            <ActivityIndicator IsRunning="{Binding CreateCommand.IsRunning}" IsVisible="{Binding CreateCommand.IsRunning}" SemanticProperties.Description="Zapisywanie profilu"/>
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

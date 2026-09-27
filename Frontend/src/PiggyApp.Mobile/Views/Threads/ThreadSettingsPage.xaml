@@ -1,38 +1,43 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <pages:ParameterizedContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
     xmlns:pages="clr-namespace:PiggyApp.Mobile.Common.Pages"
     x:Class="PiggyApp.Mobile.Views.Threads.ThreadSettingsPage" Title="{Binding PageTitle}">
-    <Grid Padding="22,20" RowDefinitions="Auto,1,*" RowSpacing="20" MaximumWidthRequest="600" HorizontalOptions="Fill">
-        <Grid ColumnDefinitions="44,*" ColumnSpacing="12">
-            <ImageButton Source="figma_back.png" Command="{Binding GoBackCommand}" BackgroundColor="Transparent"
-                         Padding="7" WidthRequest="44" HeightRequest="44" SemanticProperties.Description="Wróć" />
+    <Grid Padding="{StaticResource PagePadding}" RowDefinitions="Auto,*" RowSpacing="24" MaximumWidthRequest="{StaticResource ContentMaxWidth}" HorizontalOptions="Fill">
+        <Grid ColumnDefinitions="48,*" ColumnSpacing="12">
+            <ImageButton Command="{Binding GoBackCommand}" Style="{StaticResource IconButtonStyle}" SemanticProperties.Description="Wróć">
+                <ImageButton.Source>
+                    <FontImageSource Glyph="‹" FontFamily="Inter" Size="28" Color="{AppThemeBinding Light={StaticResource LightTextColor}, Dark={StaticResource DarkTextColor}}" />
+                </ImageButton.Source>
+            </ImageButton>
             <Label Grid.Column="1" Text="{Binding PageTitle}" Style="{StaticResource PageTitleStyle}" VerticalOptions="Center" SemanticProperties.HeadingLevel="Level1" />
         </Grid>
-        <BoxView Grid.Row="1" HeightRequest="1" BackgroundColor="{AppThemeBinding Light={StaticResource LightLinesColor}, Dark={StaticResource DarkLinesColor}}" />
-        <ScrollView Grid.Row="2">
-            <VerticalStackLayout Spacing="24" Padding="4,12,4,28">
-                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource LightAccentColor}" />
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Spacing="20" Padding="0,0,0,12">
+                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{AppThemeBinding Light={StaticResource LightAccentColor}, Dark={StaticResource DarkAccentColor}}" />
                 <VerticalStackLayout IsVisible="{Binding HasError}" Spacing="12">
                     <Label Text="{Binding ErrorMessage}" />
                     <Button Text="Spróbuj ponownie" Command="{Binding RefreshCommand}" Style="{StaticResource SecondaryButtonStyle}" />
                 </VerticalStackLayout>
-                <Border Style="{StaticResource CardBorderStyle}">
+                <Border Style="{StaticResource CardBorderStyle}" Background="{StaticResource AccentSoftBrush}" StrokeThickness="0">
                     <VerticalStackLayout Spacing="16">
-                        <Image Source="{Binding ThreadImage}" WidthRequest="88" HeightRequest="88" HorizontalOptions="Center" />
+                        <Image Source="{Binding ThreadImage}" WidthRequest="64" HeightRequest="64" HorizontalOptions="Center" />
                         <Label Text="{Binding Name}" FontSize="22" FontAttributes="Bold" HorizontalTextAlignment="Center" />
                         <Label Text="{Binding CurrencyCode, StringFormat='Waluta: {0}'}" Style="{StaticResource SecondaryLabelStyle}" HorizontalTextAlignment="Center" />
                     </VerticalStackLayout>
                 </Border>
                 <Border Style="{StaticResource CardBorderStyle}">
-                    <VerticalStackLayout Spacing="18">
+                    <VerticalStackLayout Spacing="20">
                         <Label Text="Członkowie" Style="{StaticResource SectionTitleStyle}" SemanticProperties.HeadingLevel="Level2" />
                         <!-- No public member mutation endpoints: roles/names are read-only. -->
-                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Members}" Spacing="18">
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Members}" Spacing="24">
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate>
-                                    <Grid ColumnDefinitions="44,*" ColumnSpacing="14">
-                                        <Image Source="figma_avatar.png" HeightRequest="38" WidthRequest="38" />
+                                    <Grid ColumnDefinitions="48,*" ColumnSpacing="12">
+                                        <Border Background="{StaticResource AccentSoftBrush}" StrokeThickness="0" StrokeShape="RoundRectangle 16" WidthRequest="48" HeightRequest="48" VerticalOptions="Start">
+                                            <Image Source="figma_avatar.png" HeightRequest="36" WidthRequest="36" />
+                                        </Border>
                                         <VerticalStackLayout Grid.Column="1" Spacing="4">
                                             <Label Text="{Binding Name}" FontSize="16" FontAttributes="Bold" />
                                             <Label Text="{Binding Role}" Style="{StaticResource SecondaryLabelStyle}" />
@@ -46,10 +51,12 @@
                 </Border>
                 <Border Style="{StaticResource CardBorderStyle}" IsVisible="{Binding CanInvite}">
                     <VerticalStackLayout Spacing="16">
-                        <Label Text="Zaproś do rachunku" Style="{StaticResource SectionTitleStyle}" HorizontalTextAlignment="Center" />
-                        <Label Text="Przekaż kod osobie, którą chcesz dodać do wspólnych rozliczeń." Style="{StaticResource SecondaryLabelStyle}" HorizontalTextAlignment="Center" />
-                        <Label Text="{Binding InviteCode}" IsVisible="{Binding HasInviteCode}" FontSize="30" FontAttributes="Bold"
-                               HorizontalTextAlignment="Center" TextColor="{StaticResource LightAccentColor}" />
+                        <Label Text="Zaproś do rachunku" Style="{StaticResource SectionTitleStyle}" />
+                        <Label Text="Przekaż kod osobie, którą chcesz dodać do wspólnych rozliczeń." Style="{StaticResource SecondaryLabelStyle}" LineHeight="1.3" />
+                        <Border IsVisible="{Binding HasInviteCode}" Background="{StaticResource AccentSoftBrush}" StrokeThickness="0" StrokeShape="RoundRectangle 16" Padding="16">
+                            <Label Text="{Binding InviteCode}" FontSize="28" FontAttributes="Bold" CharacterSpacing="2"
+                                   HorizontalTextAlignment="Center" TextColor="{AppThemeBinding Light={StaticResource LightAccentColor}, Dark={StaticResource DarkAccentColor}}" />
+                        </Border>
                         <Button Text="Kopiuj kod" IsVisible="{Binding HasInviteCode}" Clicked="OnCopyCodeClicked" Style="{StaticResource LinkButtonStyle}" />
                         <Button Text="Pokaż kod zaproszenia" Command="{Binding ShowInviteCommand}" Style="{StaticResource PrimaryButtonStyle}" MinimumHeightRequest="48" />
                     </VerticalStackLayout>

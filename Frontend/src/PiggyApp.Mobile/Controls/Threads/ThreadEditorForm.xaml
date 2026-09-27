@@ -3,77 +3,88 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:controls="clr-namespace:PiggyApp.Mobile.Controls.Basics"
              x:Class="PiggyApp.Mobile.Controls.Threads.ThreadEditorForm">
-    <Border StrokeThickness="0" StrokeShape="RoundRectangle 16"
-            BackgroundColor="{AppThemeBinding Light={StaticResource LightBackgroundColor}, Dark={StaticResource DarkBackgroundColor}}">
+    <Border Style="{StaticResource CardBorderStyle}" Padding="0">
         <ScrollView>
-            <VerticalStackLayout Padding="20" Spacing="16">
-                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"/>
-                <Label Text="{Binding CurrencyError}" Style="{StaticResource SecondaryLabelStyle}"/>
-                <VerticalStackLayout Spacing="16" IsEnabled="{Binding IsFormEnabled}">
+            <VerticalStackLayout Padding="24" Spacing="20">
+                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+                <Label Text="{Binding CurrencyError}" Style="{StaticResource OptionalMessageStyle}" />
+                <VerticalStackLayout Spacing="24" IsEnabled="{Binding IsFormEnabled}">
                     <VerticalStackLayout IsVisible="{Binding ShowChoice}" Spacing="16">
-                        <Label Text="{Binding PageTitle}" Style="{StaticResource PageTitleStyle}" FontSize="20" HorizontalTextAlignment="Center"/>
-                        <Button Text="{Binding CreateLabel}" Command="{Binding ChooseCreateCommand}" Style="{StaticResource PrimaryButtonStyle}"/>
-                        <Button Text="{Binding JoinLabel}" Command="{Binding ChooseJoinCommand}" Style="{StaticResource SecondaryButtonStyle}"/>
-                        <Button Text="Anuluj" Command="{Binding GoBackCommand}" Style="{StaticResource LinkButtonStyle}"/>
+                        <Label Text="{Binding PageTitle}" Style="{StaticResource PageTitleStyle}" />
+                        <Label Text="Zacznij nowe rozliczenia lub skorzystaj z zaproszenia." Style="{StaticResource PageSubtitleStyle}" />
+                        <Button Text="{Binding CreateLabel}" Command="{Binding ChooseCreateCommand}" Style="{StaticResource PrimaryButtonStyle}" />
+                        <Button Text="{Binding JoinLabel}" Command="{Binding ChooseJoinCommand}" Style="{StaticResource SecondaryButtonStyle}" />
+                        <Button Text="Anuluj" Command="{Binding GoBackCommand}" Style="{StaticResource LinkButtonStyle}" />
                     </VerticalStackLayout>
-                    <VerticalStackLayout IsVisible="{Binding ShowCreate}" Spacing="16">
-                        <Grid ColumnDefinitions="*,84" ColumnSpacing="8">
-                            <Label Text="{Binding DialogTitle}" FontSize="20" FontAttributes="Bold" HorizontalTextAlignment="Center" VerticalOptions="Center" SemanticProperties.HeadingLevel="Level1"/>
-                            <VerticalStackLayout Grid.Column="1" Spacing="0">
-                                <Label Text="Waluta" FontSize="11" HorizontalTextAlignment="Center"/>
-                                <Picker Title="Waluta" ItemsSource="{Binding Currencies}" ItemDisplayBinding="{Binding Code}"
-                                        SelectedItem="{Binding SelectedCurrency}" IsVisible="{Binding HasCurrencies}" FontSize="12" MinimumHeightRequest="44" SemanticProperties.Description="Waluta rachunku"/>
-                                <controls:FormEntry Text="{Binding CurrencyCode}" Placeholder="PLN" MaxLength="3" MinimumHeightRequest="44" FontSize="12"
-                                                    Style="{StaticResource FormInputTextStyle}" IsVisible="{Binding HasNoCurrencies}" SemanticProperties.Description="Kod waluty rachunku"/>
-                            </VerticalStackLayout>
-                        </Grid>
-                        <VerticalStackLayout Spacing="4">
-                            <Label Text="{Binding NameLabel}" FontSize="12"/>
-                            <Border StrokeThickness="0" StrokeShape="RoundRectangle 7" Padding="12,0"
-                                    BackgroundColor="{AppThemeBinding Light={StaticResource LightInputBackgroundColor}, Dark={StaticResource DarkInputBackgroundColor}}">
-                                <controls:FormEntry Text="{Binding Name}" Placeholder="Wpisz nazwę" MaxLength="100" MinimumHeightRequest="48"
-                                                    Style="{StaticResource FormInputTextStyle}" BackgroundColor="Transparent" SemanticProperties.Description="{Binding NameLabel}"/>
+                    <VerticalStackLayout IsVisible="{Binding ShowCreate}" Spacing="20">
+                        <Label Text="{Binding DialogTitle}" Style="{StaticResource PageTitleStyle}" />
+                        <Image Source="{Binding ThreadImage}" WidthRequest="64" HeightRequest="64" HorizontalOptions="Start" />
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="{Binding NameLabel}" Style="{StaticResource FormLabelStyle}" />
+                            <Border Style="{StaticResource InputBorderStyle}">
+                                <controls:FormEntry Text="{Binding Name}" Placeholder="Wpisz nazwę" MaxLength="100"
+                                                    Style="{StaticResource FormInputTextStyle}" BackgroundColor="Transparent" SemanticProperties.Description="{Binding NameLabel}" />
                             </Border>
                         </VerticalStackLayout>
-                        <Image Source="{Binding ThreadImage}" WidthRequest="86" HeightRequest="86" HorizontalOptions="Center"/>
-                        <!-- Figma has photo upload here. No media/thread-avatar endpoint exists. -->
-                        <Label Text="Dodawanie zdjęcia nie jest obecnie dostępne." Style="{StaticResource SecondaryLabelStyle}" HorizontalTextAlignment="Center"/>
-                        <!-- The direct contact-create endpoint creates a placeholder, not a registered user. -->
-                        <Label Text="Ten kontakt nie ma konta w aplikacji. Aby połączyć się z jej użytkownikiem, użyj kodu zaproszenia."
-                               IsVisible="{Binding IsContact}" Style="{StaticResource SecondaryLabelStyle}"/>
-                        <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
-                            <Button Text="Anuluj" Command="{Binding GoBackCommand}" Style="{StaticResource SecondaryButtonStyle}" FontSize="14" Padding="8,10"/>
-                            <Button Grid.Column="1" Text="Utwórz" Command="{Binding CreateCommand}" Style="{StaticResource PrimaryButtonStyle}" FontSize="14" Padding="8,10"/>
-                        </Grid>
-                    </VerticalStackLayout>
-                    <VerticalStackLayout IsVisible="{Binding ShowJoin}" Spacing="16">
-                        <Label Text="{Binding DialogTitle}" FontSize="20" FontAttributes="Bold" HorizontalTextAlignment="Center" SemanticProperties.HeadingLevel="Level1"/>
-                        <Label Text="Poproś o kod osobę, z którą chcesz rozliczać wydatki." Style="{StaticResource SecondaryLabelStyle}" HorizontalTextAlignment="Center"/>
-                        <!-- Figma shows a longer code; the public invite endpoint requires exactly eight characters. -->
-                        <Border Style="{StaticResource InputBorderStyle}" Padding="12,4">
-                            <controls:FormEntry Text="{Binding InviteCode}" Placeholder="XXXXXXXX" MaxLength="8" FontSize="24"
-                                                Style="{StaticResource FormInputTextStyle}" HorizontalTextAlignment="Center" MinimumHeightRequest="48"
-                                                ReturnType="Done" ReturnCommand="{Binding JoinCommand}" SemanticProperties.Description="Ośmioznakowy kod zaproszenia"/>
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="Waluta rozliczeń" Style="{StaticResource FormLabelStyle}" />
+                            <Border Style="{StaticResource InputBorderStyle}">
+                                <Grid>
+                                    <Picker Title="Wybierz walutę" ItemsSource="{Binding Currencies}" ItemDisplayBinding="{Binding Code}"
+                                            SelectedItem="{Binding SelectedCurrency}" IsVisible="{Binding HasCurrencies}" MinimumHeightRequest="48" SemanticProperties.Description="Waluta rachunku" />
+                                    <controls:FormEntry Text="{Binding CurrencyCode}" Placeholder="PLN" MaxLength="3" MinimumHeightRequest="48"
+                                                        Style="{StaticResource FormInputTextStyle}" IsVisible="{Binding HasNoCurrencies}" SemanticProperties.Description="Kod waluty rachunku" />
+                                </Grid>
+                            </Border>
+                        </VerticalStackLayout>
+                        <Border IsVisible="{Binding IsContact}" Background="{StaticResource AccentSoftBrush}" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="16">
+                            <Label Text="Ten kontakt nie ma konta w aplikacji. Aby połączyć się z jej użytkownikiem, użyj kodu zaproszenia."
+                                   Style="{StaticResource SecondaryLabelStyle}" LineHeight="1.3" />
                         </Border>
-                        <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
-                            <Button Text="Anuluj" Command="{Binding GoBackCommand}" Style="{StaticResource SecondaryButtonStyle}" FontSize="14" Padding="8,10"/>
-                            <Button Grid.Column="1" Text="Dołącz" Command="{Binding JoinCommand}" Style="{StaticResource PrimaryButtonStyle}" FontSize="14" Padding="8,10"/>
-                        </Grid>
+                        <VerticalStackLayout Spacing="8">
+                            <Button Text="Utwórz" Command="{Binding CreateCommand}" Style="{StaticResource PrimaryButtonStyle}" />
+                            <Button Text="Anuluj" Command="{Binding GoBackCommand}" Style="{StaticResource LinkButtonStyle}" />
+                        </VerticalStackLayout>
                     </VerticalStackLayout>
-                    <VerticalStackLayout IsVisible="{Binding ShowInvite}" Spacing="16">
-                        <Label Text="Kod dla znajomego" FontSize="20" FontAttributes="Bold" HorizontalTextAlignment="Center" SemanticProperties.HeadingLevel="Level1"/>
-                        <Label Text="Waluta wspólnych rozliczeń" FontSize="12"/>
-                        <Picker Title="Waluta rozliczeń" ItemsSource="{Binding Currencies}" ItemDisplayBinding="{Binding Code}"
-                                SelectedItem="{Binding SelectedCurrency}" IsVisible="{Binding HasCurrencies}" SemanticProperties.Description="Waluta wspólnych rozliczeń"/>
-                        <controls:FormEntry Text="{Binding CurrencyCode}" Placeholder="PLN" MaxLength="3" MinimumHeightRequest="48"
-                                            Style="{StaticResource FormInputTextStyle}" IsVisible="{Binding HasNoCurrencies}" SemanticProperties.Description="Kod waluty wspólnych rozliczeń"/>
-                        <Label Text="{Binding GeneratedCode}" IsVisible="{Binding HasGeneratedCode}" FontSize="28" FontAttributes="Bold" HorizontalTextAlignment="Center"/>
-                        <!-- The DTO has no expiration, and no deactivate endpoint exists. Do not invent the mockup's five-minute expiry or fake deactivation. -->
-                        <Label Text="Przekaż kod znajomemu, aby połączyć konta." Style="{StaticResource SecondaryLabelStyle}" HorizontalTextAlignment="Center"/>
-                        <Button Text="Kopiuj kod" Clicked="OnCopyCodeClicked" IsVisible="{Binding HasGeneratedCode}" Style="{StaticResource PrimaryButtonStyle}"/>
-                        <Button Text="Pokaż aktywny kod" Command="{Binding GetActiveCodeCommand}" Style="{StaticResource SecondaryButtonStyle}"/>
-                        <Button Text="Wygeneruj kod" Command="{Binding GenerateCodeCommand}" Style="{StaticResource PrimaryButtonStyle}"/>
-                        <Button Text="Wróć" Command="{Binding GoBackCommand}" Style="{StaticResource SecondaryButtonStyle}"/>
+                    <VerticalStackLayout IsVisible="{Binding ShowJoin}" Spacing="20">
+                        <Label Text="{Binding DialogTitle}" Style="{StaticResource PageTitleStyle}" />
+                        <Label Text="Poproś o kod osobę, z którą chcesz rozliczać wydatki." Style="{StaticResource PageSubtitleStyle}" />
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="Kod zaproszenia" Style="{StaticResource FormLabelStyle}" />
+                            <Border Style="{StaticResource InputBorderStyle}">
+                                <controls:FormEntry Text="{Binding InviteCode}" Placeholder="XXXXXXXX" MaxLength="8" FontSize="24"
+                                                    Style="{StaticResource FormInputTextStyle}" HorizontalTextAlignment="Center" MinimumHeightRequest="56"
+                                                    ReturnType="Done" ReturnCommand="{Binding JoinCommand}" SemanticProperties.Description="Ośmioznakowy kod zaproszenia" />
+                            </Border>
+                            <Label Text="Kod składa się z 8 znaków." Style="{StaticResource SecondaryLabelStyle}" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Spacing="8">
+                            <Button Text="Dołącz" Command="{Binding JoinCommand}" Style="{StaticResource PrimaryButtonStyle}" />
+                            <Button Text="Anuluj" Command="{Binding GoBackCommand}" Style="{StaticResource LinkButtonStyle}" />
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout IsVisible="{Binding ShowInvite}" Spacing="20">
+                        <Label Text="Kod dla znajomego" Style="{StaticResource PageTitleStyle}" />
+                        <Label Text="Przekaż kod znajomemu, aby połączyć konta." Style="{StaticResource PageSubtitleStyle}" />
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="Waluta wspólnych rozliczeń" Style="{StaticResource FormLabelStyle}" />
+                            <Border Style="{StaticResource InputBorderStyle}">
+                                <Grid>
+                                    <Picker Title="Waluta rozliczeń" ItemsSource="{Binding Currencies}" ItemDisplayBinding="{Binding Code}"
+                                            SelectedItem="{Binding SelectedCurrency}" IsVisible="{Binding HasCurrencies}" MinimumHeightRequest="48" SemanticProperties.Description="Waluta wspólnych rozliczeń" />
+                                    <controls:FormEntry Text="{Binding CurrencyCode}" Placeholder="PLN" MaxLength="3" MinimumHeightRequest="48"
+                                                        Style="{StaticResource FormInputTextStyle}" IsVisible="{Binding HasNoCurrencies}" SemanticProperties.Description="Kod waluty wspólnych rozliczeń" />
+                                </Grid>
+                            </Border>
+                        </VerticalStackLayout>
+                        <Border IsVisible="{Binding HasGeneratedCode}" Background="{StaticResource AccentSoftBrush}" StrokeThickness="0" StrokeShape="RoundRectangle 16" Padding="16">
+                            <Label Text="{Binding GeneratedCode}" FontSize="28" FontAttributes="Bold" HorizontalTextAlignment="Center" CharacterSpacing="2"
+                                   TextColor="{AppThemeBinding Light={StaticResource LightAccentColor}, Dark={StaticResource DarkAccentColor}}" />
+                        </Border>
+                        <Button Text="Kopiuj kod" Clicked="OnCopyCodeClicked" IsVisible="{Binding HasGeneratedCode}" Style="{StaticResource PrimaryButtonStyle}" />
+                        <Button Text="Pokaż aktywny kod" Command="{Binding GetActiveCodeCommand}" Style="{StaticResource SecondaryButtonStyle}" />
+                        <Button Text="Wygeneruj kod" Command="{Binding GenerateCodeCommand}" Style="{StaticResource SecondaryButtonStyle}" />
+                        <Button Text="Wróć" Command="{Binding GoBackCommand}" Style="{StaticResource LinkButtonStyle}" />
                     </VerticalStackLayout>
                 </VerticalStackLayout>
             </VerticalStackLayout>

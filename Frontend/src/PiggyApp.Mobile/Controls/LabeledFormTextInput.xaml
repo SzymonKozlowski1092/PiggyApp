@@ -5,11 +5,11 @@
              x:Class="PiggyApp.Mobile.Controls.LabeledTextInput"
              xmlns:controls="clr-namespace:PiggyApp.Mobile.Controls.Basics">
     <VerticalStackLayout 
-        Spacing="2">
+        Spacing="8">
 
         <Label
             x:Name="TitleLabel"
-            FontAttributes="Bold"
+            Style="{StaticResource FormLabelStyle}"
             TextColor="{AppThemeBinding 
             Light={StaticResource LightTextColor}, 
             Dark={StaticResource DarkTextColor}}" />

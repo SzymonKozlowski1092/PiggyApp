@@ -1,27 +1,89 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:PiggyApp.Mobile.Controls.Navigation"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="PiggyApp.Mobile.Controls.Navigation.BottomNavigationBar"
              x:Name="Root">
-    <!-- Figma: badges omitted because no unread-message/notification counters exist in the API. -->
-    <Grid Padding="18,0,18,8" RowDefinitions="1,Auto" MaximumWidthRequest="520" HorizontalOptions="Fill">
-        <BoxView Color="{AppThemeBinding Light={StaticResource LightLinesColor}, Dark={StaticResource DarkLinesColor}}" />
-        <Grid Grid.Row="1" ColumnDefinitions="*,*,*" Margin="20,12,20,0">
-            <Grid RowDefinitions="40,Auto" Padding="0,6" MinimumHeightRequest="76">
-                <Image Source="{Binding LeftIcon, Source={x:Reference Root}}" WidthRequest="33" HeightRequest="33" Aspect="AspectFit" InputTransparent="True" />
-                <Label Grid.Row="1" Text="{Binding LeftLabel, Source={x:Reference Root}}" FontFamily="Inter" FontSize="13" FontAttributes="Bold" HorizontalTextAlignment="Center" InputTransparent="True" />
-                <Button Grid.RowSpan="2" BackgroundColor="Transparent" BorderWidth="0" Clicked="OnLeftClicked" SemanticProperties.Description="{Binding LeftLabel, Source={x:Reference Root}}" AutomationId="NavigateBills" />
-            </Grid>
-            <Grid Grid.Column="1" RowDefinitions="40,Auto" Padding="0,6" MinimumHeightRequest="76">
-                <Image Source="{Binding CenterIcon, Source={x:Reference Root}}" WidthRequest="33" HeightRequest="33" Aspect="AspectFit" InputTransparent="True" />
-                <Label Grid.Row="1" Text="{Binding CenterLabel, Source={x:Reference Root}}" FontFamily="Inter" FontSize="13" FontAttributes="Bold" HorizontalTextAlignment="Center" InputTransparent="True" />
-                <Button Grid.RowSpan="2" BackgroundColor="Transparent" BorderWidth="0" Clicked="OnCenterClicked" SemanticProperties.Description="{Binding CenterLabel, Source={x:Reference Root}}" AutomationId="NavigateHome" />
-            </Grid>
-            <Grid Grid.Column="2" RowDefinitions="40,Auto" Padding="0,6" MinimumHeightRequest="76">
-                <Image Source="{Binding RightIcon, Source={x:Reference Root}}" WidthRequest="33" HeightRequest="33" Aspect="AspectFit" InputTransparent="True" />
-                <Label Grid.Row="1" Text="{Binding RightLabel, Source={x:Reference Root}}" FontFamily="Inter" FontSize="13" FontAttributes="Bold" HorizontalTextAlignment="Center" InputTransparent="True" />
-                <Button Grid.RowSpan="2" BackgroundColor="Transparent" BorderWidth="0" Clicked="OnRightClicked" SemanticProperties.Description="{Binding RightLabel, Source={x:Reference Root}}" AutomationId="NavigateContacts" />
-            </Grid>
+    <Border Background="{StaticResource SurfaceBrush}" Stroke="{StaticResource LinesBrush}" StrokeThickness="1"
+            StrokeShape="RoundRectangle 24" Margin="16,0,16,12" Padding="8" MaximumWidthRequest="680" HorizontalOptions="Fill">
+        <Border.Shadow><Shadow Brush="#101D35" Offset="0,4" Radius="16" Opacity="0.06" /></Border.Shadow>
+        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="4">
+            <Border Grid.Column="0" StrokeThickness="0" StrokeShape="RoundRectangle 18" Padding="0" Background="Transparent">
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border" Binding="{Binding SelectedItem, Source={x:Reference Root}}" Value="{x:Static local:NavigationItemPosition.Left}">
+                        <Setter Property="Background" Value="{StaticResource AccentSoftBrush}" />
+                    </DataTrigger>
+                </Border.Triggers>
+                <Grid RowDefinitions="28,Auto" RowSpacing="4" Padding="4,8" MinimumHeightRequest="64">
+                    <Image Source="{Binding LeftIcon, Source={x:Reference Root}}" WidthRequest="24" HeightRequest="24" Aspect="AspectFit"
+                           InputTransparent="True" AutomationProperties.IsInAccessibleTree="False">
+                        <Image.Behaviors><toolkit:IconTintColorBehavior TintColor="{Binding LeftItemColor, Source={x:Reference Root}}" /></Image.Behaviors>
+                    </Image>
+                    <Label Grid.Row="1" Text="{Binding LeftLabel, Source={x:Reference Root}}" TextColor="{Binding LeftItemColor, Source={x:Reference Root}}"
+                           FontFamily="Inter" FontSize="12" FontAttributes="Bold" HorizontalTextAlignment="Center"
+                           InputTransparent="True" AutomationProperties.IsInAccessibleTree="False" />
+                    <Button Grid.RowSpan="2" Margin="-4,-8" BackgroundColor="Transparent" BorderWidth="2" CornerRadius="18" Padding="0"
+                            Clicked="OnLeftClicked" SemanticProperties.Description="{Binding LeftLabel, Source={x:Reference Root}}"
+                            AutomationId="NavigateBills">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding SelectedItem, Source={x:Reference Root}}" Value="{x:Static local:NavigationItemPosition.Left}">
+                                <Setter Property="SemanticProperties.Hint" Value="Bieżąca zakładka" />
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                </Grid>
+            </Border>
+            <Border Grid.Column="1" StrokeThickness="0" StrokeShape="RoundRectangle 18" Padding="0" Background="Transparent">
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border" Binding="{Binding SelectedItem, Source={x:Reference Root}}" Value="{x:Static local:NavigationItemPosition.Center}">
+                        <Setter Property="Background" Value="{StaticResource AccentSoftBrush}" />
+                    </DataTrigger>
+                </Border.Triggers>
+                <Grid RowDefinitions="28,Auto" RowSpacing="4" Padding="4,8" MinimumHeightRequest="64">
+                    <Image Source="{Binding CenterIcon, Source={x:Reference Root}}" WidthRequest="24" HeightRequest="24" Aspect="AspectFit"
+                           InputTransparent="True" AutomationProperties.IsInAccessibleTree="False">
+                        <Image.Behaviors><toolkit:IconTintColorBehavior TintColor="{Binding CenterItemColor, Source={x:Reference Root}}" /></Image.Behaviors>
+                    </Image>
+                    <Label Grid.Row="1" Text="{Binding CenterLabel, Source={x:Reference Root}}" TextColor="{Binding CenterItemColor, Source={x:Reference Root}}"
+                           FontFamily="Inter" FontSize="12" FontAttributes="Bold" HorizontalTextAlignment="Center"
+                           InputTransparent="True" AutomationProperties.IsInAccessibleTree="False" />
+                    <Button Grid.RowSpan="2" Margin="-4,-8" BackgroundColor="Transparent" BorderWidth="2" CornerRadius="18" Padding="0"
+                            Clicked="OnCenterClicked" SemanticProperties.Description="{Binding CenterLabel, Source={x:Reference Root}}"
+                            AutomationId="NavigateHome">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding SelectedItem, Source={x:Reference Root}}" Value="{x:Static local:NavigationItemPosition.Center}">
+                                <Setter Property="SemanticProperties.Hint" Value="Bieżąca zakładka" />
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                </Grid>
+            </Border>
+            <Border Grid.Column="2" StrokeThickness="0" StrokeShape="RoundRectangle 18" Padding="0" Background="Transparent">
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border" Binding="{Binding SelectedItem, Source={x:Reference Root}}" Value="{x:Static local:NavigationItemPosition.Right}">
+                        <Setter Property="Background" Value="{StaticResource AccentSoftBrush}" />
+                    </DataTrigger>
+                </Border.Triggers>
+                <Grid RowDefinitions="28,Auto" RowSpacing="4" Padding="4,8" MinimumHeightRequest="64">
+                    <Image Source="{Binding RightIcon, Source={x:Reference Root}}" WidthRequest="24" HeightRequest="24" Aspect="AspectFit"
+                           InputTransparent="True" AutomationProperties.IsInAccessibleTree="False">
+                        <Image.Behaviors><toolkit:IconTintColorBehavior TintColor="{Binding RightItemColor, Source={x:Reference Root}}" /></Image.Behaviors>
+                    </Image>
+                    <Label Grid.Row="1" Text="{Binding RightLabel, Source={x:Reference Root}}" TextColor="{Binding RightItemColor, Source={x:Reference Root}}"
+                           FontFamily="Inter" FontSize="12" FontAttributes="Bold" HorizontalTextAlignment="Center"
+                           InputTransparent="True" AutomationProperties.IsInAccessibleTree="False" />
+                    <Button Grid.RowSpan="2" Margin="-4,-8" BackgroundColor="Transparent" BorderWidth="2" CornerRadius="18" Padding="0"
+                            Clicked="OnRightClicked" SemanticProperties.Description="{Binding RightLabel, Source={x:Reference Root}}"
+                            AutomationId="NavigateContacts">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding SelectedItem, Source={x:Reference Root}}" Value="{x:Static local:NavigationItemPosition.Right}">
+                                <Setter Property="SemanticProperties.Hint" Value="Bieżąca zakładka" />
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                </Grid>
+            </Border>
         </Grid>
-    </Grid>
+    </Border>
 </ContentView>

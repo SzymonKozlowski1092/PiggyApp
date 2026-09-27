@@ -3,16 +3,24 @@
              xmlns:controls="clr-namespace:PiggyApp.Mobile.Controls.Basics" xmlns:pages="clr-namespace:PiggyApp.Mobile.Common.Pages"
              x:Class="PiggyApp.Mobile.Views.Auth.VerifyEmailPage" Title="Potwierdź email">
     <ScrollView>
-        <VerticalStackLayout Padding="24,100,24,32" Spacing="24" MaximumWidthRequest="375" HorizontalOptions="Fill">
-            <Label Text="Podaj kod weryfikacyjny" FontSize="16" FontAttributes="Bold" HorizontalTextAlignment="Center" SemanticProperties.HeadingLevel="Level1"/>
-            <!-- Figma shows four digits; Identity verification tokens require six digits. -->
-            <Label Text="Sześciocyfrowy kod został wysłany na email:" Style="{StaticResource SecondaryLabelStyle}" HorizontalTextAlignment="Center"/>
-            <Label Text="{Binding Email}" Style="{StaticResource SecondaryLabelStyle}" HorizontalTextAlignment="Center"/>
-            <controls:CodeInput Length="6" Code="{Binding Code}" Margin="0,16,0,48" HorizontalOptions="Fill"/>
-            <Button Text="Wyślij kod ponownie" Style="{StaticResource LinkButtonStyle}" FontSize="12" Command="{Binding ResendCodeCommand}"/>
-            <Button Text="Dalej" Style="{StaticResource PrimaryButtonStyle}" HeightRequest="48" Command="{Binding VerifyEmailCommand}"/>
-            <ActivityIndicator IsRunning="{Binding VerifyEmailCommand.IsRunning}" IsVisible="{Binding VerifyEmailCommand.IsRunning}"/>
-            <Button Text="Zrobię to później" Style="{StaticResource LinkButtonStyle}" Command="{Binding CancelEmailVerificationCommand}"/>
+        <VerticalStackLayout Padding="24,32" Spacing="24" MaximumWidthRequest="520" HorizontalOptions="Fill">
+            <VerticalStackLayout Spacing="12">
+                <Label Text="Sprawdź swoją skrzynkę" Style="{StaticResource EyebrowLabelStyle}"/>
+                <Label Text="Potwierdź email" Style="{StaticResource PageTitleStyle}" SemanticProperties.HeadingLevel="Level1"/>
+                <Label Text="Wpisz sześciocyfrowy kod wysłany na adres:" Style="{StaticResource PageSubtitleStyle}"/>
+                <Label Text="{Binding Email}" Style="{StaticResource BodyLabelStyle}" FontAttributes="Bold" LineBreakMode="CharacterWrap"/>
+            </VerticalStackLayout>
+            <VerticalStackLayout Spacing="12">
+                <Label Text="Kod weryfikacyjny" Style="{StaticResource FormLabelStyle}"/>
+                <controls:CodeInput Length="6" Code="{Binding Code}" HorizontalOptions="Fill"/>
+            </VerticalStackLayout>
+            <Button Text="Potwierdź email" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding VerifyEmailCommand}"/>
+            <ActivityIndicator IsRunning="{Binding VerifyEmailCommand.IsRunning}" IsVisible="{Binding VerifyEmailCommand.IsRunning}" SemanticProperties.Description="Sprawdzanie kodu"/>
+            <VerticalStackLayout Spacing="4">
+                <Label Text="Wiadomość jeszcze nie dotarła?" Style="{StaticResource SecondaryLabelStyle}" HorizontalTextAlignment="Center"/>
+                <Button Text="Wyślij kod ponownie" Style="{StaticResource LinkButtonStyle}" Command="{Binding ResendCodeCommand}"/>
+            </VerticalStackLayout>
+            <Button Text="Zrobię to później" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding CancelEmailVerificationCommand}"/>
         </VerticalStackLayout>
     </ScrollView>
 </pages:ParameterizedContentPage>

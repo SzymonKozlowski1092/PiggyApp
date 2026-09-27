@@ -193,8 +193,10 @@ internal abstract class BaseApiClient
 
         try
         {
-            return JsonSerializer.Deserialize<ApiError>(content, _jsonOptions)
-                   ?? ApiError.FromRaw("Serwer zwrócił nieczytelną odpowiedź błędu.", status);
+            var error = JsonSerializer.Deserialize<ApiError>(content, _jsonOptions);
+            return error is null
+                ? ApiError.FromRaw("Serwer zwrócił nieczytelną odpowiedź błędu.", status)
+                : error with { Status = status };
         }
         catch (JsonException ex)
         {

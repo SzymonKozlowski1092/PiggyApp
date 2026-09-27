@@ -19,10 +19,10 @@ namespace PiggyApp.Mobile.Views.Home
         protected override void OnSizeAllocated(double width, double height)
         {
             base.OnSizeAllocated(width, height);
-            // Keep the Figma header at its designed size while fitting compact phones.
+            // Keep the brand compact enough for the profile action on narrow phones.
             var compact = width < 370;
-            BrandLogo.WidthRequest = BrandLogo.HeightRequest = compact ? 64 : 91;
-            BrandTitle.FontSize = compact ? 26 : 32;
+            BrandLogo.WidthRequest = BrandLogo.HeightRequest = compact ? 40 : 48;
+            BrandTitle.FontSize = compact ? 22 : 24;
         }
     }
 }

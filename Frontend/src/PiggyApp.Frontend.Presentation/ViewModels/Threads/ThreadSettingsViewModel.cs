@@ -4,7 +4,6 @@ using CommunityToolkit.Mvvm.Input;
 using MediatR;
 using PiggyApp.Frontend.Application.Abstractions.Storage;
 using PiggyApp.Frontend.Application.Threads.Commands.CreateInviteCode;
-using PiggyApp.Frontend.Application.Threads.Queries.GetInviteCode;
 using PiggyApp.Frontend.Application.Threads.Queries.GetThreadDetails;
 using PiggyApp.Frontend.Core.Constants.Threads;
 using PiggyApp.Frontend.Presentation.Abstractions.Navigation;
@@ -22,12 +21,17 @@ public partial class ThreadSettingsViewModel(IMediator mediator, INavigationServ
     [ObservableProperty] public partial string PageTitle { get; set; } = "Ustawienia rachunku";
     [ObservableProperty] public partial string ThreadImage { get; set; } = "figma_thread.png";
     [ObservableProperty] public partial ObservableCollection<ThreadMemberViewModel> Members { get; set; } = new();
-    [ObservableProperty] public partial bool IsBusy { get; set; }
-    [ObservableProperty] public partial bool CanInvite { get; set; }
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ShowInviteCommand))]
+    public partial bool IsBusy { get; set; }
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ShowInviteCommand))]
+    public partial bool CanInvite { get; set; }
     [ObservableProperty] public partial string InviteCode { get; set; } = string.Empty;
     [ObservableProperty] public partial bool HasInviteCode { get; set; }
     [ObservableProperty] public partial bool HasError { get; set; }
     [ObservableProperty] public partial string ErrorMessage { get; set; } = string.Empty;
+    private bool CanShowInvite => CanInvite && !IsBusy;
 
     public Task Initialize(ThreadNavigationParameter parameter)
     {
@@ -44,6 +48,9 @@ public partial class ThreadSettingsViewModel(IMediator mediator, INavigationServ
         if (_thread is null || IsBusy) return;
         IsBusy = true;
         HasError = false;
+        CanInvite = false;
+        InviteCode = string.Empty;
+        HasInviteCode = false;
         try
         {
             var result = await mediator.Send(new GetThreadDetailsQuery(_thread.ThreadId));
@@ -60,16 +67,17 @@ public partial class ThreadSettingsViewModel(IMediator mediator, INavigationServ
         finally { IsBusy = false; }
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanShowInvite))]
     private async Task ShowInviteAsync()
     {
         if (_thread is null || IsBusy || !CanInvite) return;
         IsBusy = true;
+        InviteCode = string.Empty;
+        HasInviteCode = false;
         try
         {
-            var result = await mediator.Send(new GetInviteCodeQuery(_thread.ThreadId));
-            if (!result.IsSuccess && result.Error?.Code == 404)
-                result = await mediator.Send(new CreateInviteCodeCommand(ThreadTypeFilter.Group, _thread.ThreadId, null));
+            // The create endpoint returns an existing active group code or creates a new one.
+            var result = await mediator.Send(new CreateInviteCodeCommand(ThreadTypeFilter.Group, _thread.ThreadId, null));
             if (!result.IsSuccess) { await popupService.ShowErrorAsync("Zaproszenie", result.Error?.Message ?? "Nie udało się pobrać kodu."); return; }
             InviteCode = result.Value!.Code; HasInviteCode = true;
         }

@@ -3,44 +3,48 @@
              xmlns:controls="clr-namespace:PiggyApp.Mobile.Controls.Basics"
              x:Class="PiggyApp.Mobile.Views.Auth.Registration.CreatePersonPage" Title="Stwórz profil">
     <ScrollView>
-        <VerticalStackLayout Padding="24,48,24,32" Spacing="24" MaximumWidthRequest="375" HorizontalOptions="Fill">
+        <VerticalStackLayout Padding="24,24,24,32" Spacing="24" MaximumWidthRequest="520" HorizontalOptions="Fill">
             <VerticalStackLayout Spacing="8">
-                <Label Text="Zarejestruj się" FontSize="16" FontAttributes="Bold" SemanticProperties.HeadingLevel="Level1"/>
-                <Label Text="Stwórz konto aby rozpocząć korzystanie z aplikacji" Style="{StaticResource SecondaryLabelStyle}"/>
+                <Label Text="Twoje konto" Style="{StaticResource EyebrowLabelStyle}"/>
+                <Label Text="Poznajmy się" Style="{StaticResource PageTitleStyle}" SemanticProperties.HeadingLevel="Level1"/>
+                <Label Text="Uzupełnij swoje dane i wybierz walutę rozliczeń." Style="{StaticResource PageSubtitleStyle}"/>
             </VerticalStackLayout>
-            <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}"/>
-            <Label Text="{Binding LoadError}" IsVisible="{Binding HasLoadError}" TextColor="{StaticResource LightRedColor}" FontSize="12"/>
-            <Button Text="Spróbuj ponownie" IsVisible="{Binding HasLoadError}" Style="{StaticResource LinkButtonStyle}" Command="{Binding LoadCommand}"/>
-            <Label Text="Dane personalne są już zapisane. Dokończ ten krok, aby przejść dalej." IsVisible="{Binding IsPersonSaved}" Style="{StaticResource SecondaryLabelStyle}"/>
-            <VerticalStackLayout Spacing="8">
-                <Label Text="Imię" FontSize="12" FontAttributes="Bold"/>
-                <controls:ValidatedInput Text="{Binding FirstName}" Placeholder="Imię" InputDescription="Imię" IsEnabled="{Binding CanEditPersonalData}"/>
-            </VerticalStackLayout>
-            <VerticalStackLayout Spacing="8">
-                <Label Text="Nazwisko" FontSize="12" FontAttributes="Bold"/>
-                <controls:ValidatedInput Text="{Binding LastName}" Placeholder="Nazwisko" InputDescription="Nazwisko" IsEnabled="{Binding CanEditPersonalData}"/>
-            </VerticalStackLayout>
-            <VerticalStackLayout Spacing="8">
-                <Label Text="Data urodzenia" FontSize="12" FontAttributes="Bold"/>
-                <Border Style="{StaticResource DatePickerBorder}" Padding="12,0">
-                    <DatePicker Style="{StaticResource DatePickerStyle}" Date="{Binding DateOfBirth}" MaximumDate="{Binding MaxDateOfBirth}" IsEnabled="{Binding CanEditPersonalData}"
-                                Format="dd.MM.yyyy" SemanticProperties.Description="Data urodzenia" MinimumHeightRequest="48"/>
-                </Border>
-            </VerticalStackLayout>
-            <VerticalStackLayout Spacing="8">
-                <!-- Figma repeats the date label above its PLN selector; label the actual supported preference. -->
-                <Label Text="Waluta" FontSize="12" FontAttributes="Bold"/>
-                <Border Style="{StaticResource InputBorderStyle}" Padding="12,0" IsVisible="{Binding NeedsPreferences}">
-                    <Picker Title="Wybierz walutę" ItemsSource="{Binding Currencies}" ItemDisplayBinding="{Binding Code}"
-                            SelectedItem="{Binding SelectedCurrency}" IsEnabled="{Binding CanSelectCurrency}"
-                            MinimumHeightRequest="48" SemanticProperties.Description="Waluta konta"/>
-                </Border>
-                <Border Style="{StaticResource InputBorderStyle}" Padding="16" IsVisible="{Binding HasPreferences}">
-                    <Label Text="{Binding SavedCurrencyCode}"/>
-                </Border>
-            </VerticalStackLayout>
-            <Button Text="Dalej" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding CreateCommand}" HeightRequest="48" Margin="0,24,0,0"/>
-            <ActivityIndicator IsRunning="{Binding CreateCommand.IsRunning}" IsVisible="{Binding CreateCommand.IsRunning}"/>
+            <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}" SemanticProperties.Description="Wczytywanie danych konta"/>
+            <Label Text="{Binding LoadError}" IsVisible="{Binding HasLoadError}" TextColor="{AppThemeBinding Light={StaticResource LightRedColor}, Dark={StaticResource DarkRedColor}}" Style="{StaticResource BodyLabelStyle}"/>
+            <Button Text="Spróbuj ponownie" IsVisible="{Binding HasLoadError}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding LoadCommand}"/>
+            <Label Text="Twoje dane są już zapisane. Dokończ ten krok, aby przejść dalej." IsVisible="{Binding IsPersonSaved}" Style="{StaticResource SecondaryLabelStyle}"/>
+            <Border Style="{StaticResource CardBorderStyle}">
+                <VerticalStackLayout Spacing="20">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Imię" Style="{StaticResource FormLabelStyle}"/>
+                        <controls:ValidatedInput Text="{Binding FirstName}" Placeholder="Imię" InputDescription="Imię" IsEnabled="{Binding CanEditPersonalData}"/>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Nazwisko" Style="{StaticResource FormLabelStyle}"/>
+                        <controls:ValidatedInput Text="{Binding LastName}" Placeholder="Nazwisko" InputDescription="Nazwisko" IsEnabled="{Binding CanEditPersonalData}"/>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Data urodzenia" Style="{StaticResource FormLabelStyle}"/>
+                        <Border Style="{StaticResource DatePickerBorder}" Padding="12,0">
+                            <DatePicker Style="{StaticResource DatePickerStyle}" Date="{Binding DateOfBirth}" MaximumDate="{Binding MaxDateOfBirth}" IsEnabled="{Binding CanEditPersonalData}"
+                                        Format="dd.MM.yyyy" SemanticProperties.Description="Data urodzenia" MinimumHeightRequest="48"/>
+                        </Border>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Waluta konta" Style="{StaticResource FormLabelStyle}"/>
+                        <Border Style="{StaticResource InputBorderStyle}" Padding="12,0" IsVisible="{Binding NeedsPreferences}">
+                            <Picker Title="Wybierz walutę" ItemsSource="{Binding Currencies}" ItemDisplayBinding="{Binding Code}"
+                                    SelectedItem="{Binding SelectedCurrency}" IsEnabled="{Binding CanSelectCurrency}"
+                                    MinimumHeightRequest="48" SemanticProperties.Description="Waluta konta"/>
+                        </Border>
+                        <Border Style="{StaticResource InputBorderStyle}" Padding="16" IsVisible="{Binding HasPreferences}">
+                            <Label Text="{Binding SavedCurrencyCode}" Style="{StaticResource BodyLabelStyle}"/>
+                        </Border>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+            <Button Text="Dalej" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding CreateCommand}"/>
+            <ActivityIndicator IsRunning="{Binding CreateCommand.IsRunning}" IsVisible="{Binding CreateCommand.IsRunning}" SemanticProperties.Description="Zapisywanie danych"/>
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

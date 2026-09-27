@@ -1,41 +1,19 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<toolkit:Popup 
-    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-    x:Class="PiggyApp.Mobile.Popups.Common.Dialog.DialogConfirmPopup"
-    BackgroundColor="{AppThemeBinding Light={StaticResource LightBackgroundColor}, Dark={StaticResource DarkBackgroundColor}}">
-
-    <VerticalStackLayout BackgroundColor="Transparent">
-
-        <Label 
-            Text="{Binding Title}"
-            TextColor="{AppThemeBinding Light={StaticResource LightTextColor}, Dark={StaticResource DarkTextColor}}"
-            FontAttributes="Bold"
-            FontSize="20"
-            Margin="10, 10, 10, 0"/>
-
-        <Label 
-            Text="{Binding Message}" 
-            FontSize="16"
-            TextColor="{AppThemeBinding Light={StaticResource LightInfoTextColor}, Dark={StaticResource DarkInfoTextColor}}"
-            Margin="10, 0"/>
-
-        <HorizontalStackLayout
-            HorizontalOptions="End"
-            Spacing="10"
-            Margin="25">
-
-            <Button 
-                Text="{Binding CancelText}"
-                Clicked="OnCancelClick"/>
-
-            <Button 
-                Text="{Binding AcceptText}"
-                Style="{StaticResource PrimaryButtonStyle}"
-                Clicked="OnAcceptClick"/>
-
-        </HorizontalStackLayout>
-
-    </VerticalStackLayout>
+<toolkit:Popup xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+               xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+               x:Class="PiggyApp.Mobile.Popups.Common.Dialog.DialogConfirmPopup"
+               Background="{StaticResource SurfaceBrush}">
+    <ScrollView MaximumHeightRequest="560" MaximumWidthRequest="420">
+        <VerticalStackLayout Spacing="24" Padding="24" MinimumWidthRequest="240">
+            <VerticalStackLayout Spacing="12">
+                <Label Text="{Binding Title}" Style="{StaticResource SectionTitleStyle}" SemanticProperties.HeadingLevel="Level1"/>
+                <Label Text="{Binding Message}" Style="{StaticResource BodyLabelStyle}"/>
+            </VerticalStackLayout>
+            <VerticalStackLayout Spacing="8">
+                <Button Text="{Binding AcceptText}" Style="{StaticResource PrimaryButtonStyle}" Clicked="OnAcceptClick"/>
+                <Button Text="{Binding CancelText}" Style="{StaticResource SecondaryButtonStyle}" Clicked="OnCancelClick"/>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
 </toolkit:Popup>

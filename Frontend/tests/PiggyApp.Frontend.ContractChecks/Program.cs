@@ -14,6 +14,12 @@ using PiggyApp.Frontend.Core.Constants.Threads;
 using PiggyApp.Identity.API.Client.Extensions;
 
 // Contract checks use an in-memory HTTP boundary; they never connect to a backend or mutate user data.
+if (args.Contains("--thread-invites"))
+{
+    Console.WriteLine($"{await ThreadInviteChecks.RunAsync()} thread invitation contract checks passed.");
+    return;
+}
+
 var boundary = new HttpBoundary();
 var services = new ServiceCollection();
 services.AddSingleton<ISecureStorageService, TestSession>();
@@ -99,6 +105,7 @@ using (var cancellation = new CancellationTokenSource())
 
 passed += await ExpenseChecks.RunAsync();
 passed += await AuthSettingsChecks.RunAsync();
+passed += await ThreadInviteChecks.RunAsync();
 Console.WriteLine($"{passed} contract checks passed.");
 
 sealed class HttpBoundary : HttpMessageHandler

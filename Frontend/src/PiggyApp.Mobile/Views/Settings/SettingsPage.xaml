@@ -3,61 +3,99 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:controls="clr-namespace:PiggyApp.Mobile.Controls.Settings"
              x:Class="PiggyApp.Mobile.Views.Settings.SettingsPage" Shell.NavBarIsVisible="False">
-    <Grid RowDefinitions="Auto,*" Padding="20,20,20,0" MaximumWidthRequest="600" HorizontalOptions="Fill">
-        <Grid ColumnDefinitions="48,*,48" MinimumHeightRequest="48">
-            <ImageButton Source="figma_settings_back.png" Padding="9" BackgroundColor="Transparent" Command="{Binding BackCommand}" SemanticProperties.Description="Wróć"/>
-            <Label Grid.Column="1" Text="{Binding Title}" FontSize="20" FontAttributes="Bold" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" SemanticProperties.HeadingLevel="Level1"/>
+    <Grid RowDefinitions="Auto,*" RowSpacing="16" Padding="24,16,24,0" MaximumWidthRequest="720" HorizontalOptions="Fill">
+        <Grid ColumnDefinitions="48,*,48" ColumnSpacing="8" MinimumHeightRequest="48">
+            <ImageButton Padding="12" BackgroundColor="Transparent" MinimumHeightRequest="48" MinimumWidthRequest="48" Command="{Binding BackCommand}" SemanticProperties.Description="Wróć">
+                <ImageButton.Source>
+                    <FontImageSource Glyph="‹" FontFamily="Inter" Size="28" Color="{AppThemeBinding Light={StaticResource LightTextColor}, Dark={StaticResource DarkTextColor}}"/>
+                </ImageButton.Source>
+            </ImageButton>
+            <Label Grid.Column="1" Text="{Binding Title}" Style="{StaticResource SectionTitleStyle}" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" SemanticProperties.HeadingLevel="Level1"/>
         </Grid>
         <ScrollView Grid.Row="1">
-            <VerticalStackLayout Spacing="16" Padding="0,8,0,32">
-                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"/>
-                <Label Text="{Binding LoadError}" IsVisible="{Binding HasLoadError}" TextColor="{StaticResource LightRedColor}" FontSize="12"/>
-                <VerticalStackLayout IsVisible="{Binding IsOverview}" Spacing="0">
-                    <!-- Figma adaptation: GET profiles returns Username only; no avatar URL or upload endpoint. -->
-                    <Image Source="figma_avatar.png" HeightRequest="80" WidthRequest="80" Aspect="AspectFit" HorizontalOptions="Center" SemanticProperties.Description="Domyślny awatar"/>
-                    <Label Text="{Binding Username}" FontSize="16" FontAttributes="Bold" HorizontalTextAlignment="Center" Margin="0,12,0,4"/>
-                    <Label Text="{Binding Email}" Style="{StaticResource SecondaryLabelStyle}" HorizontalTextAlignment="Center" Margin="0,0,0,20"/>
-                    <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="52" Padding="16,0">
-                        <Label Text="Tryb ciemny" FontSize="16" VerticalTextAlignment="Center"/>
-                        <Switch Grid.Column="1" IsToggled="{Binding IsDarkMode}" OnColor="{StaticResource LightAccentColor}" SemanticProperties.Description="Tryb ciemny na tym urządzeniu"/>
-                    </Grid>
-                    <BoxView HeightRequest="0.5" Color="{StaticResource LightLinesColor}"/>
-                    <controls:SettingsNavigationRow Title="Język" Command="{Binding OpenSectionCommand}" CommandParameter="language"/>
-                    <BoxView HeightRequest="0.5" Color="{StaticResource LightLinesColor}"/>
-                    <controls:SettingsNavigationRow Title="Konto" Command="{Binding OpenSectionCommand}" CommandParameter="account"/>
-                    <BoxView HeightRequest="0.5" Color="{StaticResource LightLinesColor}"/>
-                    <controls:SettingsNavigationRow Title="Profil" Command="{Binding OpenSectionCommand}" CommandParameter="profile"/>
-                    <BoxView HeightRequest="0.5" Color="{StaticResource LightLinesColor}"/>
-                    <controls:SettingsNavigationRow Title="Wyloguj się" Icon="figma_settings_logout.png" IconSize="18" Command="{Binding LogoutCommand}"/>
+            <VerticalStackLayout Spacing="24" Padding="0,0,0,32">
+                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" SemanticProperties.Description="Wczytywanie ustawień"/>
+                <Label Text="{Binding LoadError}" IsVisible="{Binding HasLoadError}" Style="{StaticResource BodyLabelStyle}" TextColor="{AppThemeBinding Light={StaticResource LightRedColor}, Dark={StaticResource DarkRedColor}}"/>
+                <VerticalStackLayout IsVisible="{Binding IsOverview}" Spacing="24">
+                    <Border Style="{StaticResource CardBorderStyle}">
+                        <VerticalStackLayout Spacing="8">
+                            <!-- Profile data does not include an avatar URL. -->
+                            <Image Source="figma_avatar.png" HeightRequest="80" WidthRequest="80" Aspect="AspectFit" HorizontalOptions="Center" SemanticProperties.Description="Domyślny awatar"/>
+                            <Label Text="{Binding Username}" Style="{StaticResource SectionTitleStyle}" HorizontalTextAlignment="Center" Margin="0,4,0,0"/>
+                            <Label Text="{Binding Email}" Style="{StaticResource SecondaryLabelStyle}" HorizontalTextAlignment="Center" LineBreakMode="CharacterWrap"/>
+                        </VerticalStackLayout>
+                    </Border>
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Preferencje i konto" Style="{StaticResource EyebrowLabelStyle}"/>
+                        <Border Style="{StaticResource CardBorderStyle}" Padding="0">
+                            <VerticalStackLayout Spacing="0">
+                                <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="64" Padding="20,8" ColumnSpacing="12">
+                                    <Label Text="Tryb ciemny" Style="{StaticResource BodyLabelStyle}" VerticalTextAlignment="Center"/>
+                                    <Switch Grid.Column="1" IsToggled="{Binding IsDarkMode}" OnColor="{AppThemeBinding Light={StaticResource LightAccentColor}, Dark={StaticResource DarkAccentColor}}" MinimumHeightRequest="48" SemanticProperties.Description="Tryb ciemny na tym urządzeniu"/>
+                                </Grid>
+                                <BoxView HeightRequest="1" Margin="20,0" Color="{AppThemeBinding Light={StaticResource LightLinesColor}, Dark={StaticResource DarkLinesColor}}"/>
+                                <controls:SettingsNavigationRow Title="Język i waluta" Command="{Binding OpenSectionCommand}" CommandParameter="language"/>
+                                <BoxView HeightRequest="1" Margin="20,0" Color="{AppThemeBinding Light={StaticResource LightLinesColor}, Dark={StaticResource DarkLinesColor}}"/>
+                                <controls:SettingsNavigationRow Title="Konto" Command="{Binding OpenSectionCommand}" CommandParameter="account"/>
+                                <BoxView HeightRequest="1" Margin="20,0" Color="{AppThemeBinding Light={StaticResource LightLinesColor}, Dark={StaticResource DarkLinesColor}}"/>
+                                <controls:SettingsNavigationRow Title="Profil" Command="{Binding OpenSectionCommand}" CommandParameter="profile"/>
+                            </VerticalStackLayout>
+                        </Border>
+                    </VerticalStackLayout>
+                    <Button Text="Wyloguj się" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding LogoutCommand}"/>
                 </VerticalStackLayout>
-                <VerticalStackLayout IsVisible="{Binding IsAccount}" Spacing="16" Padding="16">
-                    <!-- Figma account hierarchy: personal details belong to Konto, not the profile modal.
-                         GET persons exists, but no PUT/PATCH person endpoint; values remain read-only. -->
-                    <Label Text="Dane personalne" FontSize="20" FontAttributes="Bold" SemanticProperties.HeadingLevel="Level2"/>
-                    <Label Text="Imię" FontSize="12" FontAttributes="Bold"/>
-                    <Border Style="{StaticResource InputBorderStyle}" Padding="16"><Label Text="{Binding FirstName}"/></Border>
-                    <Label Text="Nazwisko" FontSize="12" FontAttributes="Bold"/>
-                    <Border Style="{StaticResource InputBorderStyle}" Padding="16"><Label Text="{Binding LastName}"/></Border>
-                    <Label Text="Data urodzenia" FontSize="12" FontAttributes="Bold"/>
-                    <Border Style="{StaticResource InputBorderStyle}" Padding="16"><Label Text="{Binding DateOfBirth}"/></Border>
-                    <Label Text="Zmiana danych personalnych nie jest obecnie dostępna." Style="{StaticResource SecondaryLabelStyle}"/>
-                    <BoxView HeightRequest="0.5" Color="{StaticResource LightLinesColor}" Margin="0,8"/>
-                    <Label Text="Adres email" FontSize="12" FontAttributes="Bold"/>
-                    <Border Style="{StaticResource InputBorderStyle}" Padding="16"><Label Text="{Binding Email}"/></Border>
-                    <Button Text="Zmień adres email" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ShowUnavailableCommand}" CommandParameter="email"/>
-                    <Label Text="Hasło" FontSize="12" FontAttributes="Bold" Margin="0,16,0,0"/>
-                    <Button Text="Zmień hasło" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ShowUnavailableCommand}" CommandParameter="password"/>
+                <VerticalStackLayout IsVisible="{Binding IsAccount}" Spacing="24">
+                    <Border Style="{StaticResource CardBorderStyle}">
+                        <VerticalStackLayout Spacing="16">
+                            <!-- Personal details are read-only because no update endpoint exists. -->
+                            <Label Text="Dane osobowe" Style="{StaticResource SectionTitleStyle}" SemanticProperties.HeadingLevel="Level2"/>
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="Imię" Style="{StaticResource FormLabelStyle}"/>
+                                <Border Style="{StaticResource InputBorderStyle}" Padding="16"><Label Text="{Binding FirstName}" Style="{StaticResource BodyLabelStyle}"/></Border>
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="Nazwisko" Style="{StaticResource FormLabelStyle}"/>
+                                <Border Style="{StaticResource InputBorderStyle}" Padding="16"><Label Text="{Binding LastName}" Style="{StaticResource BodyLabelStyle}"/></Border>
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="Data urodzenia" Style="{StaticResource FormLabelStyle}"/>
+                                <Border Style="{StaticResource InputBorderStyle}" Padding="16"><Label Text="{Binding DateOfBirth}" Style="{StaticResource BodyLabelStyle}"/></Border>
+                            </VerticalStackLayout>
+                            <Label Text="Zmiana danych osobowych nie jest obecnie dostępna." Style="{StaticResource SecondaryLabelStyle}"/>
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Style="{StaticResource CardBorderStyle}">
+                        <VerticalStackLayout Spacing="16">
+                            <Label Text="Logowanie i bezpieczeństwo" Style="{StaticResource SectionTitleStyle}" SemanticProperties.HeadingLevel="Level2"/>
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="Adres email" Style="{StaticResource FormLabelStyle}"/>
+                                <Border Style="{StaticResource InputBorderStyle}" Padding="16"><Label Text="{Binding Email}" Style="{StaticResource BodyLabelStyle}" LineBreakMode="CharacterWrap"/></Border>
+                            </VerticalStackLayout>
+                            <Button Text="Zmień adres email" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ShowUnavailableCommand}" CommandParameter="email"/>
+                            <Button Text="Zmień hasło" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ShowUnavailableCommand}" CommandParameter="password"/>
+                        </VerticalStackLayout>
+                    </Border>
                 </VerticalStackLayout>
-                <VerticalStackLayout IsVisible="{Binding IsLanguage}" Spacing="16" Padding="16">
-                    <!-- No language-list or preferences-update endpoint; show actual saved code without a fake language picker. -->
-                    <Label Text="Język konta" FontAttributes="Bold"/>
-                    <Border Style="{StaticResource InputBorderStyle}" Padding="16"><Label Text="{Binding Language}"/></Border>
-                    <Label Text="Waluta konta" FontAttributes="Bold"/>
-                    <Border Style="{StaticResource InputBorderStyle}" Padding="16"><Label Text="{Binding Currency}"/></Border>
-                    <Label Text="Aplikacja jest dostępna po polsku. Zmiana języka i waluty konta nie jest obecnie dostępna." Style="{StaticResource SecondaryLabelStyle}"/>
+                <VerticalStackLayout IsVisible="{Binding IsLanguage}" Spacing="16">
+                    <Border Style="{StaticResource CardBorderStyle}">
+                        <VerticalStackLayout Spacing="20">
+                            <Label Text="Język i waluta" Style="{StaticResource SectionTitleStyle}" SemanticProperties.HeadingLevel="Level2"/>
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="Język konta" Style="{StaticResource FormLabelStyle}"/>
+                                <Border Style="{StaticResource InputBorderStyle}" Padding="16"><Label Text="{Binding Language}" Style="{StaticResource BodyLabelStyle}"/></Border>
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="Waluta konta" Style="{StaticResource FormLabelStyle}"/>
+                                <Border Style="{StaticResource InputBorderStyle}" Padding="16"><Label Text="{Binding Currency}" Style="{StaticResource BodyLabelStyle}"/></Border>
+                            </VerticalStackLayout>
+                            <Label Text="Aplikacja jest dostępna po polsku. Zmiana języka i waluty konta nie jest obecnie dostępna." Style="{StaticResource SecondaryLabelStyle}"/>
+                        </VerticalStackLayout>
+                    </Border>
                 </VerticalStackLayout>
-                <VerticalStackLayout IsVisible="{Binding IsUnavailable}" Padding="16,48" Spacing="24">
-                    <Label Text="{Binding UnavailableMessage}" HorizontalTextAlignment="Center"/>
+                <VerticalStackLayout IsVisible="{Binding IsUnavailable}" Spacing="24">
+                    <Border Style="{StaticResource CardBorderStyle}">
+                        <Label Text="{Binding UnavailableMessage}" Style="{StaticResource BodyLabelStyle}" HorizontalTextAlignment="Center"/>
+                    </Border>
                     <Button Text="Wróć do konta" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding BackCommand}"/>
                 </VerticalStackLayout>
                 <Button Text="Odśwież dane" Style="{StaticResource LinkButtonStyle}" Command="{Binding LoadCommand}"/>

@@ -2,13 +2,14 @@
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:local="clr-namespace:PiggyApp.Mobile.Controls.Basics"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="PiggyApp.Mobile.Controls.Basics.ValidatedInput"
              x:Name="This">
-    <VerticalStackLayout Spacing="4">
+    <VerticalStackLayout Spacing="8">
         <Border
             x:Name="InputBorderStyle"
             Style="{StaticResource InputBorderStyle}"
-            Padding="0" MinimumHeightRequest="48">
+            Padding="0" MinimumHeightRequest="52">
 
             <Grid ColumnDefinitions="*,Auto">
             <local:FormEntry
@@ -21,19 +22,23 @@
                 IsPassword="{Binding IsPassword, Source={x:Reference This}}"
                 Keyboard="{Binding Keyboard, Source={x:Reference This}}"
                 SemanticProperties.Description="{Binding InputDescription, Source={x:Reference This}}"
-                FontSize="14"
+                FontSize="15"
                 Style="{StaticResource FormInputTextStyle}" />
             <ImageButton Grid.Column="1" x:Name="PasswordVisibilityButton"
-                         Source="figma_password_visibility.png" WidthRequest="44" HeightRequest="44"
+                         Source="figma_password_visibility.png" WidthRequest="48" HeightRequest="48"
                          Padding="14" BackgroundColor="Transparent" IsVisible="{Binding IsPassword, Source={x:Reference This}}"
-                         Clicked="TogglePasswordVisibility" SemanticProperties.Description="Pokaż hasło"/>
+                         Clicked="TogglePasswordVisibility" SemanticProperties.Description="Pokaż hasło">
+                <ImageButton.Behaviors>
+                    <toolkit:IconTintColorBehavior TintColor="{StaticResource IconColor}" />
+                </ImageButton.Behaviors>
+            </ImageButton>
             </Grid>
         </Border>
 
         <Label
             Text="{Binding ErrorText, Source={x:Reference This}}"
-            TextColor="Red"
-            FontSize="12"
+            TextColor="{AppThemeBinding Light={StaticResource LightRedColor}, Dark={StaticResource DarkRedColor}}"
+            FontSize="13"
             IsVisible="{Binding HasError, Source={x:Reference This}}" />
     </VerticalStackLayout>
 </ContentView>

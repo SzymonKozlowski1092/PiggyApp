@@ -2,11 +2,13 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="PiggyApp.Mobile.Views.StartupPage"
-             Title="StartupPage">
-    <VerticalStackLayout>
-        <Label 
-            Text="Ładownie..."
-            VerticalOptions="Center" 
-            HorizontalOptions="Center" />
-    </VerticalStackLayout>
+             Shell.NavBarIsVisible="False" Title="PiggyApp">
+    <Grid Padding="24">
+        <VerticalStackLayout Spacing="24" VerticalOptions="Center" HorizontalOptions="Center" MaximumWidthRequest="360">
+            <Image Source="figma_logo.png" WidthRequest="72" HeightRequest="72" Aspect="AspectFit" HorizontalOptions="Center" SemanticProperties.Description="Logo PiggyApp"/>
+            <Label Text="PiggyApp" Style="{StaticResource PageTitleStyle}" HorizontalTextAlignment="Center" SemanticProperties.HeadingLevel="Level1"/>
+            <ActivityIndicator IsRunning="True" SemanticProperties.Description="Uruchamianie aplikacji"/>
+            <Label Text="Przygotowujemy wszystko dla Ciebie…" Style="{StaticResource SecondaryLabelStyle}" HorizontalTextAlignment="Center"/>
+        </VerticalStackLayout>
+    </Grid>
 </ContentPage>

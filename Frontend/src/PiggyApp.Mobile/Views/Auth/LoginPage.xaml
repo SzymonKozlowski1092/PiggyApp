@@ -3,27 +3,36 @@
              xmlns:controls="clr-namespace:PiggyApp.Mobile.Controls.Basics"
              x:Class="PiggyApp.Mobile.Views.LoginPage" Shell.NavBarIsVisible="False" Title="Logowanie">
     <ScrollView>
-        <VerticalStackLayout Padding="24,70,24,32" Spacing="24" MaximumWidthRequest="375" HorizontalOptions="Fill">
-            <HorizontalStackLayout HorizontalOptions="Center" Spacing="12" Margin="0,0,0,42">
-                <Image Source="figma_logo.png" HeightRequest="91" WidthRequest="91" Aspect="AspectFit" SemanticProperties.Description="Logo PiggyApp"/>
-                <Label Text="PiggyApp" FontSize="32" FontAttributes="Bold" VerticalTextAlignment="Center"/>
+        <VerticalStackLayout Padding="24,32" Spacing="24" MaximumWidthRequest="520" HorizontalOptions="Fill">
+            <HorizontalStackLayout Spacing="12" Margin="0,8,0,8">
+                <Image Source="figma_logo.png" HeightRequest="48" WidthRequest="48" Aspect="AspectFit" SemanticProperties.Description="Logo PiggyApp"/>
+                <Label Text="PiggyApp" FontSize="24" FontAttributes="Bold" VerticalTextAlignment="Center"/>
             </HorizontalStackLayout>
-            <Label Text="Witaj!" Style="{StaticResource PageTitleStyle}" SemanticProperties.HeadingLevel="Level1"/>
-            <VerticalStackLayout Spacing="16">
-                <controls:ValidatedInput Text="{Binding Login}" Placeholder="Adres Email" Keyboard="Email" InputDescription="Adres email"/>
-                <controls:ValidatedInput Text="{Binding Password}" Placeholder="Hasło" IsPassword="True" InputDescription="Hasło"/>
-                <Button Text="Forgot password?" Style="{StaticResource LinkButtonStyle}" FontSize="12" HorizontalOptions="Start" Padding="0" Command="{Binding ForgotPasswordCommand}"/>
+            <VerticalStackLayout Spacing="8">
+                <Label Text="Dobrze Cię widzieć" Style="{StaticResource PageTitleStyle}" SemanticProperties.HeadingLevel="Level1"/>
+                <Label Text="Zaloguj się, by mieć wspólne wydatki pod kontrolą." Style="{StaticResource PageSubtitleStyle}"/>
             </VerticalStackLayout>
-            <Button Text="Login" Style="{StaticResource PrimaryButtonStyle}" HeightRequest="48" Command="{Binding SignInCommand}"/>
-            <ActivityIndicator IsRunning="{Binding SignInCommand.IsRunning}" IsVisible="{Binding SignInCommand.IsRunning}"/>
-            <HorizontalStackLayout HorizontalOptions="Center" Spacing="2">
-                <Label Text="Nie masz jeszcze konta?" Style="{StaticResource SecondaryLabelStyle}" VerticalTextAlignment="Center"/>
-                <Button Text="Zarejestruj się" Style="{StaticResource LinkButtonStyle}" FontSize="12" Padding="0" Command="{Binding GoToRegistrationCommand}"/>
-            </HorizontalStackLayout>
-            <BoxView HeightRequest="0.5" Color="{StaticResource LightLinesColor}"/>
-            <!-- Figma adaptation: no Google/Apple/Facebook OAuth endpoints exist.
-                 Replace social sign-in with the supported email verification recovery flow. -->
-            <Button Text="Potwierdź swój email" Style="{StaticResource LinkButtonStyle}" FontSize="12" Command="{Binding GoToEmailVerificationCommand}"/>
+            <Border Style="{StaticResource CardBorderStyle}">
+                <VerticalStackLayout Spacing="20">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Adres email" Style="{StaticResource FormLabelStyle}"/>
+                        <controls:ValidatedInput Text="{Binding Login}" Placeholder="name@email.com" Keyboard="Email" InputDescription="Adres email"/>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Hasło" Style="{StaticResource FormLabelStyle}"/>
+                        <controls:ValidatedInput Text="{Binding Password}" Placeholder="Wpisz hasło" IsPassword="True" InputDescription="Hasło"/>
+                        <Button Text="Nie pamiętasz hasła?" Style="{StaticResource LinkButtonStyle}" HorizontalOptions="End" Command="{Binding ForgotPasswordCommand}"/>
+                    </VerticalStackLayout>
+                    <Button Text="Zaloguj się" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding SignInCommand}"/>
+                    <ActivityIndicator IsRunning="{Binding SignInCommand.IsRunning}" IsVisible="{Binding SignInCommand.IsRunning}" SemanticProperties.Description="Logowanie w toku"/>
+                </VerticalStackLayout>
+            </Border>
+            <VerticalStackLayout Spacing="4">
+                <Label Text="Nie masz jeszcze konta?" Style="{StaticResource SecondaryLabelStyle}" HorizontalTextAlignment="Center"/>
+                <Button Text="Utwórz konto" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding GoToRegistrationCommand}"/>
+            </VerticalStackLayout>
+            <!-- Email verification is the supported account recovery flow. -->
+            <Button Text="Potwierdź swój email" Style="{StaticResource LinkButtonStyle}" Command="{Binding GoToEmailVerificationCommand}"/>
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

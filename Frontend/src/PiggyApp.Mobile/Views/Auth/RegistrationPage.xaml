@@ -3,29 +3,37 @@
              xmlns:validation="clr-namespace:PiggyApp.Mobile.Common.Validators" xmlns:controls="clr-namespace:PiggyApp.Mobile.Controls.Basics"
              x:Class="PiggyApp.Mobile.Views.Auth.Registration.RegistrationPage" Title="Rejestracja">
     <ScrollView>
-        <VerticalStackLayout Padding="24,48,24,32" Spacing="24" MaximumWidthRequest="375" HorizontalOptions="Fill">
+        <VerticalStackLayout Padding="24,24,24,32" Spacing="24" MaximumWidthRequest="520" HorizontalOptions="Fill">
             <VerticalStackLayout Spacing="8">
-                <Label Text="Zarejestruj się" FontSize="16" FontAttributes="Bold" SemanticProperties.HeadingLevel="Level1"/>
-                <Label Text="Stwórz konto aby rozpocząć korzystanie z aplikacji" Style="{StaticResource SecondaryLabelStyle}"/>
+                <Label Text="Zacznij z PiggyApp" Style="{StaticResource EyebrowLabelStyle}"/>
+                <Label Text="Utwórz konto" Style="{StaticResource PageTitleStyle}" SemanticProperties.HeadingLevel="Level1"/>
+                <Label Text="Wspólne wydatki, prostsze rozliczenia. Wszystko w jednym miejscu." Style="{StaticResource PageSubtitleStyle}"/>
             </VerticalStackLayout>
-            <VerticalStackLayout Spacing="8">
-                <Label Text="Email" FontSize="12" FontAttributes="Bold"/>
-                <controls:ValidatedInput Text="{Binding AccountData.Email}" Placeholder="name@email.com" Keyboard="Email" InputDescription="Adres email">
-                    <controls:ValidatedInput.Validator><validation:EmailValidator/></controls:ValidatedInput.Validator>
-                </controls:ValidatedInput>
-            </VerticalStackLayout>
-            <VerticalStackLayout Spacing="16">
-                <Label Text="Hasło" FontSize="12" FontAttributes="Bold"/>
-                <controls:ValidatedInput Text="{Binding AccountData.Password}" Placeholder="Stwórz hasło" IsPassword="True" InputDescription="Nowe hasło">
-                    <controls:ValidatedInput.Validator><validation:PasswordValidator/></controls:ValidatedInput.Validator>
-                </controls:ValidatedInput>
-                <controls:ValidatedInput Text="{Binding AccountData.ConfirmPassword}" Placeholder="Potwierdź hasło" IsPassword="True" InputDescription="Powtórz nowe hasło">
-                    <controls:ValidatedInput.Validator><validation:CompareTextValidator CompareTo="{Binding AccountData.Password}"/></controls:ValidatedInput.Validator>
-                </controls:ValidatedInput>
-            </VerticalStackLayout>
-            <Button Text="Zarejestruj się" Style="{StaticResource PrimaryButtonStyle}" HeightRequest="48" Margin="0,32,0,0" Command="{Binding RegisterCommand}"/>
-            <ActivityIndicator IsRunning="{Binding RegisterCommand.IsRunning}" IsVisible="{Binding RegisterCommand.IsRunning}"/>
-            <Button Text="Mam już konto" Style="{StaticResource LinkButtonStyle}" Command="{Binding BackToLoginCommand}"/>
+            <Border Style="{StaticResource CardBorderStyle}">
+                <VerticalStackLayout Spacing="20">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Adres email" Style="{StaticResource FormLabelStyle}"/>
+                        <controls:ValidatedInput Text="{Binding AccountData.Email}" Placeholder="name@email.com" Keyboard="Email" InputDescription="Adres email">
+                            <controls:ValidatedInput.Validator><validation:EmailValidator/></controls:ValidatedInput.Validator>
+                        </controls:ValidatedInput>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Hasło" Style="{StaticResource FormLabelStyle}"/>
+                        <controls:ValidatedInput Text="{Binding AccountData.Password}" Placeholder="Stwórz hasło" IsPassword="True" InputDescription="Nowe hasło">
+                            <controls:ValidatedInput.Validator><validation:PasswordValidator/></controls:ValidatedInput.Validator>
+                        </controls:ValidatedInput>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Powtórz hasło" Style="{StaticResource FormLabelStyle}"/>
+                        <controls:ValidatedInput Text="{Binding AccountData.ConfirmPassword}" Placeholder="Wpisz hasło ponownie" IsPassword="True" InputDescription="Powtórz nowe hasło">
+                            <controls:ValidatedInput.Validator><validation:CompareTextValidator CompareTo="{Binding AccountData.Password}"/></controls:ValidatedInput.Validator>
+                        </controls:ValidatedInput>
+                    </VerticalStackLayout>
+                    <Button Text="Utwórz konto" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding RegisterCommand}"/>
+                    <ActivityIndicator IsRunning="{Binding RegisterCommand.IsRunning}" IsVisible="{Binding RegisterCommand.IsRunning}" SemanticProperties.Description="Tworzenie konta"/>
+                </VerticalStackLayout>
+            </Border>
+            <Button Text="Mam już konto — zaloguj się" Style="{StaticResource LinkButtonStyle}" Command="{Binding BackToLoginCommand}"/>
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>
