@@ -23,6 +23,8 @@ public partial class ExpenseEditorViewModel(
     private readonly List<ExpenseMemberViewModel> _members = [];
     private ExpenseDraftItemViewModel? _selectedItem;
     private int _currencyPrecision;
+    private Guid _createdByThreadMemberId;
+    private DateTimeOffset _expenseDate;
 
     public ObservableCollection<ExpenseDraftItemViewModel> Items { get; } = [];
     public ObservableCollection<ExpensePayerViewModel> Payers { get; } = [];
@@ -63,6 +65,8 @@ public partial class ExpenseEditorViewModel(
     public async Task Initialize(ExpenseNavigationParameter parameter)
     {
         if (IsLoading) return;
+        if (IsFormReady && _parameter?.Thread.ThreadId == parameter.Thread.ThreadId &&
+            _parameter?.ExpenseId == parameter.ExpenseId) return;
         _parameter = parameter;
         IsEditing = parameter.ExpenseId.HasValue;
         PageTitle = IsEditing ? "Edytuj wydatek" : "Dodaj wydatek";
@@ -70,6 +74,12 @@ public partial class ExpenseEditorViewModel(
         CanSave = false;
         IsFormReady = false;
         ErrorMessage = string.Empty;
+        AvailabilityMessage = ExpenseName = ProductName = ProductPrice = string.Empty;
+        ProductQuantity = "1";
+        IsParticipantEditorOpen = false;
+        _selectedItem = null;
+        _createdByThreadMemberId = Guid.Empty;
+        _expenseDate = DateTimeOffset.UtcNow;
         Items.Clear();
         Payers.Clear();
         try
@@ -96,6 +106,7 @@ public partial class ExpenseEditorViewModel(
             var myMember = userId.HasValue
                 ? thread.Members.FirstOrDefault(member => member.ProfileId == userId.Value)
                 : null;
+            _createdByThreadMemberId = myMember?.Id ?? Guid.Empty;
             if (parameter.ExpenseId is Guid expenseId)
             {
                 var expenseResult = await mediator.Send(new GetExpenseQuery(thread.Id, expenseId));
@@ -152,11 +163,8 @@ public partial class ExpenseEditorViewModel(
                     return;
                 }
                 _currencyPrecision = currency.Precision;
-                // ADAPTACJA FIGMY: POST /expenses przyjmuje tylko metadane i tworzy pustych
-                // Payers/Items; PATCH wymaga, aby zalogowany użytkownik już był płatnikiem.
-                // Nie ma działającego kontraktu dodania pierwszego płatnika. Nie wysyłamy
-                // POST, który zostawiłby bezużyteczny pusty wydatek. Formularz działa lokalnie.
-                AvailabilityMessage = "Zapis nowych wydatków jest obecnie niedostępny. Możesz przygotować produkty i podział, ale zamknięcie formularza usunie te dane.";
+                CanSave = _createdByThreadMemberId != Guid.Empty;
+                AvailabilityMessage = CanSave ? string.Empty : "Tylko zalogowany uczestnik rachunku może dodać wydatek.";
             }
             OnPropertyChanged(nameof(Total));
             IsFormReady = true;
@@ -278,7 +286,7 @@ public partial class ExpenseEditorViewModel(
     [RelayCommand]
     private async Task SaveAsync()
     {
-        if (!CanSave || IsLoading || _parameter?.ExpenseId is not Guid expenseId) return;
+        if (!CanSave || IsLoading || !IsFormReady || IsParticipantEditorOpen || _parameter is null) return;
         ErrorMessage = string.Empty;
         if (string.IsNullOrWhiteSpace(ExpenseName) || ExpenseName.Trim().Length > 200)
         {
@@ -322,23 +330,32 @@ public partial class ExpenseEditorViewModel(
             return;
         }
         IsLoading = true;
+        var saved = false;
         try
         {
-            var payload = new ExpensePatchRequestDto(ExpenseName.Trim(), payers,
-                Items.Select((item, index) => new UpdateExpenseItemRequestDto(item.Name.Trim(),
-                    item.UnitCost, item.Quantity, 1, item.Participants.Select(member => member.Id).ToList(), index)).ToList());
-            var result = await mediator.Send(new UpdateExpenseCommand(_parameter.Thread.ThreadId, expenseId, payload));
+            var items = Items.Select((item, index) => new UpdateExpenseItemRequestDto(item.Name.Trim(),
+                item.UnitCost, item.Quantity, 1, item.Participants.Select(member => member.Id).ToList(), index)).ToList();
+            var result = _parameter.ExpenseId is Guid expenseId
+                ? await mediator.Send(new UpdateExpenseCommand(_parameter.Thread.ThreadId, expenseId,
+                    new ExpensePatchRequestDto(ExpenseName.Trim(), payers, items)))
+                : await mediator.Send(new CreateExpenseCommand(_parameter.Thread.ThreadId,
+                    new CreateExpenseRequestDto(ExpenseName.Trim(), CurrencyCode, _expenseDate,
+                        _createdByThreadMemberId, payers, items)));
             if (!result.IsSuccess)
             {
                 ErrorMessage = result.Error?.Message ?? "Nie udało się zapisać wydatku.";
                 return;
             }
+            saved = true;
+            CanSave = false;
             await navigationService.GoBackAsync();
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine(ex);
-            ErrorMessage = "Nie udało się zapisać wydatku. Spróbuj ponownie.";
+            ErrorMessage = saved
+                ? "Wydatek został zapisany, ale nie udało się zamknąć formularza. Wróć do listy wydatków."
+                : "Nie udało się zapisać wydatku. Spróbuj ponownie.";
         }
         finally { IsLoading = false; }
     }

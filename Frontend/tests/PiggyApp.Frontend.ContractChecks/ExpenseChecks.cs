@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using PiggyApp.Frontend.Application.Abstractions.Storage;
 using PiggyApp.Frontend.Application.Auth.Dtos.Responses;
 using PiggyApp.Frontend.Application.Extensions;
+using PiggyApp.Frontend.Contracts.Expenses.Requests;
 using PiggyApp.Frontend.Contracts.Expenses.Responses;
 using PiggyApp.Frontend.Contracts.Threads.Responses;
 using PiggyApp.Frontend.Presentation.Abstractions.Navigation;
@@ -62,9 +63,9 @@ internal static class ExpenseChecks
         newExpense.ProductQuantity = "2";
         await newExpense.AddProductCommand.ExecuteAsync(null);
         await newExpense.SaveCommand.ExecuteAsync(null);
-        Check(newExpense.IsFormReady && newExpense.Items.Count == 1 && !newExpense.CanSave &&
-              boundary.Mutations == 0 && !string.IsNullOrWhiteSpace(newExpense.AvailabilityMessage),
-            "New expense remains an explicit local draft and never creates an unusable backend record");
+        Check(newExpense.IsFormReady && newExpense.Items.Count == 1 && newExpense.CanSave &&
+              boundary.Mutations == 0 && newExpense.ErrorMessage.Contains("Suma wpłat"),
+            "New expense requires payments matching its products before sending POST");
         newExpense.IsParticipantEditorOpen = true;
         var editorBlocked = !newExpense.IsEditorSurfaceEnabled;
         newExpense.IsParticipantEditorOpen = false;
@@ -139,6 +140,11 @@ internal static class ExpenseChecks
         await signedOut.SaveCommand.ExecuteAsync(null);
         Check(!signedOut.CanSave && boundary.Mutations == 1,
             "Missing session does not match a placeholder member whose ProfileId is also null");
+        var signedOutCreate = Editor();
+        await signedOutCreate.Initialize(new(thread));
+        await signedOutCreate.SaveCommand.ExecuteAsync(null);
+        Check(!signedOutCreate.CanSave && boundary.Mutations == 1,
+            "Missing session cannot create an expense using a placeholder membership");
 
         session.UserId = boundary.UserId;
         boundary.PayerId = boundary.MyMemberId;
@@ -171,6 +177,82 @@ internal static class ExpenseChecks
                 "Settlement records the actual payer, recipient and authenticated recorder membership");
         }
 
+        var list = new ExpenseListViewModel(mediator, navigation);
+        await list.Initialize(thread);
+        Check(list.IsEmpty, "The expense list initially reflects the server response");
+        newExpense.Payers.Single(payer => payer.Id == boundary.MyMemberId).Amount = "15";
+        newExpense.Payers.Single(payer => payer.Id == boundary.OtherMemberId).Amount = "10";
+        newExpense.Items[0].UpdateParticipants(newExpense.Items[0].Participants.Take(2));
+        await newExpense.Initialize(new(thread));
+        Check(newExpense.Items.Count == 1 && newExpense.Payers[0].Amount == "15",
+            "Repeated navigation parameters preserve an unsaved new expense");
+
+        var beforeCreate = boundary.Mutations;
+        var beforeNavigation = navigation.BackCount;
+        boundary.RejectMutations = true;
+        await newExpense.SaveCommand.ExecuteAsync(null);
+        Check(boundary.Mutations == beforeCreate + 1 && boundary.CreatedExpense is null &&
+              navigation.BackCount == beforeNavigation && newExpense.CanSave &&
+              newExpense.Items.Count == 1 && !string.IsNullOrWhiteSpace(newExpense.ErrorMessage),
+            "Failed POST preserves the editor and payments without navigating away");
+        boundary.RejectMutations = false;
+        await newExpense.SaveCommand.ExecuteAsync(null);
+        Check(boundary.Mutations == beforeCreate + 2 && boundary.CreatedExpense is not null &&
+              boundary.LastMethod == HttpMethod.Post && navigation.BackCount == beforeNavigation + 1,
+            "Valid new expense sends one atomic POST and returns after success");
+        using (var payload = JsonDocument.Parse(boundary.LastBody!))
+        {
+            var root = payload.RootElement;
+            var item = root.GetProperty("Items")[0];
+            Check(root.GetProperty("CreatedByThreadMemberId").GetGuid() == boundary.MyMemberId &&
+                  root.GetProperty("OriginalCurrencyCode").GetString() == "PLN" &&
+                  root.GetProperty("ExpenseDate").GetDateTimeOffset().Offset == TimeSpan.Zero &&
+                  root.GetProperty("Name").GetString() == "Nowy wydatek" &&
+                  root.GetProperty("Payers").GetArrayLength() == 2 &&
+                  root.GetProperty("Payers")[0].GetProperty("AmountPaidOriginalCurrency").GetDecimal() == 15m &&
+                  item.GetProperty("UnitCostOriginalCurrency").GetDecimal() == 12.50m &&
+                  item.GetProperty("Quantity").GetDecimal() == 2m &&
+                  item.GetProperty("Position").GetInt32() == 0 &&
+                  item.GetProperty("SplitTypeId").GetInt32() == 1 &&
+                  item.GetProperty("AllocationThreadMemberIds").GetArrayLength() == 2,
+                "POST includes authenticated creator, UTC date, currency, decimal amounts, payers and allocations");
+        }
+        await newExpense.SaveCommand.ExecuteAsync(null);
+        Check(boundary.Mutations == beforeCreate + 2,
+            "A completed save cannot create a duplicate expense");
+        await list.RefreshAsync();
+        var createdId = boundary.CreatedExpense!.Id;
+        Check(list.Expenses.Single().Id == createdId && list.Expenses[0].Name == "Nowy wydatek" &&
+              list.Expenses[0].Total == ExpenseAmount.Format(25m, "PLN"),
+            "Refreshing the list displays the newly persisted expense and its real total");
+
+        var createdParameter = new ExpenseNavigationParameter(thread, createdId);
+        await detail.Initialize(createdParameter);
+        var editCreated = Editor();
+        await editCreated.Initialize(createdParameter);
+        Check(detail.CanEdit && editCreated.CanSave && editCreated.Items.Count == 1 &&
+              editCreated.Items[0].Participants.Count == 2 &&
+              editCreated.Payers.Single(payer => payer.Id == boundary.MyMemberId).Amount == "15",
+            "A newly created expense reloads with editable payments and allocation membership");
+        editCreated.ExpenseName = "Poprawiony wydatek";
+        editCreated.Items[0].PriceText = "20";
+        editCreated.Payers.Single(payer => payer.Id == boundary.MyMemberId).Amount = "30";
+        boundary.RejectMutations = true;
+        var beforeEditNavigation = navigation.BackCount;
+        await editCreated.SaveCommand.ExecuteAsync(null);
+        Check(navigation.BackCount == beforeEditNavigation && editCreated.CanSave &&
+              boundary.CreatedExpense.Name == "Nowy wydatek" && !string.IsNullOrWhiteSpace(editCreated.ErrorMessage),
+            "Failed PATCH leaves persisted values intact and preserves the edited draft for retry");
+        boundary.RejectMutations = false;
+        await editCreated.SaveCommand.ExecuteAsync(null);
+        Check(boundary.LastMethod == HttpMethod.Patch && navigation.BackCount == beforeEditNavigation + 1,
+            "Saving a newly created expense uses PATCH against its persisted ID");
+        await detail.RefreshAsync();
+        await list.RefreshAsync();
+        Check(detail.ExpenseName == "Poprawiony wydatek" && detail.Total == ExpenseAmount.Format(40m, "PLN") &&
+              detail.CanEdit && list.Expenses.Single().Name == detail.ExpenseName && list.Expenses[0].Total == detail.Total,
+            "Detail and list refreshes reflect the persisted edit after returning from the editor");
+
         return passed;
     }
 
@@ -189,6 +271,9 @@ internal static class ExpenseChecks
         public int ExpenseReads { get; private set; }
         public int Mutations { get; private set; }
         public string? LastBody { get; private set; }
+        public HttpMethod? LastMethod { get; private set; }
+        public bool RejectMutations { get; set; }
+        public ExpenseDetailsResponseDto? CreatedExpense { get; private set; }
 
         public ExpenseBoundary() => PayerId = MyMemberId;
 
@@ -200,7 +285,13 @@ internal static class ExpenseChecks
             if (request.Method != HttpMethod.Get)
             {
                 Mutations++;
+                LastMethod = request.Method;
                 LastBody = await request.Content!.ReadAsStringAsync(ct);
+                if (RejectMutations)
+                    return new HttpResponseMessage(HttpStatusCode.BadRequest)
+                    {
+                        Content = new StringContent("{\"status\":400,\"detail\":\"Expense rejected\"}", Encoding.UTF8, "application/json")
+                    };
             }
             if (path.EndsWith("/currencies"))
                 response = new[] { new { Id = 1, Code = "PLN", Name = "Polski złoty", Symbol = "zł", Precision = 2 } };
@@ -216,6 +307,46 @@ internal static class ExpenseChecks
                         new(OtherMemberId, "Druga osoba", Guid.NewGuid(), new(2, "Member"), ThreadId),
                         new(PlaceholderMemberId, "Kontakt bez konta", null, new(2, "Member"), ThreadId)
                     ]);
+            else if (path == $"/api/threads/{ThreadId}/expenses")
+            {
+                if (request.Method == HttpMethod.Post)
+                {
+                    var payload = JsonSerializer.Deserialize<CreateExpenseRequestDto>(LastBody!)!;
+                    var id = Guid.NewGuid();
+                    var items = MapItems(id, payload.Items ?? []);
+                    var total = items.Sum(item => item.LineTotalOriginalCurrency);
+                    CreatedExpense = new(id, payload.CreatedByThreadMemberId, ThreadId, payload.Name,
+                        payload.OriginalCurrencyCode, "PLN", total, total, payload.ExpenseDate, DateTimeOffset.UtcNow,
+                        items, (payload.Payers ?? []).Select(payer => new ExpensePayerResponseDto(id,
+                            payer.ThreadMemberId, payer.AmountPaidOriginalCurrency, payer.AmountPaidOriginalCurrency)).ToList());
+                    response = CreatedExpense;
+                }
+                else if (request.Method == HttpMethod.Get)
+                    response = CreatedExpense is null ? Array.Empty<ExpensePreviewResponseDto>() :
+                        new[] { new ExpensePreviewResponseDto(CreatedExpense.Id, ThreadId, CreatedExpense.Name,
+                            CreatedExpense.OriginalCurrencyCode, 1m, CreatedExpense.TotalOriginalCurrency,
+                            CreatedExpense.TotalThreadCurrency, CreatedExpense.ExpenseDate, CreatedExpense.UpdatedAt, CreatedExpense.UpdatedAt) };
+                else throw new InvalidOperationException($"Unexpected expense method: {request.Method}");
+            }
+            else if (CreatedExpense is not null && path == $"/api/threads/{ThreadId}/expenses/{CreatedExpense.Id}")
+            {
+                if (request.Method == HttpMethod.Patch)
+                {
+                    var payload = JsonSerializer.Deserialize<ExpensePatchRequestDto>(LastBody!)!;
+                    var items = payload.Items is null ? CreatedExpense.Items : MapItems(CreatedExpense.Id, payload.Items);
+                    var payers = payload.Payers?.Select(payer => new ExpensePayerResponseDto(CreatedExpense.Id,
+                        payer.ThreadMemberId, payer.AmountPaidOriginalCurrency, payer.AmountPaidOriginalCurrency)).ToList();
+                    CreatedExpense = CreatedExpense with
+                    {
+                        Name = payload.Name ?? CreatedExpense.Name, Items = items, Payers = payers ?? CreatedExpense.Payers,
+                        TotalOriginalCurrency = items.Sum(item => item.LineTotalOriginalCurrency),
+                        TotalThreadCurrency = items.Sum(item => item.LineTotalThreadCurrency), UpdatedAt = DateTimeOffset.UtcNow
+                    };
+                }
+                else if (request.Method == HttpMethod.Get) ExpenseReads++;
+                else throw new InvalidOperationException($"Unexpected expense method: {request.Method}");
+                response = CreatedExpense;
+            }
             else if (path == $"/api/threads/{ThreadId}/expenses/{ExpenseId}")
             {
                 if (request.Method == HttpMethod.Get)
@@ -243,6 +374,17 @@ internal static class ExpenseChecks
                 Content = new StringContent(JsonSerializer.Serialize(response), Encoding.UTF8, "application/json")
             };
         }
+
+        private static List<ExpenseItemResponseDto> MapItems(Guid expenseId, List<UpdateExpenseItemRequestDto> items)
+            => items.Select(item =>
+            {
+                var itemId = Guid.NewGuid();
+                var total = decimal.Round(item.UnitCostOriginalCurrency * item.Quantity, 2, MidpointRounding.ToEven);
+                var share = total / item.AllocationThreadMemberIds.Count;
+                return new ExpenseItemResponseDto(itemId, expenseId, item.Position, item.Name, item.UnitCostOriginalCurrency,
+                    item.Quantity, total, total, new(item.SplitTypeId, "Equal"), item.AllocationThreadMemberIds.Select(memberId =>
+                        new ExpenseItemAllocationResponseDto(itemId, memberId, share, share)).ToList());
+            }).ToList();
     }
 
     private sealed class ExpenseSession : ISecureStorageService

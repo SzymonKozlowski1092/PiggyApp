@@ -17,6 +17,9 @@ internal sealed class ExpensesApiClient(HttpClient httpClient) : BaseApiClient(h
     public Task<ApiResult<ExpenseDetailsResponseDto>> UpdateAsync(Guid threadId, Guid expenseId, ExpensePatchRequestDto request, CancellationToken ct = default)
         => SendAsync<ExpenseDetailsResponseDto, ExpensePatchRequestDto>(HttpMethod.Patch, $"threads/{threadId}/expenses/{expenseId}", request, ct);
 
+    public Task<ApiResult<ExpenseDetailsResponseDto>> CreateAsync(Guid threadId, CreateExpenseRequestDto request, CancellationToken ct = default)
+        => SendAsync<ExpenseDetailsResponseDto, CreateExpenseRequestDto>(HttpMethod.Post, $"threads/{threadId}/expenses", request, ct);
+
     public Task<ApiResult<ThreadBalancesResponseDto>> GetBalancesAsync(Guid threadId, CancellationToken ct = default)
         => SendAsync<ThreadBalancesResponseDto>(HttpMethod.Get, $"threads/{threadId}/balances", queryParams: null, ct: ct);
 
@@ -26,4 +29,3 @@ internal sealed class ExpensesApiClient(HttpClient httpClient) : BaseApiClient(h
     public Task<ApiResult<SettlementResponseDto>> CreateSettlementAsync(Guid threadId, CreateSettlementRequestDto request, CancellationToken ct = default)
         => SendAsync<SettlementResponseDto, CreateSettlementRequestDto>(HttpMethod.Post, $"threads/{threadId}/settlements", request, ct);
 }
-

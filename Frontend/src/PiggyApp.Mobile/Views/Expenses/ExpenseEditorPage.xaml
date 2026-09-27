@@ -98,7 +98,7 @@
                         </BindableLayout.ItemTemplate>
                     </VerticalStackLayout>
                     <!-- API wymaga osobnych płatników. Makietę uzupełniono o faktycznie zapłacone kwoty. -->
-                    <VerticalStackLayout Spacing="8" IsVisible="{Binding IsEditing}">
+                    <VerticalStackLayout Spacing="8" IsVisible="{Binding IsFormReady}">
                         <Label Text="Zapłacili" FontAttributes="Bold" SemanticProperties.HeadingLevel="Level2"/>
                         <Label Text="Suma wpłat musi być równa sumie produktów." Style="{StaticResource SecondaryLabelStyle}"/>
                         <VerticalStackLayout BindableLayout.ItemsSource="{Binding Payers}" Spacing="8">
