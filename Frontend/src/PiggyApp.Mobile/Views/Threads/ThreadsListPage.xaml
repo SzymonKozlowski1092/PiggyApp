@@ -68,7 +68,7 @@
                 </RefreshView>
                 <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}" VerticalOptions="Start"
                                    Color="{AppThemeBinding Light={StaticResource LightAccentColor}, Dark={StaticResource DarkAccentColor}}" InputTransparent="True" />
-                <Button x:Name="NewThreadButton" Grid.Row="1" Text="＋ Dodaj" Command="{Binding NewThreadCommand}"
+                <Button x:Name="NewThreadButton" Grid.Row="1" Text="+ Dodaj" Command="{Binding NewThreadCommand}"
                         Style="{StaticResource PrimaryButtonStyle}" SemanticProperties.Description="Dodaj rachunek lub kontakt" />
             </Grid>
         </Grid>

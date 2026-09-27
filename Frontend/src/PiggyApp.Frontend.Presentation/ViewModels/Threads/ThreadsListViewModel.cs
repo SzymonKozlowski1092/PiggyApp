@@ -21,6 +21,7 @@ namespace PiggyApp.Frontend.Presentation.ViewModels.Threads
         ISecureStorageService secureStorage) : ObservableObject
     {
         private const int PageSize = 20;
+        private const double GroupListItemSpacing = 8;
 
         private readonly SemaphoreSlim _loadLock = new(1, 1);
         private CancellationTokenSource? _loadCancellation;
@@ -34,7 +35,7 @@ namespace PiggyApp.Frontend.Presentation.ViewModels.Threads
         public partial string PageTitle { get; set; } = string.Empty;
 
         [ObservableProperty]
-        public partial double ListItemSpacing { get; set; } = 24;
+        public partial double ListItemSpacing { get; set; } = GroupListItemSpacing;
 
         [ObservableProperty]
         public partial string SearchPlaceholder { get; set; } = string.Empty;
@@ -276,7 +277,7 @@ namespace PiggyApp.Frontend.Presentation.ViewModels.Threads
 
         private void UpdatePresentationText()
         {
-            ListItemSpacing = _threadType == ThreadTypeFilter.Contact ? 0 : 24;
+            ListItemSpacing = _threadType == ThreadTypeFilter.Contact ? 0 : GroupListItemSpacing;
             if (_threadType == ThreadTypeFilter.Group)
             {
                 PageTitle = "Rachunki";
