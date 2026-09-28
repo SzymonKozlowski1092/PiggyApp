@@ -15,8 +15,41 @@ namespace PiggyApp.Mobile.Common.Services.Storage
         private const string DeviceIdKey = "auth_device_id";
         private const string UserIdKey = "auth_user_id";
         private const string UserIdClaimKey = "sub";
+        private static readonly SemaphoreSlim AuthSessionGate = new(1, 1);
 
         public async Task SaveAuthSessionAsync(AuthResponse authResponse)
+        {
+            await AuthSessionGate.WaitAsync();
+            try { await SaveAuthSessionCoreAsync(authResponse); }
+            finally { AuthSessionGate.Release(); }
+        }
+
+        public async Task<AuthSessionSnapshot> GetAuthSessionSnapshotAsync()
+        {
+            await AuthSessionGate.WaitAsync();
+            try { return await GetAuthSessionSnapshotCoreAsync(); }
+            finally { AuthSessionGate.Release(); }
+        }
+
+        public async Task<bool> TrySaveRefreshedSessionAsync(AuthSessionSnapshot expected, AuthResponse refreshed)
+        {
+            await AuthSessionGate.WaitAsync();
+            try
+            {
+                // Login, logout and refresh share this gate. A delayed refresh
+                // cannot overwrite a session that was replaced or cleared.
+                if (await GetAuthSessionSnapshotCoreAsync() != expected) return false;
+                await SaveAuthSessionCoreAsync(refreshed);
+                return true;
+            }
+            finally { AuthSessionGate.Release(); }
+        }
+
+        private async Task<AuthSessionSnapshot> GetAuthSessionSnapshotCoreAsync()
+            => new(await GetAccessTokenAsync(), await GetRefreshTokenAsync(),
+                await GetSessionIdAsync(), await GetUserIdAsync());
+
+        private static async Task SaveAuthSessionCoreAsync(AuthResponse authResponse)
         {
             await SecureStorage.Default.SetAsync(AccessTokenKey, authResponse.AccessToken);
             await SecureStorage.Default.SetAsync(RefreshTokenKey, authResponse.RefreshToken);
@@ -27,6 +60,8 @@ namespace PiggyApp.Mobile.Common.Services.Storage
             var userId = TryGetUserIdFromAccessToken(authResponse.AccessToken);
             if (userId.HasValue)
                 await SecureStorage.Default.SetAsync(UserIdKey, userId.Value.ToString());
+            else
+                SecureStorage.Default.Remove(UserIdKey);
         }
 
         public async Task<Guid> GetOrCreateDeviceId()
@@ -97,7 +132,14 @@ namespace PiggyApp.Mobile.Common.Services.Storage
                 : null;
         }
 
-        public Task ClearAuthSessionAsync()
+        public async Task ClearAuthSessionAsync()
+        {
+            await AuthSessionGate.WaitAsync();
+            try { ClearAuthSessionCore(); }
+            finally { AuthSessionGate.Release(); }
+        }
+
+        private static void ClearAuthSessionCore()
         {
             SecureStorage.Default.Remove(AccessTokenKey);
             SecureStorage.Default.Remove(RefreshTokenKey);
@@ -105,8 +147,6 @@ namespace PiggyApp.Mobile.Common.Services.Storage
             SecureStorage.Default.Remove(RefreshTokenExpiresAtKey);
             SecureStorage.Default.Remove(SessionIdKey);
             SecureStorage.Default.Remove(UserIdKey);
-
-            return Task.CompletedTask;
         }
 
         private static Guid? TryGetUserIdFromAccessToken(string? accessToken)

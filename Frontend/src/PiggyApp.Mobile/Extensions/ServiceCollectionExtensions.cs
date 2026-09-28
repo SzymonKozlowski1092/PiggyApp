@@ -54,6 +54,7 @@ namespace PiggyApp.Mobile.Extensions
             services.AddTransient<ExpenseDetailPage>();
             services.AddTransient<ExpenseEditorPage>();
             services.AddTransient<SettlementPage>();
+            services.AddTransient<GroupSettlementPlanPage>();
             services.AddTransient<StartupPage>();
             services.AddTransient<RegistrationPage>();
             //services.AddTransient<RegistrationSecondStepPage>();

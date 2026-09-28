@@ -23,6 +23,7 @@
                         <Label Text="{Binding CurrencyCode, StringFormat='Waluta: {0}'}" Style="{StaticResource SecondaryLabelStyle}"/>
                     </VerticalStackLayout>
                 </Border>
+                <Button Text="Edytuj wydatek" IsVisible="{Binding CanEdit}" Command="{Binding EditCommand}" Style="{StaticResource PrimaryButtonStyle}"/>
                 <VerticalStackLayout Spacing="12">
                     <Label Text="Produkty" Style="{StaticResource SectionTitleStyle}" SemanticProperties.HeadingLevel="Level2"/>
                     <Label Text="Ten wydatek nie ma jeszcze produktów." IsVisible="{Binding IsEmpty}" Style="{StaticResource SecondaryLabelStyle}"/>
@@ -64,7 +65,6 @@
                         <Label Text="{Binding PayersText}" Style="{StaticResource BodyLabelStyle}"/>
                     </VerticalStackLayout>
                 </Border>
-                <Button Text="Edytuj wydatek" IsVisible="{Binding CanEdit}" Command="{Binding EditCommand}" Style="{StaticResource PrimaryButtonStyle}"/>
             </VerticalStackLayout>
             <Button Text="Zamknij" Command="{Binding CloseCommand}" Style="{StaticResource SecondaryButtonStyle}"/>
         </VerticalStackLayout>

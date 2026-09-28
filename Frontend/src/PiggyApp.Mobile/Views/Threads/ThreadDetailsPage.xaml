@@ -101,6 +101,9 @@
                             </ScrollView>
                         </VerticalStackLayout>
                     </Border>
+                    <Button Text="Plan moich przelewów" Command="{Binding OpenSettlementPlanCommand}"
+                            IsVisible="{Binding IsGroup}" IsEnabled="{Binding CanOpenSettlementPlan}"
+                            Style="{StaticResource PrimaryButtonStyle}" />
                     <Border Style="{StaticResource CardBorderStyle}">
                         <VerticalStackLayout Spacing="16">
                             <Label Text="{Binding ExpensesHeading}" Style="{StaticResource SectionTitleStyle}" />

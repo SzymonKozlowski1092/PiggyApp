@@ -73,17 +73,24 @@ internal static class ExpenseChecks
             "Participant modal disables the underlying editor until the modal closes");
 
         boundary.PayerId = boundary.OtherMemberId;
+        boundary.CreatorId = boundary.OtherMemberId;
         var forbidden = Editor();
         await forbidden.Initialize(new(thread, boundary.ExpenseId));
         await forbidden.SaveCommand.ExecuteAsync(null);
         Check(!forbidden.CanSave && boundary.Mutations == 0,
-            "Non-payer cannot rewrite an expense through the edit viewmodel");
+            "A member who neither created nor paid an expense cannot rewrite it");
+        var forbiddenDetail = new ExpenseDetailViewModel(mediator, session, navigation);
+        await forbiddenDetail.Initialize(new(thread, boundary.ExpenseId));
+        var beforeForbiddenNavigation = navigation.ForwardCount;
+        await forbiddenDetail.EditCommand.ExecuteAsync(null);
+        Check(forbiddenDetail.HasLoaded && !forbiddenDetail.CanEdit && navigation.ForwardCount == beforeForbiddenNavigation,
+            "Expense details do not navigate an unrelated member to the editor");
 
         boundary.PayerId = boundary.MyMemberId;
         var editable = Editor();
         await editable.Initialize(new(thread, boundary.ExpenseId));
         Check(editable.CanSave && editable.Items.Count == 1 && editable.Payers.Count == 3,
-            "Existing payer can edit a fully represented equal-split expense");
+            "An existing payer can edit another member's fully represented equal-split expense");
         editable.Items[0].PriceText = "20";
         await editable.SaveCommand.ExecuteAsync(null);
         Check(boundary.Mutations == 0 && editable.ErrorMessage.Contains("Suma wpłat"),
@@ -118,28 +125,50 @@ internal static class ExpenseChecks
                 "Viewmodel PATCH preserves member identities, equal allocations and ordered item replacement");
         }
 
+        boundary.CreatorId = boundary.MyMemberId;
+        boundary.PayerId = boundary.OtherMemberId;
         boundary.SplitType = 3;
         var unsupported = Editor();
         await unsupported.Initialize(new(thread, boundary.ExpenseId));
         await unsupported.SaveCommand.ExecuteAsync(null);
         Check(!unsupported.CanSave && boundary.Mutations == 1,
-            "Unsupported historic split is never silently converted to equal splitting");
+            "Expense authors cannot silently convert an unsupported historic split to equal splitting");
         boundary.SplitType = 1;
         boundary.HasUnknownAllocation = true;
         var historical = Editor();
         await historical.Initialize(new(thread, boundary.ExpenseId));
         await historical.SaveCommand.ExecuteAsync(null);
         Check(!historical.CanSave && boundary.Mutations == 1,
-            "Missing historic membership blocks destructive loss of its existing allocations");
+            "Missing historic membership blocks an author's destructive loss of existing allocations");
         boundary.HasUnknownAllocation = false;
 
         session.UserId = null;
         boundary.PayerId = boundary.PlaceholderMemberId;
+        boundary.CreatorId = boundary.PlaceholderMemberId;
         var signedOut = Editor();
         await signedOut.Initialize(new(thread, boundary.ExpenseId));
         await signedOut.SaveCommand.ExecuteAsync(null);
         Check(!signedOut.CanSave && boundary.Mutations == 1,
-            "Missing session does not match a placeholder member whose ProfileId is also null");
+            "Missing session cannot match a placeholder expense author or payer with a null ProfileId");
+        var signedOutDetail = new ExpenseDetailViewModel(mediator, session, navigation);
+        await signedOutDetail.Initialize(new(thread, boundary.ExpenseId));
+        beforeForbiddenNavigation = navigation.ForwardCount;
+        await signedOutDetail.EditCommand.ExecuteAsync(null);
+        Check(!signedOutDetail.CanEdit && navigation.ForwardCount == beforeForbiddenNavigation,
+            "Signed-out expense details do not expose editing through a placeholder author");
+        session.UserId = Guid.Empty;
+        boundary.PlaceholderProfileId = Guid.Empty;
+        var emptySessionEditor = Editor();
+        await emptySessionEditor.Initialize(new(thread, boundary.ExpenseId));
+        await emptySessionEditor.SaveCommand.ExecuteAsync(null);
+        var emptySessionDetail = new ExpenseDetailViewModel(mediator, session, navigation);
+        await emptySessionDetail.Initialize(new(thread, boundary.ExpenseId));
+        await emptySessionDetail.EditCommand.ExecuteAsync(null);
+        Check(!emptySessionEditor.CanSave && !emptySessionDetail.CanEdit &&
+              boundary.Mutations == 1 && navigation.ForwardCount == beforeForbiddenNavigation,
+            "An empty session ID cannot authorize editing through an empty-profile author or payer");
+        session.UserId = null;
+        boundary.PlaceholderProfileId = null;
         var signedOutCreate = Editor();
         await signedOutCreate.Initialize(new(thread));
         await signedOutCreate.SaveCommand.ExecuteAsync(null);
@@ -148,6 +177,7 @@ internal static class ExpenseChecks
 
         session.UserId = boundary.UserId;
         boundary.PayerId = boundary.MyMemberId;
+        boundary.CreatorId = boundary.OtherMemberId;
         var detail = new ExpenseDetailViewModel(mediator, session, navigation);
         await detail.Initialize(new(thread, boundary.ExpenseId));
         var detailReadCount = boundary.ExpenseReads;
@@ -161,7 +191,7 @@ internal static class ExpenseChecks
             "Failed detail refresh clears stale financial data and edit authorization");
         boundary.DenyExpenseReads = false;
         var settlement = new SettlementViewModel(mediator, session, navigation, popups);
-        await settlement.Initialize(thread);
+        await settlement.Initialize(new(thread));
         settlement.Amount = "10";
         settlement.ToMember = settlement.FromMember;
         await settlement.SaveCommand.ExecuteAsync(null);
@@ -253,6 +283,110 @@ internal static class ExpenseChecks
               detail.CanEdit && list.Expenses.Single().Name == detail.ExpenseName && list.Expenses[0].Total == detail.Total,
             "Detail and list refreshes reflect the persisted edit after returning from the editor");
 
+        var removeOwnPayment = Editor();
+        await removeOwnPayment.Initialize(createdParameter);
+        removeOwnPayment.Payers.Single(payer => payer.Id == boundary.MyMemberId).Amount = "0";
+        removeOwnPayment.Payers.Single(payer => payer.Id == boundary.OtherMemberId).Amount = "40";
+        var beforeAuthorSave = boundary.Mutations;
+        await removeOwnPayment.SaveCommand.ExecuteAsync(null);
+        Check(boundary.Mutations == beforeAuthorSave + 1 &&
+              boundary.CreatedExpense.CreatedByThreadMemberId == boundary.MyMemberId &&
+              boundary.CreatedExpense.Payers.All(payer => payer.ThreadMemberId != boundary.MyMemberId),
+            "An author can assign the full payment to another member without changing expense authorship");
+
+        await list.RefreshAsync();
+        await list.OpenCommand.ExecuteAsync(list.Expenses.Single());
+        Check(navigation.LastViewModel == typeof(ExpenseDetailViewModel) &&
+              navigation.LastParameter is ExpenseNavigationParameter listParameter && listParameter == createdParameter,
+            "An expense list row opens the persisted expense details with its group and expense identity");
+        await detail.RefreshAsync();
+        var authorOnlyEditor = Editor();
+        await authorOnlyEditor.Initialize(createdParameter);
+        Check(detail.CanEdit && authorOnlyEditor.CanSave &&
+              authorOnlyEditor.Payers.Single(payer => payer.Id == boundary.OtherMemberId).Amount == "40",
+            "An expense author retains detail and editor permissions after removing their own payment");
+        await detail.EditCommand.ExecuteAsync(null);
+        Check(navigation.LastViewModel == typeof(ExpenseEditorViewModel) &&
+              navigation.LastParameter is ExpenseNavigationParameter editParameter && editParameter == createdParameter,
+            "A nonpaying author can navigate from expense details to the editor");
+
+        authorOnlyEditor.ExpenseName = "Poprawione przez autora";
+        beforeAuthorSave = boundary.Mutations;
+        var beforeAuthorBack = navigation.BackCount;
+        await authorOnlyEditor.SaveCommand.ExecuteAsync(null);
+        Check(boundary.Mutations == beforeAuthorSave + 1 && boundary.LastMethod == HttpMethod.Patch &&
+              boundary.CreatedExpense.Name == "Poprawione przez autora" &&
+              boundary.CreatedExpense.Payers.All(payer => payer.ThreadMemberId != boundary.MyMemberId) &&
+              navigation.BackCount == beforeAuthorBack + 1,
+            "A nonpaying author can persist an edit and return after a successful PATCH");
+
+        var outgoingPrefill = new SettlementPrefill(boundary.MyMemberId, boundary.OtherMemberId, 12.3456m, "PLN");
+        var outgoingSettlement = new SettlementViewModel(mediator, session, navigation, popups);
+        var beforeOpening = boundary.Mutations;
+        await outgoingSettlement.Initialize(new(thread, outgoingPrefill));
+        Check(outgoingSettlement.CanSave && outgoingSettlement.FromMember?.Id == outgoingPrefill.FromThreadMemberId &&
+              outgoingSettlement.ToMember?.Id == outgoingPrefill.ToThreadMemberId && outgoingSettlement.CurrencyCode == "PLN" &&
+              ExpenseAmount.TryParse(outgoingSettlement.Amount, out var prefilledAmount) && prefilledAmount == outgoingPrefill.Amount &&
+              boundary.Mutations == beforeOpening,
+            "Opening an outgoing suggestion prefills both memberships and the exact decimal amount without writing");
+        popups.ConfirmResult = false;
+        var confirmations = popups.ConfirmCount;
+        var beforeSettlementNavigation = navigation.BackCount;
+        await outgoingSettlement.SaveCommand.ExecuteAsync(null);
+        Check(popups.ConfirmCount == confirmations + 1 && boundary.Mutations == beforeOpening &&
+              navigation.BackCount == beforeSettlementNavigation && outgoingSettlement.CanSave,
+            "Declining confirmation for a prefilled settlement does not write or leave the form");
+        popups.ConfirmResult = true;
+        await outgoingSettlement.SaveCommand.ExecuteAsync(null);
+        using (var payload = JsonDocument.Parse(boundary.LastBody!))
+        {
+            Check(boundary.Mutations == beforeOpening + 1 &&
+                  payload.RootElement.GetProperty("FromThreadMemberId").GetGuid() == boundary.MyMemberId &&
+                  payload.RootElement.GetProperty("ToThreadMemberId").GetGuid() == boundary.OtherMemberId &&
+                  payload.RootElement.GetProperty("RecordedByThreadMemberId").GetGuid() == boundary.MyMemberId &&
+                  payload.RootElement.GetProperty("Amount").GetDecimal() == 12.3456m,
+                "Confirmed outgoing suggestions save the original direction, exact amount and authenticated recorder");
+        }
+
+        var incomingSettlement = new SettlementViewModel(mediator, session, navigation, popups);
+        var incomingPrefill = new SettlementPrefill(boundary.OtherMemberId, boundary.MyMemberId, 7.89m, "PLN");
+        beforeOpening = boundary.Mutations;
+        await incomingSettlement.Initialize(new(thread, incomingPrefill));
+        Check(incomingSettlement.CanSave && incomingSettlement.FromMember?.Id == boundary.OtherMemberId &&
+              incomingSettlement.ToMember?.Id == boundary.MyMemberId && boundary.Mutations == beforeOpening,
+            "An incoming suggestion keeps the other member as payer and the logged-in user as recipient");
+        await incomingSettlement.SaveCommand.ExecuteAsync(null);
+        using (var payload = JsonDocument.Parse(boundary.LastBody!))
+        {
+            Check(boundary.Mutations == beforeOpening + 1 &&
+                  payload.RootElement.GetProperty("FromThreadMemberId").GetGuid() == boundary.OtherMemberId &&
+                  payload.RootElement.GetProperty("ToThreadMemberId").GetGuid() == boundary.MyMemberId &&
+                  payload.RootElement.GetProperty("RecordedByThreadMemberId").GetGuid() == boundary.MyMemberId &&
+                  payload.RootElement.GetProperty("Amount").GetDecimal() == incomingPrefill.Amount,
+                "The recipient can confirm receipt while recording themselves without reversing the payment direction");
+        }
+
+        beforeOpening = boundary.Mutations;
+        confirmations = popups.ConfirmCount;
+        foreach (var invalid in new[]
+                 {
+                     outgoingPrefill with { FromThreadMemberId = Guid.NewGuid() },
+                     outgoingPrefill with { ToThreadMemberId = Guid.NewGuid() },
+                     outgoingPrefill with { CurrencyCode = "EUR" }
+                 })
+        {
+            await incomingSettlement.Initialize(new(thread, invalid));
+            await incomingSettlement.SaveCommand.ExecuteAsync(null);
+            if (incomingSettlement.CanSave || string.IsNullOrWhiteSpace(incomingSettlement.ErrorMessage) ||
+                boundary.Mutations != beforeOpening || popups.ConfirmCount != confirmations)
+                throw new InvalidOperationException("Missing suggested participants or a changed currency must disable saving without confirmation or writes.");
+        }
+        Check(true, "Missing suggested members or mismatched currency disable save instead of substituting a manual payment");
+        await incomingSettlement.Initialize(new(thread));
+        Check(incomingSettlement.CanSave && incomingSettlement.FromMember?.Id == boundary.MyMemberId &&
+              incomingSettlement.ToMember?.Id == boundary.OtherMemberId && string.IsNullOrEmpty(incomingSettlement.Amount),
+            "Manual settlement initialization clears an old prefill and preserves the existing default payer and recipient");
+
         return passed;
     }
 
@@ -264,7 +398,9 @@ internal static class ExpenseChecks
         public Guid MyMemberId { get; } = Guid.NewGuid();
         public Guid OtherMemberId { get; } = Guid.NewGuid();
         public Guid PlaceholderMemberId { get; } = Guid.NewGuid();
+        public Guid? PlaceholderProfileId { get; set; }
         public Guid PayerId { get; set; }
+        public Guid CreatorId { get; set; }
         public int SplitType { get; set; } = 1;
         public bool HasUnknownAllocation { get; set; }
         public bool DenyExpenseReads { get; set; }
@@ -275,7 +411,7 @@ internal static class ExpenseChecks
         public bool RejectMutations { get; set; }
         public ExpenseDetailsResponseDto? CreatedExpense { get; private set; }
 
-        public ExpenseBoundary() => PayerId = MyMemberId;
+        public ExpenseBoundary() => (PayerId, CreatorId) = (MyMemberId, MyMemberId);
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
@@ -298,14 +434,18 @@ internal static class ExpenseChecks
             else if (path.EndsWith("/settlements") && request.Method == HttpMethod.Get)
                 response = Array.Empty<SettlementResponseDto>();
             else if (path.EndsWith("/settlements"))
-                response = new SettlementResponseDto(Guid.NewGuid(), ThreadId, "PLN", MyMemberId, OtherMemberId, MyMemberId, 10m, DateTimeOffset.UtcNow);
+            {
+                var payload = JsonSerializer.Deserialize<CreateSettlementRequestDto>(LastBody!)!;
+                response = new SettlementResponseDto(Guid.NewGuid(), ThreadId, "PLN", payload.FromThreadMemberId,
+                    payload.ToThreadMemberId, payload.RecordedByThreadMemberId, payload.Amount, DateTimeOffset.UtcNow);
+            }
             else if (path == $"/api/threads/{ThreadId}")
                 response = new ThreadDetailsResponseDto(ThreadId, "Testowy rachunek", "PLN", new(1, "GROUP", "Group"),
                     DateTimeOffset.UtcNow,
                     [
                         new(MyMemberId, "Ja", UserId, new(1, "Admin"), ThreadId),
                         new(OtherMemberId, "Druga osoba", Guid.NewGuid(), new(2, "Member"), ThreadId),
-                        new(PlaceholderMemberId, "Kontakt bez konta", null, new(2, "Member"), ThreadId)
+                        new(PlaceholderMemberId, "Kontakt bez konta", PlaceholderProfileId, new(2, "Member"), ThreadId)
                     ]);
             else if (path == $"/api/threads/{ThreadId}/expenses")
             {
@@ -359,7 +499,7 @@ internal static class ExpenseChecks
                         };
                 }
                 var itemId = Guid.NewGuid();
-                response = new ExpenseDetailsResponseDto(ExpenseId, MyMemberId, ThreadId, "Wydatek", "PLN", "PLN",
+                response = new ExpenseDetailsResponseDto(ExpenseId, CreatorId, ThreadId, "Wydatek", "PLN", "PLN",
                     10m, 10m, DateTimeOffset.UtcNow, DateTimeOffset.UtcNow,
                     [new(itemId, ExpenseId, 0, "Produkt", 10m, 1m, 10m, 10m, new(SplitType, "Equal"),
                         [
@@ -405,18 +545,33 @@ internal static class ExpenseChecks
     private sealed class ExpenseNavigationService : INavigationService
     {
         public int BackCount { get; private set; }
+        public int ForwardCount { get; private set; }
+        public Type? LastViewModel { get; private set; }
+        public object? LastParameter { get; private set; }
         public Task GoToAsync<TViewModel>() where TViewModel : class => Task.CompletedTask;
-        public Task GoToAsync<TViewModel, TParameter>(TParameter parameter) where TViewModel : class => Task.CompletedTask;
+        public Task GoToAsync<TViewModel, TParameter>(TParameter parameter) where TViewModel : class
+        {
+            LastViewModel = typeof(TViewModel);
+            LastParameter = parameter;
+            ForwardCount++;
+            return Task.CompletedTask;
+        }
         public Task GoToAndClearStackAsync<TViewModel>() where TViewModel : class => Task.CompletedTask;
         public Task GoBackAsync() { BackCount++; return Task.CompletedTask; }
     }
 
     private sealed class ExpensePopupService : IPopupService
     {
+        public bool ConfirmResult { get; set; } = true;
+        public int ConfirmCount { get; private set; }
         public Task<TResult?> ShowAsync<TPopupViewModel, TParameter, TResult>(TParameter parameter) where TPopupViewModel : class
             => Task.FromResult(default(TResult));
         public Task ShowInfoAsync(string title, string message, string buttonText = "OK") => Task.CompletedTask;
         public Task ShowErrorAsync(string title, string message, string buttonText = "OK") => Task.CompletedTask;
-        public Task<bool> ShowConfirmAsync(string title, string message, string accept = "OK", string cancel = "Anuluj") => Task.FromResult(true);
+        public Task<bool> ShowConfirmAsync(string title, string message, string accept = "OK", string cancel = "Anuluj")
+        {
+            ConfirmCount++;
+            return Task.FromResult(ConfirmResult);
+        }
     }
 }

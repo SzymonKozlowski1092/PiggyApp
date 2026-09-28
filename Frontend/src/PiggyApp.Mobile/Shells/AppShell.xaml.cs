@@ -22,6 +22,7 @@ namespace PiggyApp.Mobile
             Routing.RegisterRoute(nameof(ExpenseDetailPage), typeof(ExpenseDetailPage));
             Routing.RegisterRoute(nameof(ExpenseEditorPage), typeof(ExpenseEditorPage));
             Routing.RegisterRoute(nameof(SettlementPage), typeof(SettlementPage));
+            Routing.RegisterRoute(nameof(GroupSettlementPlanPage), typeof(GroupSettlementPlanPage));
         }
     }
 }

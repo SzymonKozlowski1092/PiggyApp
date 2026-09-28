@@ -14,5 +14,16 @@ namespace PiggyApp.Frontend.Application.Abstractions.Storage
         Task<Guid?> GetSessionIdAsync();
         Task ClearAuthSessionAsync();
         Task<Guid?> GetUserIdAsync();
+
+        async Task<AuthSessionSnapshot> GetAuthSessionSnapshotAsync()
+            => new(await GetAccessTokenAsync(), await GetRefreshTokenAsync(),
+                await GetSessionIdAsync(), await GetUserIdAsync());
+
+        async Task<bool> TrySaveRefreshedSessionAsync(AuthSessionSnapshot expected, AuthResponse refreshed)
+        {
+            if (await GetAuthSessionSnapshotAsync() != expected) return false;
+            await SaveAuthSessionAsync(refreshed);
+            return true;
+        }
     }
 }

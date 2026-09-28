@@ -38,7 +38,7 @@ namespace PiggyApp.Frontend.Presentation.ViewModels
                     return;
                 }
 
-                var result = await mediator.Send(new RefreshSessionCommand(refreshToken));
+                var result = await mediator.Send(new RefreshSessionCommand());
 
                 if (result.IsSuccess) 
                 {

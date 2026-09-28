@@ -103,7 +103,7 @@ public partial class ExpenseEditorViewModel(
             _members.AddRange(thread.Members.Select(member => new ExpenseMemberViewModel(member.Id, member.DisplayName)));
             foreach (var member in _members) Payers.Add(new() { Id = member.Id, Name = member.Name });
             var userId = await secureStorage.GetUserIdAsync();
-            var myMember = userId.HasValue
+            var myMember = userId.HasValue && userId.Value != Guid.Empty
                 ? thread.Members.FirstOrDefault(member => member.ProfileId == userId.Value)
                 : null;
             _createdByThreadMemberId = myMember?.Id ?? Guid.Empty;
@@ -125,8 +125,10 @@ public partial class ExpenseEditorViewModel(
                     return;
                 }
                 _currencyPrecision = currency.Precision;
-                CanSave = myMember is not null && expense.Payers.Any(payer => payer.ThreadMemberId == myMember.Id);
-                AvailabilityMessage = CanSave ? string.Empty : "Tylko osoba, która zapłaciła za ten wydatek, może go edytować.";
+                CanSave = myMember is not null && myMember.Id != Guid.Empty &&
+                    (expense.CreatedByThreadMemberId == myMember.Id ||
+                     expense.Payers.Any(payer => payer.ThreadMemberId == myMember.Id));
+                AvailabilityMessage = CanSave ? string.Empty : "Tylko autor wydatku lub osoba, która za niego zapłaciła, może go edytować.";
                 foreach (var item in expense.Items.OrderBy(item => item.Position))
                 {
                     var draft = NewItem(item.Name, item.UnitCostOriginalCurrency, item.Quantity);

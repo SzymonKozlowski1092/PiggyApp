@@ -13,6 +13,7 @@ using PiggyApp.Backend.Integrations.ThreadsService.Abstractions.Services;
 using PiggyApp.Backend.Shared.Application.Abstractions.Auth;
 using PiggyApp.Backend.Shared.Application.Abstractions.Services;
 using PiggyApp.Backend.Shared.Application.Results;
+using PiggyApp.Backend.Shared.Application.Results.Errors;
 using PiggyApp.Expenses.Api.Controllers;
 using PiggyApp.Expenses.Api.Models.Expenses;
 using PiggyApp.Expenses.Application.Abstractions;
@@ -158,6 +159,110 @@ public sealed class ExpensePersistenceEndpointTests
         Assert.Empty(await scope.ServiceProvider.GetRequiredService<ExpensesDbContext>().Expenses.ToListAsync());
     }
 
+    [Theory]
+    [InlineData("creator", HttpStatusCode.OK)]
+    [InlineData("payer", HttpStatusCode.OK)]
+    [InlineData("unrelated", HttpStatusCode.Forbidden)]
+    [InlineData("revoked-creator", HttpStatusCode.Forbidden)]
+    [InlineData("unauthenticated-creator", HttpStatusCode.Unauthorized)]
+    public async Task Patch_RequiresCurrentMembershipAndCreatorOrPayerPermission(string actor, HttpStatusCode expectedStatus)
+    {
+        var context = new TestContext();
+        await using var app = await StartAppAsync(context);
+        using var client = new HttpClient { BaseAddress = new Uri(Assert.Single(app.Urls)) };
+        var expense = await CreateExpenseWithAnotherPayerAsync(client, context);
+        Assert.Equal(context.MemberId, expense.CreatedByThreadMemberId);
+        Assert.Equal(context.OtherMemberId, Assert.Single(expense.Payers).ThreadMemberId);
+
+        if (actor is "payer" or "unrelated")
+        {
+            context.UserId = Guid.NewGuid();
+            context.ActingMemberId = actor == "payer" ? context.OtherMemberId : Guid.NewGuid();
+        }
+        context.MembershipDenied = actor == "revoked-creator";
+        context.IsAuthenticated = actor != "unauthenticated-creator";
+
+        using var response = await client.PatchAsJsonAsync(
+            $"/api/threads/{context.ThreadId}/expenses/{expense.Id}", new { Name = "Updated by current member" });
+
+        Assert.Equal(expectedStatus, response.StatusCode);
+        Assert.Equal(context.IsAuthenticated ? 1 : 0, context.MembershipCalls);
+        if (context.IsAuthenticated)
+        {
+            Assert.NotNull(context.LastMemberQuery);
+            Assert.Equal(context.ThreadId, context.LastMemberQuery.ThreadId);
+            Assert.Equal(context.UserId, context.LastMemberQuery.ProfileId);
+        }
+        await using var scope = app.Services.CreateAsyncScope();
+        var persisted = await scope.ServiceProvider.GetRequiredService<ExpensesDbContext>()
+            .Expenses.AsNoTracking().SingleAsync();
+        Assert.Equal(expectedStatus == HttpStatusCode.OK ? "Updated by current member" : "Dinner", persisted.Name.Value);
+        Assert.Equal(context.MemberId, persisted.CreatedByThreadMemberId);
+    }
+
+    [Fact]
+    public async Task Patch_CreatorOfExpenseWithoutPayers_CanRenameIt()
+    {
+        var context = new TestContext();
+        await using var app = await StartAppAsync(context);
+        using var client = new HttpClient { BaseAddress = new Uri(Assert.Single(app.Urls)) };
+        using var created = await client.PostAsJsonAsync($"/api/threads/{context.ThreadId}/expenses",
+            new { Name = "Empty", OriginalCurrencyCode = "EUR", ExpenseDate = context.UtcNow, CreatedByThreadMemberId = context.MemberId });
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+
+        using var response = await client.PatchAsJsonAsync(created.Headers.Location, new { Name = "Renamed empty expense" });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var updated = await client.GetFromJsonAsync<ExpenseDetailsResponseDto>(created.Headers.Location);
+        Assert.NotNull(updated);
+        Assert.Equal("Renamed empty expense", updated.Name);
+        Assert.Equal(context.MemberId, updated.CreatedByThreadMemberId);
+        Assert.Empty(updated.Payers);
+    }
+
+    [Theory]
+    [InlineData("missing")]
+    [InlineData("different-thread")]
+    [InlineData("deleted")]
+    public async Task Patch_CreatorCannotModifyUnavailableExpense(string unavailableCase)
+    {
+        var context = new TestContext();
+        await using var app = await StartAppAsync(context);
+        using var client = new HttpClient { BaseAddress = new Uri(Assert.Single(app.Urls)) };
+        var expense = await CreateExpenseWithAnotherPayerAsync(client, context);
+        if (unavailableCase == "deleted")
+        {
+            await using var deleteScope = app.Services.CreateAsyncScope();
+            var database = deleteScope.ServiceProvider.GetRequiredService<ExpensesDbContext>();
+            var existing = await database.Expenses.SingleAsync();
+            Assert.True(existing.Delete(context.UtcNow).IsSuccess);
+            await database.SaveChangesAsync();
+        }
+        var threadId = unavailableCase == "different-thread" ? Guid.NewGuid() : context.ThreadId;
+        var expenseId = unavailableCase == "missing" ? Guid.NewGuid() : expense.Id;
+
+        using var response = await client.PatchAsJsonAsync(
+            $"/api/threads/{threadId}/expenses/{expenseId}", new { Name = "Must not be saved" });
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(0, context.MembershipCalls);
+        await using var scope = app.Services.CreateAsyncScope();
+        var persisted = await scope.ServiceProvider.GetRequiredService<ExpensesDbContext>()
+            .Expenses.AsNoTracking().SingleAsync();
+        Assert.Equal("Dinner", persisted.Name.Value);
+    }
+
+    private static async Task<ExpenseDetailsResponseDto> CreateExpenseWithAnotherPayerAsync(HttpClient client, TestContext context)
+    {
+        using var response = await client.PostAsJsonAsync($"/api/threads/{context.ThreadId}/expenses",
+            new CreateExpenseRequestDto("Dinner", "EUR", context.UtcNow, context.MemberId,
+                [new(context.OtherMemberId, 10m)], [new("Dinner", 10m, 1m, 1, [context.MemberId, context.OtherMemberId])]));
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var expense = await response.Content.ReadFromJsonAsync<ExpenseDetailsResponseDto>();
+        Assert.NotNull(expense);
+        return expense;
+    }
+
     private static async Task<WebApplication> StartAppAsync(TestContext context)
     {
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions
@@ -194,8 +299,12 @@ public sealed class ExpensePersistenceEndpointTests
         public Guid ThreadId { get; } = Guid.NewGuid();
         public Guid MemberId { get; } = Guid.NewGuid();
         public Guid OtherMemberId { get; } = Guid.NewGuid();
-        public Guid? UserId { get; } = Guid.NewGuid();
-        public bool IsAuthenticated => true;
+        public Guid? UserId { get; set; } = Guid.NewGuid();
+        public bool IsAuthenticated { get; set; } = true;
+        public Guid? ActingMemberId { get; set; }
+        public bool MembershipDenied { get; set; }
+        public int MembershipCalls { get; private set; }
+        public GetThreadMemberQuery? LastMemberQuery { get; private set; }
         public string Email => "member@example.com";
         public string? AccessToken => "test-access-token";
         public DateTimeOffset UtcNow => new(2026, 9, 27, 12, 0, 0, TimeSpan.Zero);
@@ -209,8 +318,14 @@ public sealed class ExpensePersistenceEndpointTests
         public Task<ApplicationResult<ThreadParticipantsResponseDto>> GetThreadParticipantsAsync(Guid threadId, string accessToken, CancellationToken ct) =>
             throw new NotSupportedException();
 
-        public Task<ApplicationResult<ThreadMemberResponseDto>> GetThreadMemberAsync(GetThreadMemberQuery query, string accessToken, CancellationToken ct = default) =>
-            Task.FromResult(ApplicationResult<ThreadMemberResponseDto>.Success(new(MemberId, "Member", UserId, new(1, "Member"), ThreadId)));
+        public Task<ApplicationResult<ThreadMemberResponseDto>> GetThreadMemberAsync(GetThreadMemberQuery query, string accessToken, CancellationToken ct = default)
+        {
+            MembershipCalls++;
+            LastMemberQuery = query;
+            return Task.FromResult(MembershipDenied
+                ? ApplicationResult<ThreadMemberResponseDto>.Failure(new Forbidden("Membership is no longer active."))
+                : ApplicationResult<ThreadMemberResponseDto>.Success(new(ActingMemberId ?? MemberId, "Member", UserId, new(1, "Member"), ThreadId)));
+        }
 
         public Task<ApplicationResult<IReadOnlyList<CurrencyMetadata>>> GetByCodesAsync(IReadOnlyCollection<string> codes, CancellationToken cancellationToken = default) =>
             Task.FromResult(ApplicationResult<IReadOnlyList<CurrencyMetadata>>.Success(codes.Select(code => new CurrencyMetadata(code, 2)).ToArray()));

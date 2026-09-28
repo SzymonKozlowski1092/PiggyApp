@@ -20,6 +20,18 @@ if (args.Contains("--thread-invites"))
     return;
 }
 
+if (args.Contains("--settlement-plan"))
+{
+    Console.WriteLine($"{await SettlementPlanChecks.RunAsync()} settlement plan contract checks passed.");
+    return;
+}
+
+if (args.Contains("--session-refresh"))
+{
+    Console.WriteLine($"{await SessionRefreshChecks.RunAsync()} session refresh contract checks passed.");
+    return;
+}
+
 var boundary = new HttpBoundary();
 var services = new ServiceCollection();
 services.AddSingleton<ISecureStorageService, TestSession>();
@@ -106,6 +118,8 @@ using (var cancellation = new CancellationTokenSource())
 passed += await ExpenseChecks.RunAsync();
 passed += await AuthSettingsChecks.RunAsync();
 passed += await ThreadInviteChecks.RunAsync();
+passed += await SettlementPlanChecks.RunAsync();
+passed += await SessionRefreshChecks.RunAsync();
 Console.WriteLine($"{passed} contract checks passed.");
 
 sealed class HttpBoundary : HttpMessageHandler

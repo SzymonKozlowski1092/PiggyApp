@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<pages:ParameterizedContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:pages="clr-namespace:PiggyApp.Mobile.Common.Pages"
+    x:Class="PiggyApp.Mobile.Views.Expenses.GroupSettlementPlanPage" x:Name="Page"
+    Title="Twoje przelewy" Shell.NavBarIsVisible="False">
+    <Grid Padding="{StaticResource PagePadding}" RowDefinitions="Auto,*" RowSpacing="24"
+          MaximumWidthRequest="{StaticResource ContentMaxWidth}" HorizontalOptions="Fill">
+        <Grid ColumnDefinitions="48,*" ColumnSpacing="12">
+            <ImageButton Command="{Binding CloseCommand}" Style="{StaticResource IconButtonStyle}"
+                         VerticalOptions="Start" SemanticProperties.Description="Wróć do grupy">
+                <ImageButton.Source>
+                    <FontImageSource Glyph="‹" FontFamily="Inter" Size="28"
+                                     Color="{AppThemeBinding Light={StaticResource LightTextColor}, Dark={StaticResource DarkTextColor}}" />
+                </ImageButton.Source>
+            </ImageButton>
+            <VerticalStackLayout Grid.Column="1" Spacing="8">
+                <Label Text="Twoje przelewy" Style="{StaticResource PageTitleStyle}" />
+                <Label Text="{Binding ThreadName}" Style="{StaticResource PageSubtitleStyle}" LineBreakMode="WordWrap" />
+            </VerticalStackLayout>
+        </Grid>
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="0,0,0,12" Spacing="20">
+                <VerticalStackLayout IsVisible="{Binding IsLoading}" Spacing="12">
+                    <Grid ColumnDefinitions="32,*" ColumnSpacing="12">
+                        <ActivityIndicator IsRunning="{Binding IsLoading}" WidthRequest="24" HeightRequest="24"
+                                           VerticalOptions="Center" SemanticProperties.Description="Trwa wyliczanie przelewów" />
+                        <Label Grid.Column="1" Text="Wyliczamy Twoje przelewy…" Style="{StaticResource SecondaryLabelStyle}"
+                               VerticalOptions="Center" />
+                    </Grid>
+                    <Button Text="Anuluj wyliczanie" Command="{Binding CancelCommand}" Style="{StaticResource LinkButtonStyle}" />
+                </VerticalStackLayout>
+                <Label Text="{Binding ErrorMessage}" Style="{StaticResource OptionalMessageStyle}"
+                       TextColor="{AppThemeBinding Light={StaticResource LightRedColor}, Dark={StaticResource DarkRedColor}}" />
+                <VerticalStackLayout IsVisible="{Binding HasPlan}" Spacing="20">
+                    <Label Text="{Binding StatusText}" Style="{StaticResource OptionalMessageStyle}" />
+                    <Border Style="{StaticResource CardBorderStyle}">
+                        <VerticalStackLayout Spacing="16">
+                            <Label Text="Do wysłania" Style="{StaticResource SectionTitleStyle}" />
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding OutgoingTransfers}"
+                                                 IsVisible="{Binding HasOutgoingTransfers}" Spacing="16">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate>
+                                        <VerticalStackLayout Spacing="8">
+                                            <Label Text="{Binding Description}" Style="{StaticResource BodyLabelStyle}" LineBreakMode="WordWrap" />
+                                            <Label Text="{Binding AmountText}" Style="{StaticResource BodyLabelStyle}" FontSize="20" FontAttributes="Bold"
+                                                   TextColor="{AppThemeBinding Light={StaticResource LightAccentColor}, Dark={StaticResource DarkAccentColor}}" />
+                                            <Button Text="Odnotuj spłatę" Style="{StaticResource SecondaryButtonStyle}" Margin="0,4,0,0"
+                                                    Command="{Binding BindingContext.RecordSettlementCommand, Source={x:Reference Page}}"
+                                                    CommandParameter="{Binding .}" SemanticProperties.Hint="Otwiera formularz spłaty tego przelewu" />
+                                            <BoxView HeightRequest="1" Background="{StaticResource LinesBrush}" Margin="0,8,0,0" />
+                                        </VerticalStackLayout>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                            <Label Text="Nie masz przelewów do wysłania." Style="{StaticResource SecondaryLabelStyle}">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding HasOutgoingTransfers}" Value="True">
+                                        <Setter Property="IsVisible" Value="False" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Style="{StaticResource CardBorderStyle}">
+                        <VerticalStackLayout Spacing="16">
+                            <Label Text="Do otrzymania" Style="{StaticResource SectionTitleStyle}" />
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding IncomingTransfers}"
+                                                 IsVisible="{Binding HasIncomingTransfers}" Spacing="16">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate>
+                                        <VerticalStackLayout Spacing="8">
+                                            <Label Text="{Binding Description}" Style="{StaticResource BodyLabelStyle}" LineBreakMode="WordWrap" />
+                                            <Label Text="{Binding AmountText}" Style="{StaticResource BodyLabelStyle}" FontSize="20" FontAttributes="Bold"
+                                                   TextColor="{AppThemeBinding Light={StaticResource LightAccentColor}, Dark={StaticResource DarkAccentColor}}" />
+                                            <Button Text="Odnotuj spłatę" Style="{StaticResource SecondaryButtonStyle}" Margin="0,4,0,0"
+                                                    Command="{Binding BindingContext.RecordSettlementCommand, Source={x:Reference Page}}"
+                                                    CommandParameter="{Binding .}" SemanticProperties.Hint="Otwiera formularz spłaty tego przelewu" />
+                                            <BoxView HeightRequest="1" Background="{StaticResource LinesBrush}" Margin="0,8,0,0" />
+                                        </VerticalStackLayout>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                            <Label Text="Nie oczekujesz przelewów." Style="{StaticResource SecondaryLabelStyle}">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding HasIncomingTransfers}" Value="True">
+                                        <Setter Property="IsVisible" Value="False" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+                <Button Text="Odśwież plan" Command="{Binding RefreshCommand}" IsEnabled="{Binding CanRefresh}"
+                        Style="{StaticResource SecondaryButtonStyle}" />
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</pages:ParameterizedContentPage>

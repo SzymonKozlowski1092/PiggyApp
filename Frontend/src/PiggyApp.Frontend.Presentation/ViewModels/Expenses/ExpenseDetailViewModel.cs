@@ -77,9 +77,13 @@ public partial class ExpenseDetailViewModel(
                         $"{MemberName(allocation.ThreadMemberId)}: {ExpenseAmount.Format(allocation.AmountOwedOriginalCurrency, CurrencyCode)}").ToArray()
                 });
             var userId = await secureStorage.GetUserIdAsync();
-            var myMember = userId.HasValue ? thread.Value.Members.FirstOrDefault(member => member.ProfileId == userId.Value) : null;
-            // API pozwala edytować wydatek tylko jego płatnikowi, nie każdemu członkowi grupy.
-            CanEdit = myMember is not null && expense.Payers.Any(payer => payer.ThreadMemberId == myMember.Id);
+            var myMember = userId.HasValue && userId.Value != Guid.Empty
+                ? thread.Value.Members.FirstOrDefault(member => member.ProfileId == userId.Value)
+                : null;
+            // Match the API: the author keeps edit access even when somebody else paid.
+            CanEdit = myMember is not null && myMember.Id != Guid.Empty &&
+                (expense.CreatedByThreadMemberId == myMember.Id ||
+                 expense.Payers.Any(payer => payer.ThreadMemberId == myMember.Id));
             IsEmpty = Items.Count == 0;
             HasLoaded = true;
         }

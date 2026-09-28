@@ -26,6 +26,13 @@ namespace PiggyApp.Identity.API.Client.Extensions
             var threadsService = new UriBuilder("http", apiHost, 8085, "api/").Uri;
             var expensesService = new UriBuilder("http", apiHost, 8087, "api/").Uri;
             services.AddTransient<BearerTokenHandler>();
+            services.AddSingleton<ISessionRefreshService, SessionRefreshService>();
+            // Refresh must bypass BearerTokenHandler to avoid recursive 401 handling.
+            services.AddHttpClient(SessionRefreshService.HttpClientName, client =>
+            {
+                client.BaseAddress = authService;
+                client.Timeout = TimeSpan.FromSeconds(10);
+            });
 
             services.AddHttpClient<IAuthApiClient, AuthApiClient>(client =>
             {

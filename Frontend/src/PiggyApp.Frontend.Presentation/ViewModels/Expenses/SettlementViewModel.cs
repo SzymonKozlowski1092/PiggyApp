@@ -9,6 +9,7 @@ using PiggyApp.Frontend.Application.Expenses.Queries;
 using PiggyApp.Frontend.Application.Threads.Queries.GetThreadDetails;
 using PiggyApp.Frontend.Contracts.Expenses.Requests;
 using PiggyApp.Frontend.Presentation.Abstractions.Navigation;
+using PiggyApp.Frontend.Presentation.ViewModels.Expenses.Parameters;
 using PiggyApp.Frontend.Presentation.ViewModels.Threads.Parameters;
 
 namespace PiggyApp.Frontend.Presentation.ViewModels.Expenses;
@@ -16,11 +17,12 @@ namespace PiggyApp.Frontend.Presentation.ViewModels.Expenses;
 public partial class SettlementViewModel(
     IMediator mediator, ISecureStorageService secureStorage,
     INavigationService navigationService, IPopupService popupService)
-    : ObservableObject, IParameterReceiver<ThreadNavigationParameter>
+    : ObservableObject, IParameterReceiver<SettlementNavigationParameter>
 {
     private ThreadNavigationParameter? _thread;
     private Guid _recordedByMemberId;
     private Guid? _historyCursor;
+    private int _initializationVersion;
     private const int PageSize = 20;
     public ObservableCollection<ExpenseMemberViewModel> Members { get; } = [];
     public ObservableCollection<SettlementListItemViewModel> History { get; } = [];
@@ -36,62 +38,123 @@ public partial class SettlementViewModel(
     [ObservableProperty] public partial bool CanLoadMoreHistory { get; set; }
     [ObservableProperty] public partial bool HasHistory { get; set; }
 
-    public async Task Initialize(ThreadNavigationParameter parameter)
+    public async Task Initialize(SettlementNavigationParameter parameter)
     {
-        _thread = parameter;
-        ThreadName = parameter.Name;
+        var initializationVersion = ++_initializationVersion;
+        _thread = parameter.Thread;
+        _recordedByMemberId = Guid.Empty;
+        _historyCursor = null;
+        ThreadName = parameter.Thread.Name;
+        CurrencyCode = string.Empty;
+        Amount = string.Empty;
+        FromMember = null;
+        ToMember = null;
+        CanSave = false;
+        CanLoadMoreHistory = false;
+        HasHistory = false;
+        Members.Clear();
+        History.Clear();
         IsLoading = true;
         ErrorMessage = string.Empty;
         try
         {
-            var result = await mediator.Send(new GetThreadDetailsQuery(parameter.ThreadId));
+            var result = await mediator.Send(new GetThreadDetailsQuery(parameter.Thread.ThreadId));
+            if (initializationVersion != _initializationVersion) return;
             if (!result.IsSuccess)
             {
                 ErrorMessage = result.Error?.Message ?? "Nie udało się pobrać uczestników.";
                 return;
             }
             var thread = result.Value!;
+            if (thread.Id != parameter.Thread.ThreadId)
+            {
+                ErrorMessage = "Pobrane dane dotyczą innego rachunku. Otwórz spłatę ponownie.";
+                return;
+            }
+            ThreadName = thread.Name;
             CurrencyCode = thread.CurrencyCode;
-            Members.Clear();
             foreach (var member in thread.Members)
                 Members.Add(new(member.Id, member.DisplayName));
             var userId = await secureStorage.GetUserIdAsync();
-            var myMember = userId.HasValue
+            if (initializationVersion != _initializationVersion) return;
+            var myMember = userId.HasValue && userId.Value != Guid.Empty
                 ? thread.Members.FirstOrDefault(member => member.ProfileId == userId.Value)
                 : null;
             _recordedByMemberId = myMember?.Id ?? Guid.Empty;
-            FromMember = Members.FirstOrDefault(member => member.Id == _recordedByMemberId);
-            ToMember = Members.FirstOrDefault(member => member.Id != _recordedByMemberId);
+
+            if (parameter.Prefill is { } prefill)
+            {
+                if (prefill.FromThreadMemberId == Guid.Empty || prefill.ToThreadMemberId == Guid.Empty ||
+                    prefill.FromThreadMemberId == prefill.ToThreadMemberId || prefill.Amount <= 0 ||
+                    !string.Equals(prefill.CurrencyCode, CurrencyCode, StringComparison.OrdinalIgnoreCase))
+                {
+                    ErrorMessage = "Dane wybranego przelewu są nieprawidłowe lub waluta rachunku uległa zmianie. Odśwież plan rozliczenia.";
+                    return;
+                }
+                FromMember = Members.FirstOrDefault(member => member.Id == prefill.FromThreadMemberId);
+                ToMember = Members.FirstOrDefault(member => member.Id == prefill.ToThreadMemberId);
+                Amount = prefill.Amount.ToString("0.############################", CultureInfo.InvariantCulture);
+                if (FromMember is null || ToMember is null)
+                {
+                    ErrorMessage = "Nie można odnaleźć uczestników wybranego przelewu w tym rachunku. Odśwież plan rozliczenia.";
+                    return;
+                }
+            }
+            else
+            {
+                FromMember = Members.FirstOrDefault(member => member.Id == _recordedByMemberId);
+                ToMember = Members.FirstOrDefault(member => member.Id != _recordedByMemberId);
+            }
+
             CanSave = _recordedByMemberId != Guid.Empty && Members.Count > 1;
-            if (!CanSave) ErrorMessage = "Spłatę można odnotować, gdy w rachunku są co najmniej dwie osoby.";
+            if (!CanSave)
+            {
+                ErrorMessage = _recordedByMemberId == Guid.Empty
+                    ? "Nie można potwierdzić Twojego członkostwa w tym rachunku. Otwórz spłatę ponownie."
+                    : "Spłatę można odnotować, gdy w rachunku są co najmniej dwie osoby.";
+                return;
+            }
             await LoadHistoryAsync(true);
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine(ex);
+            if (initializationVersion != _initializationVersion) return;
+            CanSave = false;
+            _recordedByMemberId = Guid.Empty;
             ErrorMessage = "Nie udało się przygotować spłaty. Spróbuj ponownie.";
         }
-        finally { IsLoading = false; }
+        finally
+        {
+            if (initializationVersion == _initializationVersion) IsLoading = false;
+        }
     }
 
     [RelayCommand]
     private async Task LoadMoreHistoryAsync()
     {
         if (IsLoading || !CanLoadMoreHistory) return;
+        var initializationVersion = _initializationVersion;
         IsLoading = true;
         try { await LoadHistoryAsync(false); }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine(ex);
+            if (initializationVersion != _initializationVersion) return;
             ErrorMessage = "Nie udało się pobrać historii spłat.";
         }
-        finally { IsLoading = false; }
+        finally
+        {
+            if (initializationVersion == _initializationVersion) IsLoading = false;
+        }
     }
 
     private async Task LoadHistoryAsync(bool reset)
     {
         if (_thread is null) return;
+        var initializationVersion = _initializationVersion;
         var result = await mediator.Send(new GetSettlementsQuery(_thread.ThreadId, reset ? null : _historyCursor, PageSize));
+        if (initializationVersion != _initializationVersion) return;
         if (!result.IsSuccess)
         {
             ErrorMessage = result.Error?.Message ?? "Nie udało się pobrać historii spłat.";

@@ -23,17 +23,26 @@ public partial class ThreadDetailsViewModel(
 
     [ObservableProperty] public partial string Name { get; set; } = string.Empty;
     [ObservableProperty] public partial string ThreadImage { get; set; } = "figma_thread.png";
-    [ObservableProperty] public partial bool IsLoading { get; set; }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanOpenSettlementPlan))]
+    [NotifyCanExecuteChangedFor(nameof(OpenSettlementPlanCommand))]
+    public partial bool IsLoading { get; set; }
     [ObservableProperty] public partial string ErrorMessage { get; set; } = string.Empty;
     [ObservableProperty] public partial bool HasError { get; set; }
-    [ObservableProperty] public partial bool HasDetails { get; set; }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanOpenSettlementPlan))]
+    [NotifyCanExecuteChangedFor(nameof(OpenSettlementPlanCommand))]
+    public partial bool HasDetails { get; set; }
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsGroup))]
     [NotifyPropertyChangedFor(nameof(BalanceHeading))]
     [NotifyPropertyChangedFor(nameof(ExpensesHeading))]
     [NotifyPropertyChangedFor(nameof(ViewExpensesLabel))]
+    [NotifyPropertyChangedFor(nameof(CanOpenSettlementPlan))]
+    [NotifyCanExecuteChangedFor(nameof(OpenSettlementPlanCommand))]
     public partial bool IsContact { get; set; }
     public bool IsGroup => !IsContact;
+    public bool CanOpenSettlementPlan => IsGroup && HasDetails && !IsLoading;
     public string BalanceHeading => IsContact ? "Saldo" : "Twoje saldo";
     public string ExpensesHeading => IsContact ? "Ostatnie wydatki" : "Ostatni wydatek";
     public string ViewExpensesLabel => IsContact ? "Pokaż wszystkie" : "Wyświetl wydatki";
@@ -136,11 +145,16 @@ public partial class ThreadDetailsViewModel(
         finally { IsLoading = false; }
     }
 
+    [RelayCommand(CanExecute = nameof(CanOpenSettlementPlan))]
+    private Task OpenSettlementPlanAsync() => _thread is null || !CanOpenSettlementPlan
+        ? Task.CompletedTask
+        : navigationService.GoToAsync<GroupSettlementPlanViewModel, ThreadNavigationParameter>(_thread);
+
     [RelayCommand] private Task GoBackAsync() => navigationService.GoBackAsync();
     [RelayCommand] private Task SettingsAsync() => _thread is null ? Task.CompletedTask : navigationService.GoToAsync<ThreadSettingsViewModel, ThreadNavigationParameter>(_thread);
     [RelayCommand] private Task ViewExpensesAsync() => _thread is null ? Task.CompletedTask : navigationService.GoToAsync<ExpenseListViewModel, ThreadNavigationParameter>(_thread);
     [RelayCommand] private Task AddExpenseAsync() => _thread is null ? Task.CompletedTask : navigationService.GoToAsync<ExpenseEditorViewModel, ExpenseNavigationParameter>(new(_thread));
-    [RelayCommand] private Task SettleAsync() => _thread is null ? Task.CompletedTask : navigationService.GoToAsync<SettlementViewModel, ThreadNavigationParameter>(_thread);
+    [RelayCommand] private Task SettleAsync() => _thread is null ? Task.CompletedTask : navigationService.GoToAsync<SettlementViewModel, SettlementNavigationParameter>(new(_thread));
     [RelayCommand] private Task LatestExpenseAsync() => _thread is null || !_latestExpenseId.HasValue
         ? Task.CompletedTask
         : navigationService.GoToAsync<ExpenseDetailViewModel, ExpenseNavigationParameter>(new(_thread, _latestExpenseId));

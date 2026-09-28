@@ -38,6 +38,7 @@ namespace PiggyApp.Frontend.Presentation.Extensions
             services.AddTransient<ExpenseDetailViewModel>();
             services.AddTransient<ExpenseEditorViewModel>();
             services.AddTransient<SettlementViewModel>();
+            services.AddTransient<GroupSettlementPlanViewModel>();
             //services.AddTransient<IValidator<RegistrationPersonStep>, CreatePersonValidator>();
             //services.AddTransient<IValidator<RegistrationProfileStep>, RegistrationProfileStepValidator>();
             return services;
