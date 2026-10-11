@@ -12,7 +12,7 @@ using PiggyApp.Expenses.Infrastructure.Persistance;
 namespace PiggyApp.Expenses.Infrastructure.Migrations
 {
     [DbContext(typeof(ExpensesDbContext))]
-    [Migration("20260920154602_init")]
+    [Migration("20260928150806_Init")]
     partial class Init
     {
         /// <inheritdoc />
@@ -20,7 +20,7 @@ namespace PiggyApp.Expenses.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.10")
+                .HasAnnotation("ProductVersion", "10.0.11")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);

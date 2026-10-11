@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace PiggyApp.UserProfile.Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class InitBaseDomainModel : Migration
+    public partial class Init : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -20,11 +20,13 @@ namespace PiggyApp.UserProfile.Infrastructure.Migrations
                     Id = table.Column<int>(type: "int", nullable: false),
                     Code = table.Column<string>(type: "nvarchar(3)", maxLength: 3, nullable: false),
                     Name = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    Symbol = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: true)
+                    Symbol = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: true),
+                    Precision = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Currencies", x => x.Id);
+                    table.CheckConstraint("CK_Currencies_Precision", "[Precision] BETWEEN 0 AND 4");
                 });
 
             migrationBuilder.CreateTable(
@@ -96,14 +98,14 @@ namespace PiggyApp.UserProfile.Infrastructure.Migrations
 
             migrationBuilder.InsertData(
                 table: "Currencies",
-                columns: new[] { "Id", "Code", "Name", "Symbol" },
+                columns: new[] { "Id", "Code", "Name", "Precision", "Symbol" },
                 values: new object[,]
                 {
-                    { 1, "PLN", "Polish złoty", "zł" },
-                    { 2, "USD", "US Dollar", "$" },
-                    { 3, "EUR", "Euro", "€" },
-                    { 4, "GBP", "British Pound", "£" },
-                    { 5, "JPY", "Japanese Yen", "¥" }
+                    { 1, "PLN", "Polish złoty", 2, "zł" },
+                    { 2, "USD", "US Dollar", 2, "$" },
+                    { 3, "EUR", "Euro", 2, "€" },
+                    { 4, "GBP", "British Pound", 2, "£" },
+                    { 5, "JPY", "Japanese Yen", 0, "¥" }
                 });
 
             migrationBuilder.InsertData(

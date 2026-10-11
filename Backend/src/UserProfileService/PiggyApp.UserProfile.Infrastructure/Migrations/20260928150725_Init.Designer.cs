@@ -13,15 +13,15 @@ using PiggyApp.UserProfile.Infrastructure.Persistence;
 namespace PiggyApp.UserProfile.Infrastructure.Migrations
 {
     [DbContext(typeof(UserProfileDbContext))]
-    [Migration("20260912182846_AddCurrencyPrecision")]
-    partial class AddCurrencyPrecision
+    [Migration("20260928150725_Init")]
+    partial class Init
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.8")
+                .HasAnnotation("ProductVersion", "10.0.11")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
