@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<toolkit:Popup xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+               xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+               x:Class="PiggyApp.Mobile.Popups.Settings.SettingsProfilePopup"
+               Background="{StaticResource SurfaceBrush}">
+    <ScrollView MaximumHeightRequest="640" MaximumWidthRequest="420">
+        <VerticalStackLayout Spacing="24" Padding="24" MinimumWidthRequest="240">
+            <VerticalStackLayout Spacing="8">
+                <Label Text="Twój profil" Style="{StaticResource SectionTitleStyle}" SemanticProperties.HeadingLevel="Level1"/>
+                <Label Text="Tak widzą Cię osoby, z którymi dzielisz wydatki." Style="{StaticResource SecondaryLabelStyle}"/>
+            </VerticalStackLayout>
+            <Image Source="figma_avatar.png" HeightRequest="88" WidthRequest="88" Aspect="AspectFit" HorizontalOptions="Center" SemanticProperties.Description="Domyślny awatar"/>
+            <!-- Profile data is read-only because no profile update endpoint exists. -->
+            <VerticalStackLayout Spacing="8">
+                <Label Text="Nazwa użytkownika" Style="{StaticResource FormLabelStyle}"/>
+                <Border Style="{StaticResource InputBorderStyle}" Padding="16">
+                    <Label Text="{Binding Username}" Style="{StaticResource BodyLabelStyle}"/>
+                </Border>
+            </VerticalStackLayout>
+            <VerticalStackLayout Spacing="8">
+                <Button Text="Zmień zdjęcie" Style="{StaticResource SecondaryButtonStyle}" IsEnabled="False" SemanticProperties.Description="Zmiana zdjęcia jest obecnie niedostępna"/>
+                <Label Text="Edycja nazwy i zdjęcia nie jest obecnie dostępna." Style="{StaticResource SecondaryLabelStyle}" HorizontalTextAlignment="Center"/>
+            </VerticalStackLayout>
+            <Button Text="Zamknij" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding CloseCommand}"/>
+        </VerticalStackLayout>
+    </ScrollView>
+</toolkit:Popup>

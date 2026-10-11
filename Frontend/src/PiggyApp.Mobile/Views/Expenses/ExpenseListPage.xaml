@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<pages:ParameterizedContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:pages="clr-namespace:PiggyApp.Mobile.Common.Pages"
+    x:Class="PiggyApp.Mobile.Views.Expenses.ExpenseListPage" x:Name="Page"
+    Title="Wydatki" Shell.NavBarIsVisible="False"
+    BackgroundColor="{AppThemeBinding Light={StaticResource LightBackgroundColor}, Dark={StaticResource DarkBackgroundColor}}">
+    <Grid Padding="{StaticResource PagePadding}" MaximumWidthRequest="{StaticResource ContentMaxWidth}"
+          HorizontalOptions="Fill" RowDefinitions="Auto,Auto,Auto,*,Auto,Auto" RowSpacing="16">
+        <VerticalStackLayout Spacing="8">
+            <Label Text="Wydatki" Style="{StaticResource PageTitleStyle}" SemanticProperties.HeadingLevel="Level1"/>
+            <Label Text="{Binding ThreadName}" Style="{StaticResource PageSubtitleStyle}"/>
+        </VerticalStackLayout>
+        <Label Grid.Row="1" Text="{Binding ErrorMessage}" Style="{StaticResource OptionalMessageStyle}"
+               TextColor="{AppThemeBinding Light={StaticResource LightRedColor}, Dark={StaticResource DarkRedColor}}"/>
+        <ActivityIndicator Grid.Row="2" IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}"/>
+        <CollectionView Grid.Row="3" ItemsSource="{Binding Expenses}" SelectionMode="None"
+                        RemainingItemsThreshold="3" RemainingItemsThresholdReachedCommand="{Binding LoadMoreCommand}">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="16" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.EmptyView>
+                <Border Style="{StaticResource CardBorderStyle}" Padding="24,32">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Brak wydatków" IsVisible="{Binding IsEmpty}" Style="{StaticResource SectionTitleStyle}" HorizontalTextAlignment="Center"/>
+                        <Label Text="Wydatki tego rachunku pojawią się tutaj." IsVisible="{Binding IsEmpty}" Style="{StaticResource SecondaryLabelStyle}" HorizontalTextAlignment="Center"/>
+                        <Button Text="Odśwież" Command="{Binding RefreshCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,8,0,0"/>
+                    </VerticalStackLayout>
+                </Border>
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Border Style="{StaticResource CardBorderStyle}" Padding="16">
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="{Binding Name}" Style="{StaticResource SectionTitleStyle}"/>
+                            <!-- ExpensePreview nie zawiera produktów ani praw edycji; otwórz szczegóły. -->
+                            <Label Text="{Binding Detail}" Style="{StaticResource SecondaryLabelStyle}"/>
+                            <Label Text="{Binding Total}" FontSize="22" FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource LightAccentColor}, Dark={StaticResource DarkAccentColor}}"/>
+                            <Button Text="Zobacz szczegóły" Style="{StaticResource LinkButtonStyle}" HorizontalOptions="Start" Padding="0,8"
+                                    Command="{Binding Source={x:Reference Page}, Path=BindingContext.OpenCommand}"
+                                    CommandParameter="{Binding .}" SemanticProperties.Hint="Otwórz szczegóły wydatku"/>
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+        <Button Grid.Row="4" Text="Pokaż więcej" IsVisible="{Binding CanLoadMore}" Command="{Binding LoadMoreCommand}" Style="{StaticResource LinkButtonStyle}"/>
+        <Button Grid.Row="5" Text="Zamknij" Command="{Binding CloseCommand}" Style="{StaticResource SecondaryButtonStyle}"/>
+    </Grid>
+</pages:ParameterizedContentPage>

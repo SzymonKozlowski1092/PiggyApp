@@ -29,6 +29,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="PiggyApp.Expenses.Api.Tests" />
     <InternalsVisibleTo Include="PiggyApp.Expenses.Application.Tests" />
     <InternalsVisibleTo Include="PiggyApp.Expenses.Infrastructure.Tests" />
   </ItemGroup>

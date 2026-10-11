@@ -32,9 +32,10 @@ namespace PiggyApp.Frontend.Presentation.ViewModels.Auth
 
             try
             {
-                var result = await mediator.Send(new LoginCommand(Login, Password));
+                var result = await mediator.Send(new LoginCommand(Login.Trim(), Password));
                 if (result.IsSuccess)
                 {
+                    Password = string.Empty;
                     await shellService.SwitchToAppShellAsync();
                 }
                 else
@@ -51,6 +52,13 @@ namespace PiggyApp.Frontend.Presentation.ViewModels.Auth
                     "Nie udało się zalogować",
                     "Wystąpił nieoczekiwany błąd. Spróbuj ponownie za chwilę.");
             }
+        }
+
+        [RelayCommand]
+        private Task ForgotPasswordAsync()
+        {
+            // Figma adaptation: Identity has no forgot-password/reset-password endpoint.
+            return popupService.ShowInfoAsync("Odzyskiwanie hasła", "Odzyskiwanie hasła nie jest obecnie dostępne w aplikacji.");
         }
 
         [RelayCommand]

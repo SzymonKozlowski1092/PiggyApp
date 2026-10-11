@@ -1,54 +1,34 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="PiggyApp.Mobile.Views.Auth.Registration.CreateProfilePage"
-             xmlns:controls="clr-namespace:PiggyApp.Mobile.Controls"
-             xmlns:validation="clr-namespace:PiggyApp.Mobile.Common.Validators">
-    <VerticalStackLayout 
-        Background="{AppThemeBinding Light={StaticResource LightBackgroundColor}, Dark={StaticResource DarkBackgroundColor}}">
-
-        <VerticalStackLayout
-            Margin="15, 80, 0, 0">
-            <Label
-                TextColor="{AppThemeBinding Light={StaticResource LightTextColor}, Dark={StaticResource DarkTextColor}}"
-                Text="Stwórz profil"
-                FontAttributes="Bold"
-                FontSize="30" />
-            <Label 
-                TextColor="{AppThemeBinding Light={StaticResource LightInfoTextColor}, Dark={StaticResource DarkInfoTextColor}}"
-                Text="Dokończ tworzenie profilu aby rozpocząć korzystanie z aplikacji"
-                FontSize="16"/>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:PiggyApp.Mobile.Controls.Basics"
+             x:Class="PiggyApp.Mobile.Views.Auth.Registration.CreateProfilePage" Title="Twój profil">
+    <ScrollView>
+        <VerticalStackLayout Padding="24,24,24,32" Spacing="24" MaximumWidthRequest="520" HorizontalOptions="Fill">
+            <VerticalStackLayout Spacing="8">
+                <Label Text="Twój profil" Style="{StaticResource EyebrowLabelStyle}"/>
+                <Label Text="Daj się rozpoznać" Style="{StaticResource PageTitleStyle}" SemanticProperties.HeadingLevel="Level1"/>
+                <Label Text="Wybierz nazwę, którą zobaczą osoby dzielące z Tobą wydatki." Style="{StaticResource PageSubtitleStyle}"/>
+            </VerticalStackLayout>
+            <Border Background="{StaticResource AccentSoftBrush}" StrokeThickness="0" StrokeShape="RoundRectangle 64" Padding="12" HeightRequest="128" WidthRequest="128" HorizontalOptions="Center">
+                <Image Source="{Binding AvatarPreview}" Aspect="AspectFit" SemanticProperties.Description="Podgląd awatara"/>
+            </Border>
+            <Border Style="{StaticResource CardBorderStyle}">
+                <VerticalStackLayout Spacing="20">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Pseudonim" Style="{StaticResource FormLabelStyle}"/>
+                        <controls:ValidatedInput Text="{Binding Username}" Placeholder="Jak mamy Cię nazywać?" InputDescription="Pseudonim"/>
+                        <Label Text="Od 2 do 50 znaków" Style="{StaticResource SecondaryLabelStyle}"/>
+                    </VerticalStackLayout>
+                    <!-- Profile creation supports an optional existing image URL. -->
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Adres zdjęcia (opcjonalnie)" Style="{StaticResource FormLabelStyle}"/>
+                        <controls:ValidatedInput Text="{Binding AvatarUrl}" Placeholder="https://…" Keyboard="Url" InputDescription="Adres internetowy zdjęcia"/>
+                        <Label Text="Wklej link do zdjęcia lub zostaw to pole puste." Style="{StaticResource SecondaryLabelStyle}"/>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+            <Button Text="Zapisz profil" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding CreateCommand}"/>
+            <ActivityIndicator IsRunning="{Binding CreateCommand.IsRunning}" IsVisible="{Binding CreateCommand.IsRunning}" SemanticProperties.Description="Zapisywanie profilu"/>
         </VerticalStackLayout>
-
-        <VerticalStackLayout
-            Margin="30, 40">
-            <Label
-                Text="Tu kiedyś będzie można dodać zdjęcie profilowe"
-                FontAttributes="Bold"
-                FontSize="16"
-                TextColor="{AppThemeBinding 
-                    Light={StaticResource LightTextColor}, 
-                    Dark={StaticResource DarkTextColor}}"
-                Margin="10, 10"/>
-
-            <controls:LabeledTextInput
-                Title="Nazwa użytkownika"
-                Placeholder="Nazwa użytkownika"
-                Text="{Binding Username}"
-                Margin="0, 10">
-                <controls:LabeledTextInput.Validator>
-                    <validation:RequiredValidator/>
-                </controls:LabeledTextInput.Validator>
-            </controls:LabeledTextInput>
-        </VerticalStackLayout>
-
-        <Button 
-            Style="{StaticResource PrimaryButtonStyle}"
-            Margin="30, 40"
-            Padding="15"
-            Text="Utwórz"
-            FontAttributes="Bold"
-            Command="{Binding CreateCommand}">
-        </Button>
-    </VerticalStackLayout>
+    </ScrollView>
 </ContentPage>

@@ -19,14 +19,21 @@ namespace PiggyApp.Frontend.Presentation.ViewModels.Auth
         [ObservableProperty]
         public partial string Code { get; set; } = string.Empty;
 
-        public async Task Initialize(EmailToVerifyParameter parameter)
+        public Task Initialize(EmailToVerifyParameter parameter)
         {
             Email = parameter.Email;
+            Code = string.Empty;
+            return Task.CompletedTask;
         }
 
         [RelayCommand]
         private async Task VerifyEmailAsync()
         {
+            if (Code.Length != 6 || !Code.All(char.IsAsciiDigit))
+            {
+                await popupService.ShowErrorAsync("Niepełny kod", "Wpisz sześć cyfr z wiadomości email.");
+                return;
+            }
             try
             {
                 var result = await mediator.Send(new ConfirmEmailCommand(Email, Code));
@@ -42,9 +49,7 @@ namespace PiggyApp.Frontend.Presentation.ViewModels.Auth
                 }
 
                 await navigationService.GoToAndClearStackAsync<LoginViewModel>();
-                await popupService.ShowInfoAsync(
-                    "Twoje konto zostało aktywowane",
-                    "Możesz teraz zalogować się do swojego konta.");
+                await navigationService.GoToAsync<RegistrationCompleteViewModel>();
 
                 Code = string.Empty;
             }

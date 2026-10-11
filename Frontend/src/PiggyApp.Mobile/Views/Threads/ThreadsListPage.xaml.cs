@@ -16,6 +16,7 @@ public partial class ThreadsListPage : ContentPage, IQueryAttributable
     private readonly ThreadsListViewModel _viewModel;
     private ThreadTypeFilter _threadType = ThreadTypeFilter.Group;
     private bool _isNewThreadButtonVisible = true;
+    private bool _isVisible;
 
     public ThreadsListPage(ThreadsListViewModel viewModel)
     {
@@ -27,18 +28,29 @@ public partial class ThreadsListPage : ContentPage, IQueryAttributable
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)
     {
-        _threadType = query.TryGetValue(ThreadTypeQueryKey, out var value)
+        var threadType = query.TryGetValue(ThreadTypeQueryKey, out var value)
             ? ParseThreadType(value)
-            : ThreadTypeFilter.Group;
+            : _threadType;
 
-        _ = ConfigureAsync();
+        var hasChanged = _threadType != threadType;
+        _threadType = threadType;
+        // Shell applies query arguments before first appearance, and reapplies them
+        // on return. Only an in-place tab change needs a separate load here.
+        if (_isVisible && hasChanged) _ = ConfigureAsync();
     }
 
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-
+        _isVisible = true;
+        SetNewThreadButtonVisibility(isVisible: true);
         await ConfigureAsync();
+    }
+
+    protected override void OnDisappearing()
+    {
+        _isVisible = false;
+        base.OnDisappearing();
     }
 
     private async Task ConfigureAsync()

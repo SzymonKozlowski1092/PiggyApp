@@ -1,55 +1,26 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<pages:ParameterizedContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="PiggyApp.Mobile.Views.Auth.VerifyEmailPage"
-             xmlns:controls="clr-namespace:PiggyApp.Mobile.Controls.Basics"
-             xmlns:pages="clr-namespace:PiggyApp.Mobile.Common.Pages">
-    <VerticalStackLayout
-        Background="{AppThemeBinding 
-            Light={StaticResource LightBackgroundColor}, 
-            Dark={StaticResource DarkBackgroundColor}}">
-        <VerticalStackLayout
-            Margin="15, 100, 15, 80">
-            <Label
-                TextColor="{AppThemeBinding Light={StaticResource LightTextColor}, Dark={StaticResource DarkTextColor}}"
-                Text="Podaj kod weryfikacyjny"
-                FontAttributes="Bold"
-                FontSize="30" 
-                HorizontalOptions="Center"/>
-            <Label 
-                TextColor="{AppThemeBinding Light={StaticResource LightInfoTextColor}, Dark={StaticResource DarkInfoTextColor}}"
-                Text="Wysłaliśmy na twój email 6-cyfrowy kod, potwierdź go wpisując kod ze skrzynki"
-                FontSize="16"
-                HorizontalOptions="Center"
-                HorizontalTextAlignment="Center"/>
+<pages:ParameterizedContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:PiggyApp.Mobile.Controls.Basics" xmlns:pages="clr-namespace:PiggyApp.Mobile.Common.Pages"
+             x:Class="PiggyApp.Mobile.Views.Auth.VerifyEmailPage" Title="Potwierdź email">
+    <ScrollView>
+        <VerticalStackLayout Padding="24,32" Spacing="24" MaximumWidthRequest="520" HorizontalOptions="Fill">
+            <VerticalStackLayout Spacing="12">
+                <Label Text="Sprawdź swoją skrzynkę" Style="{StaticResource EyebrowLabelStyle}"/>
+                <Label Text="Potwierdź email" Style="{StaticResource PageTitleStyle}" SemanticProperties.HeadingLevel="Level1"/>
+                <Label Text="Wpisz sześciocyfrowy kod wysłany na adres:" Style="{StaticResource PageSubtitleStyle}"/>
+                <Label Text="{Binding Email}" Style="{StaticResource BodyLabelStyle}" FontAttributes="Bold" LineBreakMode="CharacterWrap"/>
+            </VerticalStackLayout>
+            <VerticalStackLayout Spacing="12">
+                <Label Text="Kod weryfikacyjny" Style="{StaticResource FormLabelStyle}"/>
+                <controls:CodeInput Length="6" Code="{Binding Code}" HorizontalOptions="Fill"/>
+            </VerticalStackLayout>
+            <Button Text="Potwierdź email" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding VerifyEmailCommand}"/>
+            <ActivityIndicator IsRunning="{Binding VerifyEmailCommand.IsRunning}" IsVisible="{Binding VerifyEmailCommand.IsRunning}" SemanticProperties.Description="Sprawdzanie kodu"/>
+            <VerticalStackLayout Spacing="4">
+                <Label Text="Wiadomość jeszcze nie dotarła?" Style="{StaticResource SecondaryLabelStyle}" HorizontalTextAlignment="Center"/>
+                <Button Text="Wyślij kod ponownie" Style="{StaticResource LinkButtonStyle}" Command="{Binding ResendCodeCommand}"/>
+            </VerticalStackLayout>
+            <Button Text="Zrobię to później" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding CancelEmailVerificationCommand}"/>
         </VerticalStackLayout>
-
-        <controls:CodeInput 
-            Length="6"
-            Code="{Binding Code}"
-            CompletedCommand="{Binding VerifyEmailCommand}"
-            Margin="0, 10, 0, 100"
-            HorizontalOptions="Center"/>
-        
-        <VerticalStackLayout>
-            <Label 
-                TextColor="{StaticResource LightAccentColor}"
-                FontSize="16"
-                Margin="25, 25"
-                Text="Wyślij kod ponownie"
-                HorizontalOptions="Center">
-                <Label.GestureRecognizers>
-                    <TapGestureRecognizer Command="{Binding ResendCodeCommand}" />
-                </Label.GestureRecognizers>
-            </Label>
-
-            <Button
-                Style="{StaticResource SecondaryButtonStyle}"
-                Text="Zrobię to później"
-                Command="{Binding CancelEmailVerificationCommand}"
-                Padding="15"
-                Margin="25, 20"/>
-        </VerticalStackLayout>
-
-    </VerticalStackLayout>
+    </ScrollView>
 </pages:ParameterizedContentPage>

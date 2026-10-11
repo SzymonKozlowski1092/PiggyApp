@@ -5,6 +5,32 @@ namespace PiggyApp.Mobile.Controls.Basics;
 
 public partial class ValidatedInput : ContentView
 {
+    private bool _hasInteracted;
+
+    public static readonly BindableProperty KeyboardProperty = BindableProperty.Create(
+        nameof(Keyboard), typeof(Keyboard), typeof(ValidatedInput), Microsoft.Maui.Keyboard.Default);
+
+    public static readonly BindableProperty InputDescriptionProperty = BindableProperty.Create(
+        nameof(InputDescription), typeof(string), typeof(ValidatedInput), string.Empty);
+
+    public Keyboard Keyboard
+    {
+        get => (Keyboard)GetValue(KeyboardProperty);
+        set => SetValue(KeyboardProperty, value);
+    }
+
+    public string InputDescription
+    {
+        get => (string)GetValue(InputDescriptionProperty);
+        set => SetValue(InputDescriptionProperty, value);
+    }
+
+    private void TogglePasswordVisibility(object? sender, EventArgs e)
+    {
+        Input.IsPassword = !Input.IsPassword;
+        SemanticProperties.SetDescription(PasswordVisibilityButton, Input.IsPassword ? "Pokaż hasło" : "Ukryj hasło");
+    }
+
     public string Text
     {
         get => GetValue(TextProperty) as string ?? string.Empty;
@@ -84,6 +110,12 @@ public partial class ValidatedInput : ContentView
     {
         InitializeComponent();
         Input.TextChanged += Input_TextChanged;
+        Input.Focused += (_, _) => UpdateVisualState();
+        Input.Unfocused += (_, _) =>
+        {
+            Validate();
+            UpdateVisualState();
+        };
         UpdateVisualState();
     }
 
@@ -100,7 +132,7 @@ public partial class ValidatedInput : ContentView
         if (Text != e.NewTextValue)
             Text = e.NewTextValue ?? string.Empty;
 
-        Validate();
+        ValidateIfInteracted();
     }
 
     private static void OnValidationStateChanged(BindableObject bindable, object oldValue, object newValue)
@@ -121,16 +153,24 @@ public partial class ValidatedInput : ContentView
         if (newValue is BindableObject bindableValidator)
             bindableValidator.BindingContext = control.BindingContext;
 
-        control.Validate();
+        control.ValidateIfInteracted();
     }
 
     private void Validator_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        Validate();
+        ValidateIfInteracted();
+    }
+
+    private void ValidateIfInteracted()
+    {
+        // A freshly opened form stays neutral. After leaving a field, its errors
+        // update while typing; explicit Validate() still validates immediately.
+        if (_hasInteracted) Validate();
     }
 
     public bool Validate()
     {
+        _hasInteracted = true;
         if (Validator is null)
         {
             HasError = false;
@@ -147,9 +187,8 @@ public partial class ValidatedInput : ContentView
 
     private void UpdateVisualState()
     {
-        if (HasError)
-            InputBorderStyle.Stroke = Colors.Red;
-        else
-            InputBorderStyle.ClearValue(Border.StrokeProperty);
+        InputBorderStyle.SetDynamicResource(Border.StrokeProperty,
+            HasError ? "RedBrush" : Input.IsFocused ? "SecondaryBrush" : "InputOutlineBrush");
+        InputBorderStyle.StrokeThickness = Input.IsFocused ? 2 : 1;
     }
 }

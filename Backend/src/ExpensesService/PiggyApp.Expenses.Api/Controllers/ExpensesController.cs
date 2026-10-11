@@ -56,7 +56,9 @@ namespace PiggyApp.Expenses.Api.Controllers
                 requestBody.OriginalCurrencyCode,
                 requestBody.ExpenseDate,
                 requestBody.CreatedByThreadMemberId,
-                threadId), ct);
+                threadId,
+                requestBody.Payers,
+                requestBody.Items), ct);
             return result.IsSuccess
                 ? CreatedAtAction(
                     nameof(GetById),

@@ -82,22 +82,31 @@ public partial class CodeInput : ContentView
     private void BuildInputs()
     {
         Container.Children.Clear();
+        Container.ColumnDefinitions.Clear();
         _entries.Clear();
 
         for (int i = 0; i < Length; i++)
         {
+            Container.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
             int index = i;
 
-            var entry = new Entry
+            var entry = new FormEntry
             {
-                MaxLength = 1,
+                Style = (Style)Microsoft.Maui.Controls.Application.Current!.Resources["FormInputTextStyle"],
+                MaxLength = Length,
+                MinimumWidthRequest = 0,
                 Keyboard = Keyboard.Numeric,
-                WidthRequest = 56,
-                HeightRequest = 56,
-                FontSize = 22,
+                HeightRequest = 48,
+                FontSize = 16,
                 HorizontalTextAlignment = TextAlignment.Center,
                 VerticalTextAlignment = TextAlignment.Center,
                 BackgroundColor = Colors.Transparent
+            };
+            SemanticProperties.SetDescription(entry, $"Cyfra {i + 1} z {Length} kodu weryfikacyjnego");
+            entry.Focused += (_, _) =>
+            {
+                entry.CursorPosition = 0;
+                entry.SelectionLength = entry.Text?.Length ?? 0;
             };
 
             entry.TextChanged += (s, e) =>
@@ -105,17 +114,17 @@ public partial class CodeInput : ContentView
                 if (_isInternalUpdate)
                     return;
 
-                if (!string.IsNullOrEmpty(e.NewTextValue))
-                {
-                    _isInternalUpdate = true;
-                    entry.Text = e.NewTextValue[^1].ToString();
-                    _isInternalUpdate = false;
+                var digits = new string((e.NewTextValue ?? string.Empty).Where(char.IsAsciiDigit).ToArray());
+                _isInternalUpdate = true;
+                entry.Text = digits.Length == 0 ? string.Empty : digits[0].ToString();
+                for (int offset = 1; offset < digits.Length && index + offset < _entries.Count; offset++)
+                    _entries[index + offset].Text = digits[offset].ToString();
+                _isInternalUpdate = false;
 
-                    if (index < _entries.Count - 1)
-                        _entries[index + 1].Focus();
-                    else
-                        entry.Unfocus();
-                }
+                if (digits.Length > 0 && index + digits.Length < _entries.Count)
+                    _entries[index + digits.Length].Focus();
+                else if (digits.Length > 0)
+                    entry.Unfocus();
 
                 UpdateCodeFromEntries();
 
@@ -133,10 +142,13 @@ public partial class CodeInput : ContentView
                 Style = (Style)Microsoft.Maui.Controls.Application.Current!
                     .Resources["CodeInputBorderStyle"],
 
-                WidthRequest = 56,
-                HeightRequest = 56,
+                HeightRequest = 48,
+                MinimumWidthRequest = 0,
                 Content = entry
             };
+            Grid.SetColumn(border, i);
+            entry.Focused += (_, _) => VisualStateManager.GoToState(border, "Focused");
+            entry.Unfocused += (_, _) => VisualStateManager.GoToState(border, "Normal");
 
             _entries.Add(entry);
             Container.Children.Add(border);

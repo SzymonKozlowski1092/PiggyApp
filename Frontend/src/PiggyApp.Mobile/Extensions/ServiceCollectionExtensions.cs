@@ -9,6 +9,10 @@ using PiggyApp.Mobile.Views.Auth;
 using PiggyApp.Mobile.Views.Auth.Registration;
 using PiggyApp.Mobile.Views.Home;
 using PiggyApp.Mobile.Views.Threads;
+using PiggyApp.Mobile.Views.Settings;
+using PiggyApp.Mobile.Views.Expenses;
+using PiggyApp.Frontend.Presentation.Abstractions.Preferences;
+using PiggyApp.Mobile.Common.Services;
 
 namespace PiggyApp.Mobile.Extensions
 {
@@ -30,6 +34,7 @@ namespace PiggyApp.Mobile.Extensions
             services.AddSingleton<IPopupService, PopupService>();
             services.AddSingleton<INavigationService, NavigationService>();
             services.AddSingleton<ISecureStorageService, SecureStorageService>();
+            services.AddSingleton<IThemePreferenceService, ThemePreferenceService>();
         }
 
         private static void RegisterViews(IServiceCollection services)
@@ -37,6 +42,19 @@ namespace PiggyApp.Mobile.Extensions
             services.AddTransient<LoginPage>();
             services.AddTransient<HomePage>();
             services.AddTransient<ThreadsListPage>();
+            services.AddTransient<ThreadDetailsPage>();
+            services.AddTransient<ThreadEditorPage>();
+            services.AddTransient<ThreadSettingsPage>();
+            services.AddTransient<SettingsPage>();
+            services.AddTransient<RegistrationCompletePage>();
+            services.AddTransient<CreatePersonPage>();
+            services.AddTransient<CreateProfilePage>();
+            services.AddTransient<AppStartupPage>();
+            services.AddTransient<ExpenseListPage>();
+            services.AddTransient<ExpenseDetailPage>();
+            services.AddTransient<ExpenseEditorPage>();
+            services.AddTransient<SettlementPage>();
+            services.AddTransient<GroupSettlementPlanPage>();
             services.AddTransient<StartupPage>();
             services.AddTransient<RegistrationPage>();
             //services.AddTransient<RegistrationSecondStepPage>();

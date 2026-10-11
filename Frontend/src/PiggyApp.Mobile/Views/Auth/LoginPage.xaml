@@ -1,97 +1,38 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:control="clr-namespace:PiggyApp.Mobile.Controls"
-             xmlns:viewModels="clr-namespace:PiggyApp.Mobile.ViewModels.Auth"
-             x:Class="PiggyApp.Mobile.Views.LoginPage"
-             Title="LoginPage">
-
-    <VerticalStackLayout BackgroundColor="{AppThemeBinding 
-        Light={StaticResource LightBackgroundColor}, 
-        Dark={StaticResource DarkBackgroundColor}}">
-        <Label 
-            Text="PiggyApp"
-            HorizontalTextAlignment="Center"
-            Margin="0,60"
-            FontSize="46"
-            TextColor="{AppThemeBinding 
-                Light={StaticResource LightTextColor}, 
-                Dark={StaticResource DarkTextColor}}"
-            FontAttributes="Bold"></Label>
-
-        <Label
-            FontAttributes="Bold"
-            FontSize="24"
-            TextColor="{AppThemeBinding 
-                Light={StaticResource LightTextColor}, 
-                Dark={StaticResource DarkTextColor}}"
-            Margin="50,0">Witaj!</Label>
-        <control:LabeledTextInput 
-            Title="Email" 
-            Text="{Binding Login}"
-            Placeholder="Email"
-            Margin="50,20"></control:LabeledTextInput>
-        
-        <control:LabeledTextInput 
-            Title="Password" 
-            Text="{Binding Password}"
-            Placeholder="Password"
-            isPassword="True"
-            Margin="50,0"></control:LabeledTextInput>
-        <Label 
-            TextColor="{StaticResource LightAccentColor}"
-            FontSize="16"
-            Margin="50, 5">Forgot password?</Label>
-
-        <Button 
-            Text="Zaloguj się" 
-            Style="{StaticResource PrimaryButtonStyle}"
-            Command="{Binding SignInCommand}"
-            Margin="50, 35, 35, 20"
-            Padding="15"/>
-
-        <VerticalStackLayout HorizontalOptions="Center"
-                             Margin="0, 10, 0, 0">
-            <Label
-                FontSize="16"
-                Text="Zarejestruj się"
-                HorizontalOptions="Center"
-                FontAttributes="Bold"
-                TextColor="{AppThemeBinding 
-                Light={StaticResource LightAccentColor},
-                Dark={StaticResource DarkAccentColor}}">
-                <Label.GestureRecognizers>
-                    <TapGestureRecognizer Command="{Binding GoToRegistrationCommand}"/>
-                </Label.GestureRecognizers>
-            </Label>
-
-            <Label 
-                TextColor="{AppThemeBinding Light={StaticResource LightInfoTextColor}, Dark={StaticResource DarkInfoTextColor}}"
-                Text="Lub"
-                Margin="0, 5"
-                HorizontalOptions="Center"/>
-
-            <Label
-                Text="Potwierdź swój email"
-                HorizontalOptions="Center"
-                FontSize="16"
-                FontAttributes="Bold"
-                TextColor="{AppThemeBinding 
-                Light={StaticResource LightAccentColor}, 
-                Dark={StaticResource DarkAccentColor}}">
-                <Label.GestureRecognizers>
-                    <TapGestureRecognizer Command="{Binding GoToEmailVerificationCommand}"/>
-                </Label.GestureRecognizers>
-            </Label>
-            
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:PiggyApp.Mobile.Controls.Basics"
+             x:Class="PiggyApp.Mobile.Views.LoginPage" Shell.NavBarIsVisible="False" Title="Logowanie">
+    <ScrollView>
+        <VerticalStackLayout Padding="24,32" Spacing="24" MaximumWidthRequest="520" HorizontalOptions="Fill">
+            <HorizontalStackLayout Spacing="12" Margin="0,8,0,8">
+                <Image Source="figma_logo.png" HeightRequest="48" WidthRequest="48" Aspect="AspectFit" SemanticProperties.Description="Logo PiggyApp"/>
+                <Label Text="PiggyApp" FontSize="24" FontAttributes="Bold" VerticalTextAlignment="Center"/>
+            </HorizontalStackLayout>
+            <VerticalStackLayout Spacing="8">
+                <Label Text="Dobrze Cię widzieć" Style="{StaticResource PageTitleStyle}" SemanticProperties.HeadingLevel="Level1"/>
+                <Label Text="Zaloguj się, by mieć wspólne wydatki pod kontrolą." Style="{StaticResource PageSubtitleStyle}"/>
+            </VerticalStackLayout>
+            <Border Style="{StaticResource CardBorderStyle}">
+                <VerticalStackLayout Spacing="20">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Adres email" Style="{StaticResource FormLabelStyle}"/>
+                        <controls:ValidatedInput Text="{Binding Login}" Placeholder="name@email.com" Keyboard="Email" InputDescription="Adres email"/>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Hasło" Style="{StaticResource FormLabelStyle}"/>
+                        <controls:ValidatedInput Text="{Binding Password}" Placeholder="Wpisz hasło" IsPassword="True" InputDescription="Hasło"/>
+                        <Button Text="Nie pamiętasz hasła?" Style="{StaticResource LinkButtonStyle}" HorizontalOptions="End" Command="{Binding ForgotPasswordCommand}"/>
+                    </VerticalStackLayout>
+                    <Button Text="Zaloguj się" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding SignInCommand}"/>
+                    <ActivityIndicator IsRunning="{Binding SignInCommand.IsRunning}" IsVisible="{Binding SignInCommand.IsRunning}" SemanticProperties.Description="Logowanie w toku"/>
+                </VerticalStackLayout>
+            </Border>
+            <VerticalStackLayout Spacing="4">
+                <Label Text="Nie masz jeszcze konta?" Style="{StaticResource SecondaryLabelStyle}" HorizontalTextAlignment="Center"/>
+                <Button Text="Utwórz konto" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding GoToRegistrationCommand}"/>
+            </VerticalStackLayout>
+            <!-- Email verification is the supported account recovery flow. -->
+            <Button Text="Potwierdź swój email" Style="{StaticResource LinkButtonStyle}" Command="{Binding GoToEmailVerificationCommand}"/>
         </VerticalStackLayout>
-        <BoxView 
-            HeightRequest="0.2"
-            Margin="25,35"
-            HorizontalOptions="Fill"
-            Color="{AppThemeBinding 
-            Light={StaticResource LightLinesColor}, 
-            Dark= {StaticResource DarkLinesColor}}"/>
-        
-    </VerticalStackLayout>
+    </ScrollView>
 </ContentPage>

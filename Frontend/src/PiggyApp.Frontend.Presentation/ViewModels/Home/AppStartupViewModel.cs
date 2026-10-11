@@ -2,6 +2,7 @@
 using PiggyApp.Frontend.Application.Auth.Commands.Logout;
 using PiggyApp.Frontend.Application.UserProfile.Persons.Queries.GetLoggedInPersonQuery;
 using PiggyApp.Frontend.Application.UserProfile.Profile.Queries;
+using PiggyApp.Frontend.Application.UserProfile.Account.Queries;
 using PiggyApp.Frontend.Presentation.Abstractions.Navigation;
 using PiggyApp.Frontend.Presentation.ViewModels.MainApp;
 using PiggyApp.Frontend.Presentation.ViewModels.UserProfile.Create;
@@ -38,6 +39,23 @@ namespace PiggyApp.Frontend.Presentation.ViewModels.Home
                         "Błąd", 
                         "Hmmmmm, coś jest bardzo nie tak. Bardzo przepraszmy, było by nam miło jakbyś spróbował za chwilkę");
 
+                    _isInitialized = false;
+                    await shellService.SwitchToAuthShellAsync();
+                    return;
+                }
+
+                // Person creation and preferences creation are separate API writes. Resume the
+                // unfinished currency step after a partial success instead of skipping it forever.
+                var preferences = await mediator.Send(new GetLoggedInPreferencesQuery());
+                if (!preferences.IsSuccess)
+                {
+                    if (preferences.Error?.Code == 404)
+                    {
+                        await navigationService.GoToAndClearStackAsync<CreatePersonViewModel>();
+                        return;
+                    }
+                    await popupService.ShowErrorAsync("Nie udało się pobrać preferencji",
+                        preferences.Error?.Message ?? "Spróbuj ponownie za chwilę.");
                     _isInitialized = false;
                     await shellService.SwitchToAuthShellAsync();
                     return;

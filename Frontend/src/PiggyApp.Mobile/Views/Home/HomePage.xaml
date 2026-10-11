@@ -1,42 +1,96 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:navigation="clr-namespace:PiggyApp.Mobile.Controls.Navigation"
-             x:Class="PiggyApp.Mobile.Views.Home.HomePage">
-
-    <Grid RowDefinitions="*,Auto"
-          BackgroundColor="{AppThemeBinding Light={StaticResource LightBackgroundColor},
-                                            Dark={StaticResource DarkBackgroundColor}}">
-
-        <StackLayout>
-            <Label FontSize="42"
-                   FontAttributes="Bold"
-                   TextColor="{AppThemeBinding Light={StaticResource LightAccentColor},
-                                               Dark={StaticResource DarkAccentColor}}"
-                   Text="{Binding Message, Mode=TwoWay}" />
-
-            <Button Text="Wyloguj się"
-                    Style="{StaticResource PrimaryButtonStyle}"
-                    Command="{Binding LogoutCommand}"
-                    Margin="50,35,35,20"
-                    Padding="15" />
-        </StackLayout>
-
+             xmlns:vm="clr-namespace:PiggyApp.Frontend.Presentation.ViewModels.MainApp;assembly=PiggyApp.Frontend.Presentation"
+             x:DataType="vm:HomeViewModel"
+             x:Class="PiggyApp.Mobile.Views.Home.HomePage" Title="Start">
+    <Grid RowDefinitions="*,Auto">
+        <ScrollView>
+            <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="24"
+                                 MaximumWidthRequest="{StaticResource ContentMaxWidth}" HorizontalOptions="Fill">
+                <Grid ColumnDefinitions="Auto,*,48" ColumnSpacing="12">
+                    <Image x:Name="BrandLogo" Source="figma_logo.png" WidthRequest="48" HeightRequest="48"
+                           Aspect="AspectFit" SemanticProperties.Description="Logo PiggyApp" />
+                    <Label x:Name="BrandTitle" Grid.Column="1" Text="PiggyApp" FontSize="24" FontAttributes="Bold"
+                           VerticalOptions="Center" SemanticProperties.HeadingLevel="Level1" />
+                    <ImageButton Grid.Column="2" Source="ui_settings.png" Style="{StaticResource IconButtonStyle}"
+                                 Command="{Binding OpenSettingsCommand}" SemanticProperties.Description="Ustawienia" AutomationId="OpenSettings">
+                                     <ImageButton.Behaviors>
+                                         <toolkit:IconTintColorBehavior TintColor="{StaticResource IconColor}" />
+                                     </ImageButton.Behaviors>
+                                 </ImageButton>
+                </Grid>
+                <Border Style="{StaticResource CardBorderStyle}" Background="{StaticResource AccentSoftBrush}" StrokeThickness="0" Padding="24">
+                    <VerticalStackLayout Spacing="20">
+                        <Grid ColumnDefinitions="48,*" ColumnSpacing="12">
+                            <ImageButton Source="{Binding AvatarSource}" WidthRequest="48" HeightRequest="48" Padding="4"
+                                         BackgroundColor="Transparent" Command="{Binding OpenSettingsCommand}" SemanticProperties.Description="Twój profil" />
+                            <Label Grid.Column="1" Text="{Binding Message}" Style="{StaticResource BodyLabelStyle}" FontAttributes="Bold"
+                                   VerticalOptions="Center" LineBreakMode="WordWrap" />
+                        </Grid>
+                        <VerticalStackLayout Spacing="12">
+                            <Label Text="Wspólne wydatki,&#10;mniej liczenia." Style="{StaticResource PageTitleStyle}" SemanticProperties.HeadingLevel="Level2" />
+                            <Label Text="Dziel koszty, sprawdzaj saldo i rozliczaj się ze znajomymi. Wszystko w jednym miejscu."
+                                   Style="{StaticResource BodyLabelStyle}" LineHeight="1.35" />
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+                <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}"
+                                   Color="{AppThemeBinding Light={StaticResource LightAccentColor}, Dark={StaticResource DarkAccentColor}}"
+                                   SemanticProperties.Description="Wczytywanie profilu" />
+                <Border IsVisible="{Binding HasError}" Style="{StaticResource CardBorderStyle}">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="{Binding ErrorMessage}" Style="{StaticResource SecondaryLabelStyle}" />
+                        <Button Text="Spróbuj ponownie" Command="{Binding LoadCommand}" Style="{StaticResource SecondaryButtonStyle}" />
+                    </VerticalStackLayout>
+                </Border>
+                <VerticalStackLayout Spacing="16">
+                    <Label Text="Jak zacząć" Style="{StaticResource SectionTitleStyle}" />
+                    <Border Style="{StaticResource CardBorderStyle}">
+                        <VerticalStackLayout Spacing="24">
+                            <Grid ColumnDefinitions="40,*" ColumnSpacing="16">
+                                <Border Background="{StaticResource AccentSoftBrush}" StrokeThickness="0" StrokeShape="RoundRectangle 12" WidthRequest="40" HeightRequest="40" VerticalOptions="Start">
+                                    <Label Text="1" FontSize="16" FontAttributes="Bold" HorizontalOptions="Center" VerticalOptions="Center"
+                                           TextColor="{AppThemeBinding Light={StaticResource LightAccentColor}, Dark={StaticResource DarkAccentColor}}" />
+                                </Border>
+                                <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                    <Label Text="Wybierz rachunek lub kontakt" Style="{StaticResource BodyLabelStyle}" FontAttributes="Bold" />
+                                    <Label Text="W dolnym menu znajdziesz grupy i osoby, z którymi dzielisz koszty." Style="{StaticResource SecondaryLabelStyle}" LineHeight="1.3" />
+                                </VerticalStackLayout>
+                            </Grid>
+                            <Grid ColumnDefinitions="40,*" ColumnSpacing="16">
+                                <Border Background="{StaticResource AccentSoftBrush}" StrokeThickness="0" StrokeShape="RoundRectangle 12" WidthRequest="40" HeightRequest="40" VerticalOptions="Start">
+                                    <Label Text="2" FontSize="16" FontAttributes="Bold" HorizontalOptions="Center" VerticalOptions="Center"
+                                           TextColor="{AppThemeBinding Light={StaticResource LightAccentColor}, Dark={StaticResource DarkAccentColor}}" />
+                                </Border>
+                                <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                    <Label Text="Dodaj wspólny wydatek" Style="{StaticResource BodyLabelStyle}" FontAttributes="Bold" />
+                                    <Label Text="Zapisz kwotę i wybierz osoby biorące udział w rozliczeniu." Style="{StaticResource SecondaryLabelStyle}" LineHeight="1.3" />
+                                </VerticalStackLayout>
+                            </Grid>
+                            <Grid ColumnDefinitions="40,*" ColumnSpacing="16">
+                                <Border Background="{StaticResource AccentSoftBrush}" StrokeThickness="0" StrokeShape="RoundRectangle 12" WidthRequest="40" HeightRequest="40" VerticalOptions="Start">
+                                    <Label Text="3" FontSize="16" FontAttributes="Bold" HorizontalOptions="Center" VerticalOptions="Center"
+                                           TextColor="{AppThemeBinding Light={StaticResource LightAccentColor}, Dark={StaticResource DarkAccentColor}}" />
+                                </Border>
+                                <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                    <Label Text="Sprawdź saldo i rozlicz się" Style="{StaticResource BodyLabelStyle}" FontAttributes="Bold" />
+                                    <Label Text="Zobacz podsumowanie i odnotuj spłatę, gdy będzie gotowa." Style="{StaticResource SecondaryLabelStyle}" LineHeight="1.3" />
+                                </VerticalStackLayout>
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
         <navigation:BottomNavigationBar Grid.Row="1"
-                                        LeftIcon="navigation_groups.svg"
-                                        LeftLabel="Groups"
-                                        LeftRoute="//ThreadsListPage?threadType=Group"
-                                        CenterIcon="navigation_home.svg"
-                                        CenterLabel="Home"
-                                        CenterRoute="//HomePage"
-                                        RightIcon="navigation_contacts.svg"
-                                        RightLabel="Contacts"
-                                        RightRoute="//ThreadsListPage?threadType=Contact"
-                                        PrimaryColor="{AppThemeBinding Light={StaticResource LightAccentColor},
-                                                                               Dark={StaticResource DarkAccentColor}}"
-                                        SecondaryColor="{AppThemeBinding Light={StaticResource LightInfoTextColor},
-                                                                                 Dark={StaticResource DarkInfoTextColor}}"
-                                        SelectedItem="Center" />
+            LeftIcon="navigation_groups.png" LeftLabel="Rachunki" LeftRoute="//ThreadsListPage?threadType=Group"
+            CenterIcon="navigation_home.png" CenterLabel="Start" CenterRoute="//HomePage"
+            RightIcon="navigation_contacts.png" RightLabel="Kontakty" RightRoute="//ThreadsListPage?threadType=Contact"
+            SelectedItem="Center"
+            PrimaryColor="{AppThemeBinding Light={StaticResource LightAccentColor}, Dark={StaticResource DarkAccentColor}}"
+            SecondaryColor="{AppThemeBinding Light={StaticResource LightInfoTextColor}, Dark={StaticResource DarkInfoTextColor}}" />
     </Grid>
-
 </ContentPage>

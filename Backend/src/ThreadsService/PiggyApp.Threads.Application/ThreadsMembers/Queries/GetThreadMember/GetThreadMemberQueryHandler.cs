@@ -27,7 +27,7 @@ namespace PiggyApp.Threads.Application.ThreadsMembers.Queries.GetThreadMember
             if (!userContext.IsAuthenticated || !userContext.UserId.HasValue)
                 return Failure(new Unauthorized("User is not authenticated"));
 
-            var thread = await threadRepository.GetByIdAsync(request.ThreadId, ct);
+            var thread = await threadRepository.GetByIdWithMembersAsync(request.ThreadId, ct);
             if (thread is null)
                 return Failure(new NotFound("Thread not found"));
             
@@ -50,7 +50,6 @@ namespace PiggyApp.Threads.Application.ThreadsMembers.Queries.GetThreadMember
         private ApplicationResult<ThreadMemberResponseDto> Failure(IApplicationError error)
         {
             logger.LogWarning(
-                "======================================================" +
                 "|FAILED OPERATION: {query}|" +
                 "|REASON: {title}|" +
                 "DESCRIPTION: {description}", 

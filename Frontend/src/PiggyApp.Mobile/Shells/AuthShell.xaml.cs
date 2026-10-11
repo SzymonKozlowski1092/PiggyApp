@@ -12,5 +12,6 @@ public partial class AuthShell : Shell
 
 		Routing.RegisterRoute(nameof(RegistrationPage), typeof(RegistrationPage));
         Routing.RegisterRoute(nameof(VerifyEmailPage), typeof(VerifyEmailPage));
+        Routing.RegisterRoute(nameof(RegistrationCompletePage), typeof(RegistrationCompletePage));
     }
 }

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             x:Class="PiggyApp.Mobile.Controls.Settings.SettingsNavigationRow" x:Name="This">
+    <Grid MinimumHeightRequest="60" ColumnDefinitions="*,Auto" ColumnSpacing="16" Padding="16,8">
+        <Label Text="{Binding Title, Source={x:Reference This}}" Style="{StaticResource BodyLabelStyle}" VerticalTextAlignment="Center" AutomationProperties.IsInAccessibleTree="False"/>
+        <Image Grid.Column="1" Source="{Binding Icon, Source={x:Reference This}}" Aspect="AspectFit"
+               WidthRequest="{Binding IconSize, Source={x:Reference This}}" HeightRequest="{Binding IconSize, Source={x:Reference This}}" AutomationProperties.IsInAccessibleTree="False">
+            <Image.Behaviors>
+                <toolkit:IconTintColorBehavior TintColor="{StaticResource IconColor}" />
+            </Image.Behaviors>
+        </Image>
+        <Button Grid.ColumnSpan="2" Margin="-8,0" BackgroundColor="Transparent" BorderWidth="2" CornerRadius="12"
+                Command="{Binding Command, Source={x:Reference This}}" CommandParameter="{Binding CommandParameter, Source={x:Reference This}}"
+                SemanticProperties.Description="{Binding Title, Source={x:Reference This}}"/>
+    </Grid>
+</ContentView>

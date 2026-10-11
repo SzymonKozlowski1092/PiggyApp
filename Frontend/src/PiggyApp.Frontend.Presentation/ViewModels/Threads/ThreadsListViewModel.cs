@@ -2,18 +2,26 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MediatR;
+using PiggyApp.Frontend.Application.Abstractions.Storage;
+using PiggyApp.Frontend.Application.Expenses.Queries;
 using PiggyApp.Frontend.Application.Threads.Queries.GetLoggedInUserThreads;
 using PiggyApp.Frontend.Contracts.Threads.Responses;
 using PiggyApp.Frontend.Core.Constants.Threads;
 using PiggyApp.Frontend.Presentation.Abstractions.Navigation;
+using PiggyApp.Frontend.Presentation.ViewModels.Threads.Parameters;
+using PiggyApp.Frontend.Presentation.ViewModels.Settings;
+using PiggyApp.Frontend.Presentation.Common;
 
 namespace PiggyApp.Frontend.Presentation.ViewModels.Threads
 {
     public partial class ThreadsListViewModel(
         IMediator mediator,
-        IPopupService popupService) : ObservableObject
+        IPopupService popupService,
+        INavigationService navigationService,
+        ISecureStorageService secureStorage) : ObservableObject
     {
         private const int PageSize = 20;
+        private const double GroupListItemSpacing = 8;
 
         private readonly SemaphoreSlim _loadLock = new(1, 1);
         private CancellationTokenSource? _loadCancellation;
@@ -25,6 +33,9 @@ namespace PiggyApp.Frontend.Presentation.ViewModels.Threads
 
         [ObservableProperty]
         public partial string PageTitle { get; set; } = string.Empty;
+
+        [ObservableProperty]
+        public partial double ListItemSpacing { get; set; } = GroupListItemSpacing;
 
         [ObservableProperty]
         public partial string SearchPlaceholder { get; set; } = string.Empty;
@@ -54,6 +65,7 @@ namespace PiggyApp.Frontend.Presentation.ViewModels.Threads
         {
             if (_isConfigured && _threadType == threadType)
             {
+                await LoadPageAsync(reset: true, replaceCurrentLoad: true);
                 return;
             }
 
@@ -71,6 +83,34 @@ namespace PiggyApp.Frontend.Presentation.ViewModels.Threads
                 reset: true,
                 replaceCurrentLoad: true,
                 expectedConfigurationVersion: _configurationVersion);
+        }
+
+        [RelayCommand]
+        private Task SettingsAsync() => navigationService.GoToAsync<SettingsViewModel>();
+
+        [RelayCommand]
+        private Task OpenThreadAsync(ThreadListItemViewModel thread)
+            => navigationService.GoToAsync<ThreadDetailsViewModel, ThreadNavigationParameter>(
+                new(thread.Id, thread.Name, _threadType == ThreadTypeFilter.Contact));
+
+        [RelayCommand]
+        private async Task NewThreadAsync()
+        {
+            var action = _threadType == ThreadTypeFilter.Contact
+                ? await popupService.ShowAsync<ContactsChoiceViewModel, Nothing, ContactCreationAction>(Nothing.Value)
+                : await popupService.ShowAsync<GroupsChoiceViewModel, Nothing, ContactCreationAction>(Nothing.Value);
+            if (action == ContactCreationAction.Cancel) return;
+
+            // Both steps are real modals above the current list, as in Figma.
+            // PopupService waits for the editor to close before refreshing or navigating.
+            var result = await popupService.ShowAsync<ThreadEditorViewModel, ThreadEditorNavigationParameter, ThreadEditorResult>(
+                new(_threadType, action));
+            if (result is null) return;
+            await LoadPageAsync(reset: true, replaceCurrentLoad: true);
+            if (result.CreatedThread is not null)
+                await navigationService.GoToAsync<ThreadDetailsViewModel, ThreadNavigationParameter>(result.CreatedThread);
+            else if (result.Joined)
+                await popupService.ShowInfoAsync("Zaproszenie przyjęte", "Rachunek lub kontakt znajdziesz na swojej liście.");
         }
 
         [RelayCommand]
@@ -157,15 +197,37 @@ namespace PiggyApp.Frontend.Presentation.ViewModels.Threads
                     Threads.Clear();
                 }
 
-                foreach (var thread in pagedThreads.Items)
+                var newItems = pagedThreads.Items.Select(MapToListItem).ToList();
+                foreach (var thread in newItems)
                 {
-                    Threads.Add(MapToListItem(thread));
+                    Threads.Add(thread);
                 }
 
                 _currentPage = pageNumber;
                 _totalPages = pagedThreads.TotalPages;
                 CanLoadMore = _currentPage < _totalPages;
                 UpdateEmptyState();
+
+                // GET /threads has no balance or latest chat message. Balances come from
+                // the existing Expenses API; the nonexistent chat preview is replaced by currency.
+                var userId = await secureStorage.GetUserIdAsync();
+                using var balanceSlots = new SemaphoreSlim(4);
+                await Task.WhenAll(newItems.Select(async item =>
+                {
+                    await balanceSlots.WaitAsync(cancellation.Token);
+                    try
+                    {
+                        var balances = await mediator.Send(new GetThreadBalancesQuery(item.Id), cancellation.Token);
+                        var ownBalance = balances.IsSuccess && userId.HasValue
+                            ? balances.Value!.Members.FirstOrDefault(member => member.ProfileId == userId)
+                            : null;
+                        item.BalanceText = ownBalance is null
+                            ? "Saldo niedostępne"
+                            : $"{(item.IsContact ? string.Empty : "Bilans: ")}{ownBalance.Balance:0.####} {balances.Value!.CurrencyCode}";
+                        item.BalanceColor = ownBalance?.Balance < 0 ? "#E50B0B" : ownBalance?.Balance > 0 ? "#00B106" : "#0084FF";
+                    }
+                    finally { balanceSlots.Release(); }
+                }));
             }
             catch (OperationCanceledException)
             {
@@ -215,10 +277,11 @@ namespace PiggyApp.Frontend.Presentation.ViewModels.Threads
 
         private void UpdatePresentationText()
         {
+            ListItemSpacing = _threadType == ThreadTypeFilter.Contact ? 0 : GroupListItemSpacing;
             if (_threadType == ThreadTypeFilter.Group)
             {
-                PageTitle = "Grupy";
-                SearchPlaceholder = "Wyszukaj grupę";
+                PageTitle = "Rachunki";
+                SearchPlaceholder = "Wyszukaj rachunek";
             }
             else
             {
@@ -262,11 +325,13 @@ namespace PiggyApp.Frontend.Presentation.ViewModels.Threads
                 ? "Nie udało się pobrać grup"
                 : "Nie udało się pobrać kontaktów";
 
-        private static ThreadListItemViewModel MapToListItem(ThreadPreviewResponseDto thread)
+        private ThreadListItemViewModel MapToListItem(ThreadPreviewResponseDto thread)
             => new(
                 thread.Id,
                 thread.Name,
-                GetInitial(thread.Name));
+                GetInitial(thread.Name),
+                thread.CurrencyCode,
+                _threadType == ThreadTypeFilter.Contact);
 
         private static string? NormalizeSearchPhrase(string? searchPhrase)
             => string.IsNullOrWhiteSpace(searchPhrase)
@@ -285,8 +350,19 @@ namespace PiggyApp.Frontend.Presentation.ViewModels.Threads
         }
     }
 
-    public sealed record ThreadListItemViewModel(
-        Guid Id,
-        string Name,
-        string Initial);
+    public partial class ThreadListItemViewModel(Guid id, string name, string initial, string currencyCode, bool isContact) : ObservableObject
+    {
+        public Guid Id { get; } = id;
+        public string Name { get; } = name;
+        public string Initial { get; } = initial;
+        public string CurrencyCode { get; } = currencyCode;
+        public bool IsContact { get; } = isContact;
+        public string ImageSource => IsContact ? "figma_avatar.png" : "figma_thread.png";
+
+        [ObservableProperty]
+        public partial string BalanceText { get; set; } = "Pobieranie salda…";
+
+        [ObservableProperty]
+        public partial string BalanceColor { get; set; } = "#0084FF";
+    }
 }

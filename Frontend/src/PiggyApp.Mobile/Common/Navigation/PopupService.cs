@@ -36,7 +36,7 @@ namespace PiggyApp.Mobile.Common.Navigation
                 throw new InvalidOperationException("Unable to create popup instance.");
             }
 
-            var tcs = new TaskCompletionSource<TResult?>();
+            var tcs = new TaskCompletionSource<TResult?>(TaskCreationOptions.RunContinuationsAsynchronously);
 
             var controller = new PopupController<TResult>(popup, tcs);
 
@@ -63,7 +63,12 @@ namespace PiggyApp.Mobile.Common.Navigation
             {
                 var popupClosedTask = MainThread.InvokeOnMainThreadAsync(async () =>
                 {
-                    await mainPage.ShowPopupAsync(popup);
+                    var options = new CommunityToolkit.Maui.PopupOptions
+                    {
+                        // Do not dismiss a write form while its API request is in flight.
+                        CanBeDismissedByTappingOutsideOfPopup = popup is not Popups.Threads.ThreadEditorPopup
+                    };
+                    await mainPage.ShowPopupAsync(popup, options);
 
                     if (!tcs.Task.IsCompleted)
                     {
@@ -71,6 +76,10 @@ namespace PiggyApp.Mobile.Common.Navigation
                     }
                 });
 
+                // A presentation failure must not leave the caller waiting forever for a choice.
+                await Task.WhenAny(tcs.Task, popupClosedTask);
+                if (popupClosedTask.IsFaulted || popupClosedTask.IsCanceled)
+                    await popupClosedTask;
                 var result = await tcs.Task;
 
                 await popupClosedTask;
@@ -103,12 +112,13 @@ namespace PiggyApp.Mobile.Common.Navigation
 
             var popup = new DialogConfirmPopup(title, message, accept, cancel);
 
-            await MainThread.InvokeOnMainThreadAsync(() =>
+            await MainThread.InvokeOnMainThreadAsync(async () =>
             {
-                mainPage.ShowPopup(popup);
+                await mainPage.ShowPopupAsync(popup);
             });
 
-            return await popup.Result;
+            // Dismissing outside the card/back is cancellation, not an unresolved command.
+            return popup.Result.IsCompletedSuccessfully && await popup.Result;
         }
 
         public async Task ShowInfoAsync(
@@ -125,9 +135,9 @@ namespace PiggyApp.Mobile.Common.Navigation
 
             var popup = new DialogInfoPopup(title, message, buttonText);
 
-            await MainThread.InvokeOnMainThreadAsync(() =>
+            await MainThread.InvokeOnMainThreadAsync(async () =>
             {
-                mainPage.ShowPopup(popup);
+                await mainPage.ShowPopupAsync(popup);
             });
         }
 
@@ -142,9 +152,9 @@ namespace PiggyApp.Mobile.Common.Navigation
 
             var popup = new DialogInfoPopup(title, message, buttonText);
 
-            await MainThread.InvokeOnMainThreadAsync(() =>
+            await MainThread.InvokeOnMainThreadAsync(async () =>
             {
-                mainPage.ShowPopup(popup);
+                await mainPage.ShowPopupAsync(popup);
             });
         }
     }

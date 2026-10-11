@@ -1,20 +1,7 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
-<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
-
-    <Style x:Key="PanelBorderStyle" TargetType="Border">
-        <Setter Property="StrokeThickness" Value="1" />
-        <Setter Property="Stroke" Value="{StaticResource LinesBrush}" />
-        <Setter Property="BackgroundColor"
-            Value="{AppThemeBinding Light={StaticResource LightBackgroundColor},
-                                    Dark={StaticResource DarkBackgroundColor}}" />
-        <Setter Property="Padding" Value="12" />
-        <Setter Property="Margin" Value="6" />
-        <Setter Property="StrokeShape">
-            <Setter.Value>
-                <RoundRectangle CornerRadius="12" />
-            </Setter.Value>
-        </Setter>
+<?xml version="1.0" encoding="utf-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+    <Style x:Key="PanelBorderStyle" TargetType="Border" BasedOn="{StaticResource CardBorderStyle}">
+        <Setter Property="Padding" Value="16" />
+        <Setter Property="Margin" Value="0,4" />
     </Style>
-
 </ResourceDictionary>

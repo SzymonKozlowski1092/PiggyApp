@@ -9,8 +9,9 @@ using PiggyApp.Backend.Shared.Application.Results.Errors;
 using PiggyApp.Backend.Shared.Application.Results.Errors.Abstractions;
 using PiggyApp.Expenses.Application.Abstractions;
 using PiggyApp.Expenses.Application.Abstractions.Services;
-using PiggyApp.Expenses.Application.Expenses.Commands.UpdateExpense;
 using PiggyApp.Expenses.Application.Expenses.Dtos.Responses;
+using PiggyApp.Expenses.Domain.Models.ExpenseItems;
+using PiggyApp.Expenses.Domain.Models.Payers;
 using PiggyApp.Expenses.Domain.Repositories;
 
 namespace PiggyApp.Expenses.Application.Expenses.Commands.CreateExpense
@@ -33,13 +34,12 @@ namespace PiggyApp.Expenses.Application.Expenses.Commands.CreateExpense
 
             var now = dateTimeProvider.UtcNow;
 
-            if(!userContext.IsAuthenticated || !userContext.UserId.HasValue)
+            if (!userContext.IsAuthenticated || !userContext.UserId.HasValue || userContext.AccessToken is null)
                 return Failure(new Unauthorized("User is not authenticated"));
-            var userId = userContext.UserId.Value;
 
             // This method also checks whether the caller can access the thread.
             var getThreadResult = await threadClient.GetThreadPreviewAsync(
-                request.ThreadId, userContext.AccessToken!, ct);
+                request.ThreadId, userContext.AccessToken, ct);
             if (getThreadResult.IsFailure)
                 return Failure(getThreadResult.Error!);
 
@@ -55,12 +55,23 @@ namespace PiggyApp.Expenses.Application.Expenses.Commands.CreateExpense
             if (expenseResult.IsFailure)
                 return Failure(expenseResult.Error!);
 
-            await expenseRepository.CreateAsync(expenseResult.Data!, ct);
+            var expense = expenseResult.Data!;
+            var updateResult = expense.Update(
+                payers: request.Payers is null ? null : mapper.Map<List<CreatePayer>>(request.Payers),
+                items: request.Items is null ? null : mapper.Map<List<CreateExpenseItem>>(request.Items),
+                editedAt: now);
+            if (updateResult.IsFailure)
+                return Failure(updateResult.ToFailureApplicationResult().Error!);
+
+            await expenseRepository.CreateAsync(expense, ct);
             await unitOfWork.SaveChangesAsync(ct);
+
+            // Load reference data for the newly created items before returning their details.
+            var savedExpense = await expenseRepository.GetByIdAsync(expense.Id, ct);
 
             logger.LogInformation("|Expense created successfully|");
 
-            return ApplicationResult<ExpenseDetailsResponseDto>.Success(mapper.Map<ExpenseDetailsResponseDto>(expenseResult.Data));
+            return ApplicationResult<ExpenseDetailsResponseDto>.Success(mapper.Map<ExpenseDetailsResponseDto>(savedExpense!));
         }
 
         private ApplicationResult<ExpenseDetailsResponseDto> Failure(IApplicationError error)

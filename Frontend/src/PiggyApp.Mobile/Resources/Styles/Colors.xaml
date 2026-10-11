@@ -1,83 +1,59 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
-<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
-
-    <!--COLORS LIGHT THEME-->
-    <Color x:Key="LightBackgroundColor">#FAFAFA</Color>
-    <Color x:Key="LightAccentColor">#0084FF</Color>
-    <Color x:Key="LightAccentColorTransparent">#4D0084FF</Color>
-
-    <Color x:Key="LightTextColor">#000000</Color>
-    <Color x:Key="LightInfoTextColor">#949494</Color>
-    <Color x:Key="LightPlaceHolderTextColor">#C7C7C7</Color>
-
-    <Color x:Key="LightLinesColor">#949494</Color>
-
-    <Color x:Key="LightInputBackgroundColor">#E5E5E5</Color>
-
-    <Color x:Key="LightOverlayPopoutColor">#99000000</Color>
-
-    <Color x:Key="LightRedColor">#E50B0B</Color>
-    <Color x:Key="LightGreenColor">#00B106</Color>
-
-
-    <!--COLORS DARK THEME-->
-    <Color x:Key="DarkBackgroundColor">#262424</Color>
-    <Color x:Key="DarkAccentColor">#0084FF</Color>
-    <Color x:Key="DarkAccentColorTransparent">#4D0084FF</Color>
-
-    <Color x:Key="DarkTextColor">#FFFFFF</Color>
-    <Color x:Key="DarkInfoTextColor">#949494</Color>
-    <Color x:Key="DarkPlaceHolderTextColor">#C7C7C7</Color>
-
-    <Color x:Key="DarkLinesColor">#949494</Color>
-
-    <Color x:Key="DarkInputBackgroundColor">#616161</Color>
-
-    <Color x:Key="DarkOverlayPopoutColor">#1FFFFFFF</Color>
-
-    <Color x:Key="DarkRedColor">#E50B0B</Color>
-    <Color x:Key="DarkGreenColor">#00B106</Color>
-
-
-    <!--BRUSHES-->
-    <SolidColorBrush 
-        x:Key="PrimaryBrush" 
-        Color="{AppThemeBinding Light={StaticResource LightBackgroundColor}, Dark={StaticResource DarkBackgroundColor}}" />
-    <SolidColorBrush 
-        x:Key="SecondaryBrush" 
-        Color="{AppThemeBinding Light={StaticResource LightAccentColor}, Dark={StaticResource DarkAccentColor}}" />
-    <SolidColorBrush 
-        x:Key="PrimaryTransparent30Brush" 
-        Color="{AppThemeBinding Light={StaticResource LightAccentColorTransparent}, Dark={StaticResource LightAccentColorTransparent}}" />
-
-    <SolidColorBrush 
-        x:Key="TextBrush" 
-        Color="{AppThemeBinding Light={StaticResource LightTextColor}, Dark={StaticResource DarkTextColor}}" />
-    <SolidColorBrush 
-        x:Key="TextSecondaryBrush" 
-        Color="{AppThemeBinding Light={StaticResource LightInfoTextColor}, Dark={StaticResource DarkInfoTextColor}}" />
-    <SolidColorBrush 
-        x:Key="PlaceHolderTextBrush" 
-        Color="{AppThemeBinding Light={StaticResource LightPlaceHolderTextColor}, Dark={StaticResource LightPlaceHolderTextColor}}" />
-
-    <SolidColorBrush 
-        x:Key="LinesBrush" 
-        Color="{AppThemeBinding Light={StaticResource LightLinesColor}, Dark={StaticResource DarkLinesColor}}" />
-
-    <SolidColorBrush 
-        x:Key="InputBoxesBackgroundBrush" 
-        Color="{AppThemeBinding Light={StaticResource LightInputBackgroundColor}, Dark={StaticResource DarkInputBackgroundColor}}" />
-
-    <SolidColorBrush 
-        x:Key="PopoutOverlayBrush" 
-        Color="{AppThemeBinding Light={StaticResource LightOverlayPopoutColor}, Dark={StaticResource DarkOverlayPopoutColor}}" />
-
-    <SolidColorBrush 
-        x:Key="GreenBrush" 
-        Color="{AppThemeBinding Light={StaticResource LightGreenColor}, Dark={StaticResource DarkGreenColor}}" />
-    <SolidColorBrush 
-        x:Key="RedBrush" 
-        Color="{AppThemeBinding Light={StaticResource LightRedColor}, Dark={StaticResource DarkRedColor}}" />
-
+<?xml version="1.0" encoding="utf-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+    <!-- Semantic color tokens shared by all screens, in both themes. -->
+    <Color x:Key="LightBackgroundColor">#F4F6FA</Color>
+    <Color x:Key="DarkBackgroundColor">#101827</Color>
+    <Color x:Key="LightSurfaceColor">#FFFFFF</Color>
+    <Color x:Key="DarkSurfaceColor">#1A2639</Color>
+    <Color x:Key="LightAccentColor">#245BD6</Color>
+    <Color x:Key="DarkAccentColor">#90B4FF</Color>
+    <Color x:Key="LightAccentColorTransparent">#E8EFFF</Color>
+    <Color x:Key="DarkAccentColorTransparent">#253B60</Color>
+    <Color x:Key="LightOnAccentColor">#FFFFFF</Color>
+    <Color x:Key="DarkOnAccentColor">#102443</Color>
+    <Color x:Key="LightTextColor">#19243B</Color>
+    <Color x:Key="DarkTextColor">#F3F6FC</Color>
+    <Color x:Key="LightInfoTextColor">#5C6980</Color>
+    <Color x:Key="DarkInfoTextColor">#A9B7CD</Color>
+    <Color x:Key="LightPlaceHolderTextColor">#65728A</Color>
+    <Color x:Key="DarkPlaceHolderTextColor">#9CAEC8</Color>
+    <Color x:Key="LightLinesColor">#DCE3ED</Color>
+    <Color x:Key="DarkLinesColor">#34435B</Color>
+    <Color x:Key="LightInputBorderColor">#8794A8</Color>
+    <Color x:Key="DarkInputBorderColor">#788AA5</Color>
+    <Color x:Key="LightInputBackgroundColor">#EDF1F7</Color>
+    <Color x:Key="DarkInputBackgroundColor">#223149</Color>
+    <Color x:Key="LightOverlayPopoutColor">#80101D35</Color>
+    <Color x:Key="DarkOverlayPopoutColor">#B3000000</Color>
+    <Color x:Key="LightRedColor">#BE3245</Color>
+    <Color x:Key="DarkRedColor">#FFA0AC</Color>
+    <Color x:Key="LightGreenColor">#147A55</Color>
+    <Color x:Key="DarkGreenColor">#7DDEB7</Color>
+    <Color x:Key="LightDangerSurfaceColor">#FFF0F2</Color>
+    <Color x:Key="DarkDangerSurfaceColor">#402A39</Color>
+    <!-- Monochrome icon tint stays legible on both light and dark surfaces. -->
+    <Color x:Key="IconColor">#76859D</Color>
+    <!-- Shared spacing rhythm and maximum readable content width. -->
+    <x:Double x:Key="SpaceXS">4</x:Double>
+    <x:Double x:Key="SpaceS">8</x:Double>
+    <x:Double x:Key="SpaceM">12</x:Double>
+    <x:Double x:Key="SpaceL">16</x:Double>
+    <x:Double x:Key="SpaceXL">24</x:Double>
+    <x:Double x:Key="SpaceXXL">32</x:Double>
+    <x:Double x:Key="ContentMaxWidth">720</x:Double>
+    <Thickness x:Key="PagePadding">24,20</Thickness>
+    <SolidColorBrush x:Key="PrimaryBrush" Color="{AppThemeBinding Light={StaticResource LightBackgroundColor}, Dark={StaticResource DarkBackgroundColor}}" />
+    <SolidColorBrush x:Key="SurfaceBrush" Color="{AppThemeBinding Light={StaticResource LightSurfaceColor}, Dark={StaticResource DarkSurfaceColor}}" />
+    <SolidColorBrush x:Key="SecondaryBrush" Color="{AppThemeBinding Light={StaticResource LightAccentColor}, Dark={StaticResource DarkAccentColor}}" />
+    <SolidColorBrush x:Key="PrimaryTransparent30Brush" Color="{AppThemeBinding Light={StaticResource LightAccentColorTransparent}, Dark={StaticResource DarkAccentColorTransparent}}" />
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="{AppThemeBinding Light={StaticResource LightAccentColorTransparent}, Dark={StaticResource DarkAccentColorTransparent}}" />
+    <SolidColorBrush x:Key="TextBrush" Color="{AppThemeBinding Light={StaticResource LightTextColor}, Dark={StaticResource DarkTextColor}}" />
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="{AppThemeBinding Light={StaticResource LightInfoTextColor}, Dark={StaticResource DarkInfoTextColor}}" />
+    <SolidColorBrush x:Key="PlaceHolderTextBrush" Color="{AppThemeBinding Light={StaticResource LightPlaceHolderTextColor}, Dark={StaticResource DarkPlaceHolderTextColor}}" />
+    <SolidColorBrush x:Key="LinesBrush" Color="{AppThemeBinding Light={StaticResource LightLinesColor}, Dark={StaticResource DarkLinesColor}}" />
+    <SolidColorBrush x:Key="InputOutlineBrush" Color="{AppThemeBinding Light={StaticResource LightInputBorderColor}, Dark={StaticResource DarkInputBorderColor}}" />
+    <SolidColorBrush x:Key="InputBoxesBackgroundBrush" Color="{AppThemeBinding Light={StaticResource LightInputBackgroundColor}, Dark={StaticResource DarkInputBackgroundColor}}" />
+    <SolidColorBrush x:Key="PopoutOverlayBrush" Color="{AppThemeBinding Light={StaticResource LightOverlayPopoutColor}, Dark={StaticResource DarkOverlayPopoutColor}}" />
+    <SolidColorBrush x:Key="GreenBrush" Color="{AppThemeBinding Light={StaticResource LightGreenColor}, Dark={StaticResource DarkGreenColor}}" />
+    <SolidColorBrush x:Key="RedBrush" Color="{AppThemeBinding Light={StaticResource LightRedColor}, Dark={StaticResource DarkRedColor}}" />
 </ResourceDictionary>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<toolkit:Popup xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+               xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+               x:Class="PiggyApp.Mobile.Popups.Threads.GroupsChoicePopup"
+               BackgroundColor="Transparent" Padding="0" Margin="16"
+               HorizontalOptions="Center" VerticalOptions="Center" MaximumWidthRequest="480">
+    <Border Style="{StaticResource CardBorderStyle}" Padding="0">
+        <ScrollView>
+            <VerticalStackLayout Padding="24" Spacing="16">
+                <Label Text="Nowy rachunek" Style="{StaticResource PageTitleStyle}" />
+                <Label Text="Utwórz miejsce na wspólne wydatki lub dołącz do istniejącej grupy." Style="{StaticResource PageSubtitleStyle}" />
+                <Button Text="Utwórz rachunek" Command="{Binding CreateCommand}" Style="{StaticResource PrimaryButtonStyle}" />
+                <Button Text="Dołącz za pomocą kodu" Command="{Binding EnterCodeCommand}" Style="{StaticResource SecondaryButtonStyle}" />
+                <Button Text="Anuluj" Command="{Binding CancelCommand}" Style="{StaticResource LinkButtonStyle}" />
+            </VerticalStackLayout>
+        </ScrollView>
+    </Border>
+</toolkit:Popup>

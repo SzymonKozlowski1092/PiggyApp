@@ -1,116 +1,89 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:PiggyApp.Mobile.Controls.Navigation"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="PiggyApp.Mobile.Controls.Navigation.BottomNavigationBar"
-             x:Name="Root"
-             HeightRequest="92">
-
-    <Grid Margin="16,0,16,12"
-          RowDefinitions="16,64">
-
-        <Border Grid.Row="1"
-                BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#353333}"
-                StrokeThickness="0"
-                Padding="10,5"
-                StrokeShape="RoundRectangle 18">
-            <Border.Shadow>
-                <Shadow Brush="#30000000"
-                        Offset="0,4"
-                        Radius="12"
-                        Opacity="0.7" />
-            </Border.Shadow>
-
-            <Grid ColumnDefinitions="*,*,*">
-                <VerticalStackLayout Grid.Column="0"
-                                     Margin="0,10,0,0"
-                                     Spacing="1"
-                                     WidthRequest="80"
-                                     HeightRequest="54"
-                                     HorizontalOptions="Center"
-                                     VerticalOptions="Center"
-                                     SemanticProperties.Description="{Binding LeftLabel, Source={x:Reference Root}}">
-                    <VerticalStackLayout.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnLeftTapped" />
-                    </VerticalStackLayout.GestureRecognizers>
-
-                    <Image Source="{Binding LeftIcon, Source={x:Reference Root}}"
-                           WidthRequest="25"
-                           HeightRequest="25"
-                           Aspect="AspectFit">
-                        <Image.Behaviors>
-                            <toolkit:IconTintColorBehavior
-                                TintColor="{Binding LeftItemColor, Source={x:Reference Root}}" />
-                        </Image.Behaviors>
+             x:Name="Root">
+    <Border Background="{StaticResource SurfaceBrush}" Stroke="{StaticResource LinesBrush}" StrokeThickness="1"
+            StrokeShape="RoundRectangle 24" Margin="16,0,16,12" Padding="8" MaximumWidthRequest="680" HorizontalOptions="Fill">
+        <Border.Shadow><Shadow Brush="#101D35" Offset="0,4" Radius="16" Opacity="0.06" /></Border.Shadow>
+        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="4">
+            <Border Grid.Column="0" StrokeThickness="0" StrokeShape="RoundRectangle 18" Padding="0" Background="Transparent">
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border" Binding="{Binding SelectedItem, Source={x:Reference Root}}" Value="{x:Static local:NavigationItemPosition.Left}">
+                        <Setter Property="Background" Value="{StaticResource AccentSoftBrush}" />
+                    </DataTrigger>
+                </Border.Triggers>
+                <Grid RowDefinitions="28,Auto" RowSpacing="4" Padding="4,8" MinimumHeightRequest="64">
+                    <Image Source="{Binding LeftIcon, Source={x:Reference Root}}" WidthRequest="24" HeightRequest="24" Aspect="AspectFit"
+                           InputTransparent="True" AutomationProperties.IsInAccessibleTree="False">
+                        <Image.Behaviors><toolkit:IconTintColorBehavior TintColor="{Binding LeftItemColor, Source={x:Reference Root}}" /></Image.Behaviors>
                     </Image>
-                    <Label Text="{Binding LeftLabel, Source={x:Reference Root}}"
-                           FontSize="11"
-                           TextColor="{Binding LeftItemColor, Source={x:Reference Root}}"
-                           HorizontalTextAlignment="Center" />
-                </VerticalStackLayout>
-
-                <VerticalStackLayout Grid.Column="2"
-                                     Margin="0,10,0,0"
-                                     Spacing="1"
-                                     WidthRequest="80"
-                                     HeightRequest="54"
-                                     HorizontalOptions="Center"
-                                     VerticalOptions="Center"
-                                     SemanticProperties.Description="{Binding RightLabel, Source={x:Reference Root}}">
-                    <VerticalStackLayout.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnRightTapped" />
-                    </VerticalStackLayout.GestureRecognizers>
-
-                    <Image Source="{Binding RightIcon, Source={x:Reference Root}}"
-                           WidthRequest="25"
-                           HeightRequest="25"
-                           Aspect="AspectFit">
-                        <Image.Behaviors>
-                            <toolkit:IconTintColorBehavior
-                                TintColor="{Binding RightItemColor, Source={x:Reference Root}}" />
-                        </Image.Behaviors>
-                    </Image>
-                    <Label Text="{Binding RightLabel, Source={x:Reference Root}}"
-                           FontSize="11"
-                           TextColor="{Binding RightItemColor, Source={x:Reference Root}}"
-                           HorizontalTextAlignment="Center" />
-                </VerticalStackLayout>
-            </Grid>
-        </Border>
-
-        <VerticalStackLayout Grid.RowSpan="2"
-                             Spacing="1"
-                             WidthRequest="80"
-                             HorizontalOptions="Center"
-                             VerticalOptions="Start"
-                             SemanticProperties.Description="{Binding CenterLabel, Source={x:Reference Root}}">
-            <VerticalStackLayout.GestureRecognizers>
-                <TapGestureRecognizer Tapped="OnCenterTapped" />
-            </VerticalStackLayout.GestureRecognizers>
-
-            <Border x:Name="HomeButton"
-                    WidthRequest="56"
-                    HeightRequest="56"
-                    Padding="9"
-                    BackgroundColor="{Binding CenterItemColor, Source={x:Reference Root}}"
-                    Stroke="{AppThemeBinding Light=#FFFFFF, Dark=#353333}"
-                    StrokeThickness="5"
-                    StrokeShape="RoundRectangle 28">
-                <Image Source="{Binding CenterIcon, Source={x:Reference Root}}"
-                       WidthRequest="30"
-                       HeightRequest="30"
-                       Aspect="AspectFit">
-                    <Image.Behaviors>
-                        <toolkit:IconTintColorBehavior TintColor="#FFFFFF" />
-                    </Image.Behaviors>
-                </Image>
+                    <Label Grid.Row="1" Text="{Binding LeftLabel, Source={x:Reference Root}}" TextColor="{Binding LeftItemColor, Source={x:Reference Root}}"
+                           FontFamily="Inter" FontSize="12" FontAttributes="Bold" HorizontalTextAlignment="Center"
+                           InputTransparent="True" AutomationProperties.IsInAccessibleTree="False" />
+                    <Button Grid.RowSpan="2" Margin="-4,-8" BackgroundColor="Transparent" BorderWidth="2" CornerRadius="18" Padding="0"
+                            Clicked="OnLeftClicked" SemanticProperties.Description="{Binding LeftLabel, Source={x:Reference Root}}"
+                            AutomationId="NavigateBills">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding SelectedItem, Source={x:Reference Root}}" Value="{x:Static local:NavigationItemPosition.Left}">
+                                <Setter Property="SemanticProperties.Hint" Value="Bieżąca zakładka" />
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                </Grid>
             </Border>
-
-            <Label Text="{Binding CenterLabel, Source={x:Reference Root}}"
-                   FontSize="11"
-                   FontAttributes="Bold"
-                   TextColor="{Binding CenterLabelColor, Source={x:Reference Root}}"
-                   HorizontalTextAlignment="Center" />
-        </VerticalStackLayout>
-    </Grid>
+            <Border Grid.Column="1" StrokeThickness="0" StrokeShape="RoundRectangle 18" Padding="0" Background="Transparent">
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border" Binding="{Binding SelectedItem, Source={x:Reference Root}}" Value="{x:Static local:NavigationItemPosition.Center}">
+                        <Setter Property="Background" Value="{StaticResource AccentSoftBrush}" />
+                    </DataTrigger>
+                </Border.Triggers>
+                <Grid RowDefinitions="28,Auto" RowSpacing="4" Padding="4,8" MinimumHeightRequest="64">
+                    <Image Source="{Binding CenterIcon, Source={x:Reference Root}}" WidthRequest="24" HeightRequest="24" Aspect="AspectFit"
+                           InputTransparent="True" AutomationProperties.IsInAccessibleTree="False">
+                        <Image.Behaviors><toolkit:IconTintColorBehavior TintColor="{Binding CenterItemColor, Source={x:Reference Root}}" /></Image.Behaviors>
+                    </Image>
+                    <Label Grid.Row="1" Text="{Binding CenterLabel, Source={x:Reference Root}}" TextColor="{Binding CenterItemColor, Source={x:Reference Root}}"
+                           FontFamily="Inter" FontSize="12" FontAttributes="Bold" HorizontalTextAlignment="Center"
+                           InputTransparent="True" AutomationProperties.IsInAccessibleTree="False" />
+                    <Button Grid.RowSpan="2" Margin="-4,-8" BackgroundColor="Transparent" BorderWidth="2" CornerRadius="18" Padding="0"
+                            Clicked="OnCenterClicked" SemanticProperties.Description="{Binding CenterLabel, Source={x:Reference Root}}"
+                            AutomationId="NavigateHome">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding SelectedItem, Source={x:Reference Root}}" Value="{x:Static local:NavigationItemPosition.Center}">
+                                <Setter Property="SemanticProperties.Hint" Value="Bieżąca zakładka" />
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                </Grid>
+            </Border>
+            <Border Grid.Column="2" StrokeThickness="0" StrokeShape="RoundRectangle 18" Padding="0" Background="Transparent">
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border" Binding="{Binding SelectedItem, Source={x:Reference Root}}" Value="{x:Static local:NavigationItemPosition.Right}">
+                        <Setter Property="Background" Value="{StaticResource AccentSoftBrush}" />
+                    </DataTrigger>
+                </Border.Triggers>
+                <Grid RowDefinitions="28,Auto" RowSpacing="4" Padding="4,8" MinimumHeightRequest="64">
+                    <Image Source="{Binding RightIcon, Source={x:Reference Root}}" WidthRequest="24" HeightRequest="24" Aspect="AspectFit"
+                           InputTransparent="True" AutomationProperties.IsInAccessibleTree="False">
+                        <Image.Behaviors><toolkit:IconTintColorBehavior TintColor="{Binding RightItemColor, Source={x:Reference Root}}" /></Image.Behaviors>
+                    </Image>
+                    <Label Grid.Row="1" Text="{Binding RightLabel, Source={x:Reference Root}}" TextColor="{Binding RightItemColor, Source={x:Reference Root}}"
+                           FontFamily="Inter" FontSize="12" FontAttributes="Bold" HorizontalTextAlignment="Center"
+                           InputTransparent="True" AutomationProperties.IsInAccessibleTree="False" />
+                    <Button Grid.RowSpan="2" Margin="-4,-8" BackgroundColor="Transparent" BorderWidth="2" CornerRadius="18" Padding="0"
+                            Clicked="OnRightClicked" SemanticProperties.Description="{Binding RightLabel, Source={x:Reference Root}}"
+                            AutomationId="NavigateContacts">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding SelectedItem, Source={x:Reference Root}}" Value="{x:Static local:NavigationItemPosition.Right}">
+                                <Setter Property="SemanticProperties.Hint" Value="Bieżąca zakładka" />
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
 </ContentView>

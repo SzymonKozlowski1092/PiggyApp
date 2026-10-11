@@ -14,7 +14,19 @@ namespace PiggyApp.Mobile
 
         protected override Window CreateWindow(IActivationState? activationState)
         {
-            return new Window(_serviceProvider.GetRequiredService<StartupPage>());
+            _ = _serviceProvider.GetRequiredService<PiggyApp.Frontend.Presentation.Abstractions.Preferences.IThemePreferenceService>();
+            var window = new Window(_serviceProvider.GetRequiredService<StartupPage>())
+            {
+                Title = "PiggyApp",
+                MinimumWidth = 320,
+                MinimumHeight = 480
+            };
+#if WINDOWS
+            // Start with the mobile layout while keeping the desktop window resizable.
+            window.Width = 430;
+            window.Height = 840;
+#endif
+            return window;
         }
     }
 }

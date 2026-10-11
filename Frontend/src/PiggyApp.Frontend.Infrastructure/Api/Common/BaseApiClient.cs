@@ -22,6 +22,12 @@ internal abstract class BaseApiClient
     protected Task<ApiResult<TResponse>> SendAsync<TResponse>(
         HttpMethod httpMethod,
         string url,
+        CancellationToken ct = default)
+        => SendAsync<TResponse, object?>(httpMethod, url, null, ct);
+
+    protected Task<ApiResult<TResponse>> SendAsync<TResponse>(
+        HttpMethod httpMethod,
+        string url,
         object? queryParams,
         CancellationToken ct = default)
         => SendAsync<TResponse, object?>(httpMethod, BuildUrl(url, queryParams), null, ct);
@@ -187,8 +193,10 @@ internal abstract class BaseApiClient
 
         try
         {
-            return JsonSerializer.Deserialize<ApiError>(content, _jsonOptions)
-                   ?? ApiError.FromRaw("Serwer zwrócił nieczytelną odpowiedź błędu.", status);
+            var error = JsonSerializer.Deserialize<ApiError>(content, _jsonOptions);
+            return error is null
+                ? ApiError.FromRaw("Serwer zwrócił nieczytelną odpowiedź błędu.", status)
+                : error with { Status = status };
         }
         catch (JsonException ex)
         {

@@ -10,5 +10,12 @@ namespace PiggyApp.Frontend.Application.Abstractions.Threads
         Task<ApiResult<PagedResult<ThreadPreviewResponseDto>>> GetPagedUserThreads(
             GetUserThreadsParams queryParams,
             CancellationToken ct = default);
+
+        Task<ApiResult<ThreadDetailsResponseDto>> GetByIdAsync(Guid threadId, CancellationToken ct = default);
+        Task<ApiResult<ThreadDetailsResponseDto>> CreateGroupAsync(CreateGroupRequest request, CancellationToken ct = default);
+        Task<ApiResult<ThreadDetailsResponseDto>> CreateContactAsync(CreateContactRequest request, CancellationToken ct = default);
+        Task<ApiResult<InviteCodeResponseDto>> GetInviteCodeAsync(Guid? threadId, CancellationToken ct = default);
+        Task<ApiResult<InviteCodeResponseDto>> CreateInviteCodeAsync(CreateInviteCodeRequest request, CancellationToken ct = default);
+        Task<ApiResult> UseInviteCodeAsync(string inviteCode, CancellationToken ct = default);
     }
 }

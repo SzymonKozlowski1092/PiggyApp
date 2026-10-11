@@ -153,13 +153,13 @@ public partial class BottomNavigationBar : ContentView
         UpdateSelection();
     }
 
-    private async void OnLeftTapped(object? sender, TappedEventArgs e) =>
+    private async void OnLeftClicked(object? sender, EventArgs e) =>
         await ExecuteOrNavigateAsync(LeftCommand, LeftRoute);
 
-    private async void OnCenterTapped(object? sender, TappedEventArgs e) =>
+    private async void OnCenterClicked(object? sender, EventArgs e) =>
         await ExecuteOrNavigateAsync(CenterCommand, CenterRoute);
 
-    private async void OnRightTapped(object? sender, TappedEventArgs e) =>
+    private async void OnRightClicked(object? sender, EventArgs e) =>
         await ExecuteOrNavigateAsync(RightCommand, RightRoute);
 
     private static async Task ExecuteOrNavigateAsync(ICommand? command, string route)

@@ -1,4 +1,6 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
+using PiggyApp.Backend.Integrations.UserProfileService.Abstractions.Services;
+using PiggyApp.Backend.Integrations.UserProfileService.Infrastructure.Services;
 using UserProfile.Grpc;
 
 namespace PiggyApp.Backend.Integrations.UserProfileService.Infrastructure.Extensions
@@ -11,6 +13,7 @@ namespace PiggyApp.Backend.Integrations.UserProfileService.Infrastructure.Extens
             {
                 options.Address = new Uri("https://user-profile-api");
             });
+            services.AddScoped<IProfileService, ProfileService>();
         }
     }
 }

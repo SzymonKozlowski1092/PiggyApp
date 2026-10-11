@@ -31,4 +31,8 @@
     <Folder Include="Persistance\EntitiesConfig\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="PiggyApp.Threads.Integration.Tests" />
+  </ItemGroup>
+
 </Project>
