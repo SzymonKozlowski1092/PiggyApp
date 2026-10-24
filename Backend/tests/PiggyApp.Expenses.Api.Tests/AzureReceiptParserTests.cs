@@ -76,6 +76,176 @@ public sealed class AzureReceiptParserTests
     }
 
     [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task PolishWeightedReceipt_ReconcilesMisclassifiedFieldsUsingPrintedArithmeticAndReceiptTotal(
+        bool useSpans, bool taxLettersReadAsZero)
+    {
+        // Representative Azure fields based on the reported receipt, not a recorded Azure response.
+        string[] names = ["Ser żółty", "Jabłka", "Gruszki"];
+        string[] lines =
+        [
+            "Ser żółty 0.500kg*11.90 5.95B",
+            taxLettersReadAsZero ? "Jabłka 3.000*4.40 13.200" : "Jabłka 3.000*4.40 13.20D",
+            taxLettersReadAsZero ? "Gruszki 2.000kg*7.50 15.000" : "Gruszki 2.000kg*7.50 15.00C"
+        ];
+        double[] wrongTotals = [5.95, 13200, 15000];
+        double[] wrongPrices = [0.5, 3000, 2];
+        var content = "Sklep 🛒\n" + string.Join('\n', lines) + "\nSUMA: PLN 34.15";
+        var items = lines.Select((line, index) => MisclassifiedItem(
+            names[index], useSpans ? null : line, wrongTotals[index], wrongPrices[index],
+            spans: useSpans ? [DocumentSpan(content.IndexOf(line, StringComparison.Ordinal), line.Length)] : null)).ToArray();
+        var transport = new StubClient
+        {
+            Result = ResultFor(Fields(
+                ("Items", List(items)),
+                ("Total", RawCurrency(34150, "PLN 34.15")),
+                ("TransactionDate", DocumentField(DocumentFieldType.Date,
+                    valueDate: new DateTimeOffset(2018, 8, 14, 0, 0, 0, TimeSpan.FromHours(2))))), content)
+        };
+
+        var result = await new AzureReceiptParser(transport).ParseReceiptAsync([1], CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal("PLN", result.Data!.CurrencyCode);
+        Assert.Equal(new DateOnly(2018, 8, 14), result.Data.Date);
+        Assert.Collection(result.Data.Items,
+            item => AssertReceiptLine(item, "Ser żółty", 0.5m, 11.90m, 5.95m),
+            item => AssertReceiptLine(item, "Jabłka", 3m, 4.40m, 13.20m),
+            item => AssertReceiptLine(item, "Gruszki", 2m, 7.50m, 15m));
+        Assert.Equal(34.15m, result.Data.Items.Sum(item => item.Total));
+    }
+
+    [Fact]
+    public async Task PolishReceipt_CommaDecimalsAndWrappedContent_AreReadWithoutChangingOtherItems()
+    {
+        var transport = new StubClient
+        {
+            Result = ResultFor(Fields(
+                ("Items", List(
+                    MisclassifiedItem("Ser żółty", "Ser  żółty\n0,500 kg × 11,90\n5,95 B", 5950, 0.5),
+                    Item("Chleb", 10, "PLN", 2, 5))),
+                ("Total", RawCurrency(15.95, "15,95 PLN"))))
+        };
+
+        var result = await new AzureReceiptParser(transport).ParseReceiptAsync([1], CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.Collection(result.Data!.Items,
+            item => AssertReceiptLine(item, "Ser żółty", 0.5m, 11.90m, 5.95m),
+            item => AssertReceiptLine(item, "Chleb", 2m, 5m, 10m));
+    }
+
+    [Theory]
+    [InlineData("Jabłka 3.000*4.40 13.20D", "14.20", 14.20)]
+    [InlineData("Jabłka 3.000*4.40 13.30D", "13.30", 13.30)]
+    [InlineData("Gruszki 3.000*4.40 13.20D", "13.20", 13.20)]
+    [InlineData("Jabłka 3.000*4.40 13200", "13.20", 13.20)]
+    [InlineData("Jabłka 3*4,400 13,200", "13200.00", 13200)]
+    [InlineData("Jabłka 3.000*4.40 13.20D", "13,200", 13200)]
+    [InlineData("Jabłka 3.000*4.40 13.20D", "1,320.00", 1320)]
+    [InlineData("Jabłka 3.000*4.40 13.20D\nGruszki 2.000*7.50 15.00C", "28.20", 28.20)]
+    [InlineData("Jabłka 9999999999999999999999999999*99.00 13.20D", "13.20", 13.20)]
+    public async Task UnverifiedRawNumbers_DoNotSilentlyReplaceAzureFields(
+        string rawLine, string rawTotal, double receiptTotal)
+    {
+        var transport = new StubClient
+        {
+            Result = ResultFor(Fields(
+                ("Items", List(MisclassifiedItem("Jabłka", rawLine, 13200, 3000))),
+                ("Total", RawCurrency(receiptTotal, rawTotal))))
+        };
+
+        var result = await new AzureReceiptParser(transport).ParseReceiptAsync([1], CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        var item = Assert.Single(result.Data!.Items);
+        Assert.Equal(13200m, item.Total);
+        Assert.Equal(3000m, item.UnitPrice);
+        Assert.Null(item.Quantity);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("EUR")]
+    public async Task NonPolishOrUnidentifiedCurrency_DoesNotUsePolishDecimalRules(string? currency)
+    {
+        var transport = new StubClient
+        {
+            Result = ResultFor(Fields(
+                ("Items", List(MisclassifiedItem("Jabłka", "Jabłka 3.000*4.40 13.20D", 13200, 3000, currency))),
+                ("Total", RawCurrency(13.20, "13.20", currency))))
+        };
+
+        var result = await new AzureReceiptParser(transport).ParseReceiptAsync([1], CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        var item = Assert.Single(result.Data!.Items);
+        Assert.Equal(13200m, item.Total);
+        Assert.Null(item.Quantity);
+    }
+
+    [Theory]
+    [InlineData(-1, 35)]
+    [InlineData(0, int.MaxValue)]
+    [InlineData(500, 35)]
+    [InlineData(0, 0)]
+    public async Task MissingItemContentAndInvalidSpans_DoNotSearchOtherReceiptText(int offset, int length)
+    {
+        var transport = new StubClient
+        {
+            Result = ResultFor(Fields(
+                ("Items", List(MisclassifiedItem("Jabłka", null, 13200, 3000,
+                    spans: [DocumentSpan(offset, length)]))),
+                ("Total", RawCurrency(13.20, "13.20"))), "Jabłka 3.000*4.40 13.20D")
+        };
+
+        var result = await new AzureReceiptParser(transport).ParseReceiptAsync([1], CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        var item = Assert.Single(result.Data!.Items);
+        Assert.Equal(13200m, item.Total);
+        Assert.Null(item.Quantity);
+    }
+
+    [Fact]
+    public async Task MissingReceiptTotal_DoesNotApplyUnconfirmedLineCorrections()
+    {
+        var transport = new StubClient
+        {
+            Result = ResultForItems(MisclassifiedItem("Jabłka", "Jabłka 3.000*4.40 13.20D", 13200, 3000))
+        };
+
+        var result = await new AzureReceiptParser(transport).ParseReceiptAsync([1], CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        var item = Assert.Single(result.Data!.Items);
+        Assert.Equal(13200m, item.Total);
+        Assert.Null(item.Quantity);
+    }
+
+    [Theory]
+    [InlineData(2, 5, 2, 5)]
+    [InlineData(2, 1, 1, 10)]
+    public async Task RawArithmetic_ReplacesInconsistentFieldsButPreservesEquallyValidStructuredAmounts(
+        double quantity, double price, decimal expectedQuantity, decimal expectedPrice)
+    {
+        var transport = new StubClient
+        {
+            Result = ResultFor(Fields(
+                ("Items", List(Item("Produkt", 10, "PLN", quantity, price, "Produkt 1*10.00 10.00"))),
+                ("Total", RawCurrency(10, "10.00"))))
+        };
+
+        var result = await new AzureReceiptParser(transport).ParseReceiptAsync([1], CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        AssertReceiptLine(Assert.Single(result.Data!.Items), "Produkt", expectedQuantity, expectedPrice, 10m);
+    }
+
+    [Theory]
     [InlineData(0, 2)]
     [InlineData(23, -2)]
     public async Task TransactionDate_PreservesCalendarDayAcrossUtcDateBoundaries(int hour, int offsetHours)
@@ -370,21 +540,40 @@ public sealed class AzureReceiptParserTests
     private static DocumentField Currency(double amount, string? code = null) =>
         DocumentField(DocumentFieldType.Currency, valueCurrency: CurrencyValue(amount: amount, currencyCode: code));
 
+    private static DocumentField RawCurrency(double amount, string? content, string? code = "PLN") =>
+        DocumentField(DocumentFieldType.Currency, content: content,
+            valueCurrency: CurrencyValue(amount: amount, currencyCode: code));
+
+    private static DocumentField MisclassifiedItem(string name, string? content, double total, double price,
+        string? code = "PLN", IEnumerable<DocumentSpan>? spans = null) =>
+        DocumentField(DocumentFieldType.Dictionary, content: content, spans: spans, valueDictionary: Fields(
+            ("Description", Text(name)), ("TotalPrice", Currency(total, code)), ("Price", Currency(price, code))));
+
+    private static void AssertReceiptLine(PiggyApp.Backend.Integrations.Ocr.Abstractions.Models.ReceiptItem item,
+        string name, decimal quantity, decimal price, decimal total)
+    {
+        Assert.Equal(name, item.Name);
+        Assert.Equal(quantity, item.Quantity);
+        Assert.Equal(price, item.UnitPrice);
+        Assert.Equal(total, item.Total);
+    }
+
     private static DocumentField List(params DocumentField[] items) =>
         DocumentField(DocumentFieldType.List, valueList: items);
 
-    private static DocumentField Item(string name, double total, string? currency = null, double? quantity = null, double? price = null)
+    private static DocumentField Item(string name, double total, string? currency = null, double? quantity = null,
+        double? price = null, string? content = null)
     {
         var fields = new Dictionary<string, DocumentField> { ["Description"] = Text(name), ["TotalPrice"] = Currency(total, currency) };
         if (quantity.HasValue) fields["Quantity"] = DocumentField(DocumentFieldType.Double, valueDouble: quantity);
         if (price.HasValue) fields["Price"] = Currency(price.Value, currency);
-        return DocumentField(DocumentFieldType.Dictionary, valueDictionary: DocumentFieldDictionary(fields));
+        return DocumentField(DocumentFieldType.Dictionary, content: content, valueDictionary: DocumentFieldDictionary(fields));
     }
 
     private static AnalyzeResult ResultForItems(params DocumentField[] items) => ResultFor(Fields(("Items", List(items))));
 
-    private static AnalyzeResult ResultFor(DocumentFieldDictionary fields) => AnalyzeResult(
-        documents: [AnalyzedDocument(documentType: "receipt", fields: fields)]);
+    private static AnalyzeResult ResultFor(DocumentFieldDictionary fields, string? content = null) => AnalyzeResult(
+        content: content, documents: [AnalyzedDocument(documentType: "receipt", fields: fields)]);
 
     private sealed class StubClient : DocumentIntelligenceClient
     {

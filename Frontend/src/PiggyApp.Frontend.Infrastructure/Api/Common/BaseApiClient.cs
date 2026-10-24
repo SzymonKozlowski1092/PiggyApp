@@ -9,10 +9,10 @@ internal abstract class BaseApiClient
     private readonly HttpClient _httpClient;
     private readonly JsonSerializerOptions _jsonOptions;
 
-    protected BaseApiClient(HttpClient httpClient, bool propertyNameCaseInsensitive = true)
+    protected BaseApiClient(HttpClient httpClient, bool propertyNameCaseInsensitive = true, TimeSpan? timeout = null)
     {
         _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
-        _httpClient.Timeout = TimeSpan.FromSeconds(10);
+        _httpClient.Timeout = timeout ?? TimeSpan.FromSeconds(10);
         _jsonOptions = new JsonSerializerOptions
         {
             PropertyNameCaseInsensitive = propertyNameCaseInsensitive
@@ -178,7 +178,9 @@ internal abstract class BaseApiClient
 
         if (request is not null)
         {
-            httpRequest.Content = JsonContent.Create(request, options: _jsonOptions);
+            httpRequest.Content = request is HttpContent content
+                ? content
+                : JsonContent.Create(request, options: _jsonOptions);
         }
 
         return httpRequest;
