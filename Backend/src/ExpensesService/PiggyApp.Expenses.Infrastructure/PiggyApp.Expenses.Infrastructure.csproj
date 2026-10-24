@@ -23,6 +23,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Shared\Integrations\Currencies\PiggyApp.Backend.Integrations.Currencies.Infrastructure\PiggyApp.Backend.Integrations.Currencies.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Shared\Integrations\Ocr\PiggyApp.Backend.Integrations.Ocr.Infrastructure\PiggyApp.Backend.Integrations.Ocr.Infrastructure.csproj" />
     <ProjectReference Include="..\..\Shared\Integrations\Internal\ThreadsService\PiggyApp.Backend.Integrations.Threads.Infrastructure\PiggyApp.Backend.Integrations.ThreadsService.Infrastructure.csproj" />
     <ProjectReference Include="..\..\Shared\PiggyApp.Backend.Shared.Infrastructure\PiggyApp.Backend.Shared.Infrastructure.csproj" />
     <ProjectReference Include="..\PiggyApp.Expenses.Application\PiggyApp.Expenses.Application.csproj" />

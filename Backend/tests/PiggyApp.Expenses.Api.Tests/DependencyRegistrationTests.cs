@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
+using PiggyApp.Backend.Integrations.Ocr.Infrastructure.Configuration;
 using PiggyApp.Backend.Shared.Application.Results;
 using PiggyApp.Expenses.Api.Controllers;
 using PiggyApp.Expenses.Api.Extensions;
@@ -39,6 +41,8 @@ public sealed class DependencyRegistrationTests
             ["Jwt:PublicKeyPem"] = rsa.ExportSubjectPublicKeyInfoPem(),
             ["Jwt:Issuer"] = "test-issuer",
             ["Jwt:Audience"] = "test-audience",
+            ["Ocr:Endpoint"] = "https://ocr.example.test/",
+            ["Ocr:ApiKey"] = "test-api-key",
             ["ConnectionStrings:piggyapp-expenses"] = "Server=localhost;Database=expenses-test;User Id=test;Password=test;TrustServerCertificate=True"
         });
         builder.AddServiceDefaults();
@@ -47,6 +51,10 @@ public sealed class DependencyRegistrationTests
         builder.AddInfrastructure();
         await using var app = builder.Build();
         using var scope = app.Services.CreateScope();
+
+        var ocrOptions = scope.ServiceProvider.GetRequiredService<IOptions<OcrOptions>>().Value;
+        Assert.Equal("https://ocr.example.test/", ocrOptions.Endpoint);
+        Assert.Equal("test-api-key", ocrOptions.ApiKey);
 
         Resolve<CreateExpenseCommand, ExpenseDetailsResponseDto>(scope.ServiceProvider);
         Resolve<UpdateExpenseCommand, ExpenseDetailsResponseDto>(scope.ServiceProvider);
