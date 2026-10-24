@@ -38,6 +38,10 @@
     <Project Path="src/Shared/Integrations/Internal/UserProfileService/PiggyApp.Backend.Integrations.UserProfile.Abstractions/PiggyApp.Backend.Integrations.UserProfileService.Abstractions.csproj" />
     <Project Path="src/Shared/Integrations/Internal/UserProfileService/PiggyApp.Backend.Integrations.UserProfile.Infrastructure/PiggyApp.Backend.Integrations.UserProfileService.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/src/Shared/Integrations/Ocr/">
+    <Project Path="src/Shared/Integrations/Ocr/PiggyApp.Backend.Integrations.Ocr.Abstractions/PiggyApp.Backend.Integrations.Ocr.Abstractions.csproj" Id="1693ed4b-9a36-4211-a84a-6c63844f707d" />
+    <Project Path="src/Shared/Integrations/Ocr/PiggyApp.Backend.Integrations.Ocr.Infrastructure/PiggyApp.Backend.Integrations.Ocr.Infrastructure.csproj" Id="2c212a93-c65b-4cfd-8cad-345c00a1f072" />
+  </Folder>
   <Folder Name="/src/ThreadsService/">
     <Project Path="src/ThreadsService/PiggyApp.Threads.API/PiggyApp.Threads.API.csproj" Id="d3cf41fe-8cd1-49b6-b21f-4f49d1994e1a" />
     <Project Path="src/ThreadsService/PiggyApp.Threads.Application/PiggyApp.Threads.Application.csproj" Id="a4a16db9-ee7e-47cf-ac44-b50b33892d2a" />

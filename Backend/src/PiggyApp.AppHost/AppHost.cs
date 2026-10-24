@@ -8,6 +8,8 @@ var jwtKeyId = builder.AddParameter("jwt-key-id");
 var jwtIssuer = builder.AddParameter("jwt-issuer", secret: true);
 var jwtAudience = builder.AddParameter("jwt-audience", secret: true);
 var sqlPassword = builder.AddParameter("sql-password", secret: true);
+var ocrEndpoint = builder.AddParameter("ocr-endpoint", secret: true);
+var ocrApiKey = builder.AddParameter("ocr-api-key", secret: true);
 
 var sql = builder.AddSqlServer("sql", password: sqlPassword, port: 14333)
     .WithDataVolume()
@@ -66,6 +68,8 @@ var expensesApi = builder.AddProject<Projects.PiggyApp_Expenses_Api>("expenses-a
     .WithReference(userProfileApi)
     .WithReference(threadsApi)
     .WithReference(identityApi)
+    .WithEnvironment("Ocr__Endpoint", ocrEndpoint)
+    .WithEnvironment("Ocr__ApiKey", ocrApiKey)
     .WithEnvironment("Jwt__PublicKeyPem", jwtPublicKey)
     .WithEnvironment("Jwt__Issuer", jwtIssuer)
     .WithEnvironment("Jwt__Audience", jwtAudience)

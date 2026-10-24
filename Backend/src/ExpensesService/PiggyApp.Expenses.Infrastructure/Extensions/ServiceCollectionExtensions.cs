@@ -14,6 +14,7 @@ using System.Security.Cryptography;
 using PiggyApp.Expenses.Domain.Repositories;
 using PiggyApp.Expenses.Infrastructure.Repositories;
 using PiggyApp.Backend.Integrations.Currencies.Infrastructure.Extensions;
+using PiggyApp.Backend.Integrations.Ocr.Infrastructure.Extensions;
 using PiggyApp.Expenses.Application.Abstractions.Services;
 using PiggyApp.Expenses.Domain.Services;
 using PiggyApp.Expenses.Infrastructure.Services;
@@ -32,6 +33,7 @@ namespace PiggyApp.Expenses.Infrastructure.Extensions
 
             builder.Services.AddPersistance();
             builder.Services.AddServices();
+            builder.Services.AddOcr(builder.Configuration);
 
             var publicKeyPem = builder.Configuration["Jwt:PublicKeyPem"];
 
