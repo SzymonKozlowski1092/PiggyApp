@@ -12,6 +12,7 @@ using PiggyApp.Backend.Shared.Application.Results;
 using PiggyApp.Expenses.Api.Controllers;
 using PiggyApp.Expenses.Api.Extensions;
 using PiggyApp.Expenses.Application.Expenses.Commands.CreateExpense;
+using PiggyApp.Expenses.Application.Expenses.Commands.ParseExpenseReceipt;
 using PiggyApp.Expenses.Application.Expenses.Commands.UpdateExpense;
 using PiggyApp.Expenses.Application.Expenses.Dtos.Responses;
 using PiggyApp.Expenses.Application.Expenses.Queries.GetBalances;
@@ -60,6 +61,7 @@ public sealed class DependencyRegistrationTests
         Assert.IsType<AzureReceiptParser>(scope.ServiceProvider.GetRequiredService<IReceiptParser>());
 
         Resolve<CreateExpenseCommand, ExpenseDetailsResponseDto>(scope.ServiceProvider);
+        Resolve<ParseExpenseReceiptCommand, ExpenseReceiptDraftResponseDto>(scope.ServiceProvider);
         Resolve<UpdateExpenseCommand, ExpenseDetailsResponseDto>(scope.ServiceProvider);
         Resolve<GetExpenseByIdQuery, ExpenseDetailsResponseDto>(scope.ServiceProvider);
         Resolve<GetExpensesByThreadIdQuery, List<ExpensePreviewResponseDto>>(scope.ServiceProvider);
