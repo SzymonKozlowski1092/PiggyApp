@@ -7,11 +7,13 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Azure.AI.DocumentIntelligence" />
     <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\PiggyApp.Backend.Shared.Infrastructure\PiggyApp.Backend.Shared.Infrastructure.csproj" />
+    <ProjectReference Include="..\PiggyApp.Backend.Integrations.Ocr.Abstractions\PiggyApp.Backend.Integrations.Ocr.Abstractions.csproj" />
   </ItemGroup>
 
 </Project>

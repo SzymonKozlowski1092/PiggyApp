@@ -5,7 +5,9 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
+using PiggyApp.Backend.Integrations.Ocr.Abstractions.Services;
 using PiggyApp.Backend.Integrations.Ocr.Infrastructure.Configuration;
+using PiggyApp.Backend.Integrations.Ocr.Infrastructure.Services;
 using PiggyApp.Backend.Shared.Application.Results;
 using PiggyApp.Expenses.Api.Controllers;
 using PiggyApp.Expenses.Api.Extensions;
@@ -55,6 +57,7 @@ public sealed class DependencyRegistrationTests
         var ocrOptions = scope.ServiceProvider.GetRequiredService<IOptions<OcrOptions>>().Value;
         Assert.Equal("https://ocr.example.test/", ocrOptions.Endpoint);
         Assert.Equal("test-api-key", ocrOptions.ApiKey);
+        Assert.IsType<AzureReceiptParser>(scope.ServiceProvider.GetRequiredService<IReceiptParser>());
 
         Resolve<CreateExpenseCommand, ExpenseDetailsResponseDto>(scope.ServiceProvider);
         Resolve<UpdateExpenseCommand, ExpenseDetailsResponseDto>(scope.ServiceProvider);
