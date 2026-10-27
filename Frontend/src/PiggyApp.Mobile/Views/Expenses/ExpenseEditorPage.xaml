@@ -7,125 +7,167 @@
     Title="{Binding PageTitle}" Shell.NavBarIsVisible="False"
     BackgroundColor="{AppThemeBinding Light={StaticResource LightBackgroundColor}, Dark={StaticResource DarkBackgroundColor}}">
     <Grid>
-        <ScrollView IsEnabled="{Binding IsEditorSurfaceEnabled}"
+        <ScrollView x:Name="EditorScrollView" IsEnabled="{Binding IsEditorSurfaceEnabled}"
                     InputTransparent="{Binding IsParticipantEditorOpen}"
                     AutomationProperties.ExcludedWithChildren="{Binding IsParticipantEditorOpen}">
-            <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="24"
+            <ScrollView.Triggers>
+                <DataTrigger TargetType="ScrollView" Binding="{Binding IsReadingReceipt}" Value="True">
+                    <Setter Property="InputTransparent" Value="True"/>
+                    <Setter Property="AutomationProperties.ExcludedWithChildren" Value="True"/>
+                </DataTrigger>
+            </ScrollView.Triggers>
+            <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="16"
                                  MaximumWidthRequest="{StaticResource ContentMaxWidth}" HorizontalOptions="Fill">
-                <VerticalStackLayout Spacing="8">
-                    <Label Text="{Binding PageTitle}" Style="{StaticResource PageTitleStyle}" SemanticProperties.HeadingLevel="Level1"/>
-                    <!-- API nie pozwala zmieniać waluty istniejącego wydatku. -->
-                    <HorizontalStackLayout Spacing="8">
-                        <Label Text="Waluta rachunku" Style="{StaticResource SecondaryLabelStyle}"/>
-                        <Label Text="{Binding CurrencyCode}" Style="{StaticResource SecondaryLabelStyle}" FontAttributes="Bold"/>
-                    </HorizontalStackLayout>
-                </VerticalStackLayout>
+                <Label Text="{Binding PageTitle}" Style="{StaticResource PageTitleStyle}" SemanticProperties.HeadingLevel="Level1"/>
+                <Label Text="{Binding CurrencyCode, StringFormat='Waluta: {0}'}" IsVisible="{Binding IsEditing}" Style="{StaticResource SecondaryLabelStyle}"/>
                 <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}"/>
                 <Label Text="{Binding AvailabilityMessage}" Style="{StaticResource OptionalMessageStyle}"/>
-                <VerticalStackLayout Spacing="8">
+                <Border Style="{StaticResource CardBorderStyle}" Padding="12" IsVisible="{Binding IsCreating}">
+                    <VerticalStackLayout Spacing="6">
+                        <Button x:Name="ImportReceiptButton" Text="Wczytaj paragon" Command="{Binding ImportReceiptCommand}"
+                                IsEnabled="{Binding CanImportReceipt}" Style="{StaticResource SecondaryButtonStyle}"/>
+                        <Label Text="JPEG / PNG · do 10 MiB" Style="{StaticResource SecondaryLabelStyle}" FontSize="12" HorizontalOptions="Center"/>
+                        <Label Text="{Binding ReceiptStatusMessage}" Style="{StaticResource OptionalMessageStyle}" FontSize="12"/>
+                    </VerticalStackLayout>
+                </Border>
+                <VerticalStackLayout Spacing="6">
                     <Label Text="Nazwa wydatku" Style="{StaticResource FormLabelStyle}"/>
                     <Border Style="{StaticResource InputBorderStyle}">
                         <controls:FormEntry Text="{Binding ExpenseName}" Placeholder="Np. wspólne zakupy" MaxLength="200" BackgroundColor="Transparent"
-                               Style="{StaticResource FormEntryStyle}" SemanticProperties.Description="Nazwa wydatku"/>
+                                            Style="{StaticResource FormEntryStyle}" SemanticProperties.Description="Nazwa wydatku"/>
                     </Border>
                 </VerticalStackLayout>
-                <Border Style="{StaticResource CardBorderStyle}">
-                    <VerticalStackLayout Spacing="16">
-                        <Label Text="Dodaj produkt" Style="{StaticResource SectionTitleStyle}"/>
-                        <VerticalStackLayout Spacing="8">
-                            <Label Text="Nazwa produktu" Style="{StaticResource FormLabelStyle}"/>
+                <Grid ColumnDefinitions="3*,2*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="6"
+                      IsVisible="{Binding IsCreating}" IsEnabled="{Binding CanEditNewExpenseDetails}">
+                    <Label Text="Data" Style="{StaticResource FormLabelStyle}"/>
+                    <Label Grid.Column="1" Text="Waluta" Style="{StaticResource FormLabelStyle}"/>
+                    <Border Grid.Row="1" Style="{StaticResource InputBorderStyle}">
+                        <DatePicker Style="{StaticResource DatePickerStyle}" Date="{Binding ExpenseDate}" Format="dd.MM.yyyy"
+                                    MinimumDate="{x:Null}" MaximumDate="{x:Null}" BackgroundColor="Transparent" SemanticProperties.Description="Data wydatku"/>
+                    </Border>
+                    <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource InputBorderStyle}">
+                        <Picker ItemsSource="{Binding Currencies}" SelectedItem="{Binding SelectedCurrency}"
+                                ItemDisplayBinding="{Binding Code}" Title="Waluta" BackgroundColor="Transparent" SemanticProperties.Description="Waluta wydatku"/>
+                    </Border>
+                </Grid>
+                <VerticalStackLayout Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Label Text="Produkty" Style="{StaticResource SectionTitleStyle}" VerticalOptions="Center" SemanticProperties.HeadingLevel="Level2"/>
+                        <Button x:Name="ToggleAddProductButton" Grid.Column="1" Text="+ Produkt" Command="{Binding ToggleAddProductCommand}"
+                                IsEnabled="{Binding IsFormReady}" Style="{StaticResource SecondaryButtonStyle}" Padding="16,8" MinimumHeightRequest="44"/>
+                    </Grid>
+                    <Border Style="{StaticResource CardBorderStyle}" Padding="12" IsVisible="{Binding IsAddingProduct}">
+                        <VerticalStackLayout Spacing="10">
                             <Border Style="{StaticResource InputBorderStyle}">
-                                <controls:FormEntry Text="{Binding ProductName}" Placeholder="Wpisz nazwę" MaxLength="200" BackgroundColor="Transparent"
-                                       Style="{StaticResource FormEntryStyle}" SemanticProperties.Description="Nazwa nowego produktu"/>
+                                <controls:FormEntry x:Name="NewProductNameEntry" Text="{Binding ProductName}" Placeholder="Nazwa produktu" MaxLength="200"
+                                                    Style="{StaticResource FormEntryStyle}" BackgroundColor="Transparent" SemanticProperties.Description="Nazwa nowego produktu"/>
                             </Border>
+                            <Grid ColumnDefinitions="3*,2*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="6">
+                                <Label Text="Cena jedn." Style="{StaticResource FormLabelStyle}"/>
+                                <Label Grid.Column="1" Text="Ilość" Style="{StaticResource FormLabelStyle}"/>
+                                <Border Grid.Row="1" Style="{StaticResource InputBorderStyle}">
+                                    <controls:FormEntry Text="{Binding ProductPrice}" Placeholder="0,00" Keyboard="Numeric" BackgroundColor="Transparent"
+                                                        Style="{StaticResource FormEntryStyle}" SemanticProperties.Description="Cena jednostkowa nowego produktu"/>
+                                </Border>
+                                <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource InputBorderStyle}">
+                                    <controls:FormEntry Text="{Binding ProductQuantity}" Keyboard="Numeric" BackgroundColor="Transparent"
+                                                        Style="{StaticResource FormEntryStyle}" HorizontalTextAlignment="Center" SemanticProperties.Description="Ilość nowego produktu"/>
+                                </Border>
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <Button x:Name="AddProductButton" Text="Dodaj" Command="{Binding AddProductCommand}"
+                                        IsEnabled="{Binding IsFormReady}" Style="{StaticResource SecondaryButtonStyle}"/>
+                                <Button Grid.Column="1" Text="Zwiń" Command="{Binding ToggleAddProductCommand}" Style="{StaticResource LinkButtonStyle}" MinimumHeightRequest="44"/>
+                            </Grid>
                         </VerticalStackLayout>
-                        <Grid ColumnDefinitions="2*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="8">
-                            <Label Text="Cena za sztukę" Style="{StaticResource FormLabelStyle}"/>
-                            <Label Grid.Column="1" Text="Liczba sztuk" Style="{StaticResource FormLabelStyle}"/>
-                            <Border Grid.Row="1" Style="{StaticResource InputBorderStyle}">
-                                <controls:FormEntry Text="{Binding ProductPrice}" Placeholder="0,00" Keyboard="Numeric" BackgroundColor="Transparent"
-                                       Style="{StaticResource FormEntryStyle}" SemanticProperties.Description="Cena jednostkowa nowego produktu"/>
-                            </Border>
-                            <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource InputBorderStyle}">
-                                <controls:FormEntry Text="{Binding ProductQuantity}" Keyboard="Numeric" BackgroundColor="Transparent"
-                                       Style="{StaticResource FormEntryStyle}" HorizontalTextAlignment="Center" SemanticProperties.Description="Ilość nowego produktu"/>
-                            </Border>
-                        </Grid>
-                        <Button x:Name="AddProductButton" Text="Dodaj produkt" Command="{Binding AddProductCommand}" IsEnabled="{Binding IsFormReady}" Style="{StaticResource SecondaryButtonStyle}"/>
-                    </VerticalStackLayout>
-                </Border>
-                <VerticalStackLayout Spacing="12">
-                    <Label Text="Dodane produkty" Style="{StaticResource SectionTitleStyle}" SemanticProperties.HeadingLevel="Level2"/>
-                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Items}" Spacing="12">
+                    </Border>
+                    <Button x:Name="EditAllParticipantsButton" Text="Podział dla wszystkich" Command="{Binding EditAllParticipantsCommand}"
+                            Style="{StaticResource SecondaryButtonStyle}" Padding="12,8" MinimumHeightRequest="44">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding Items.Count}" Value="0">
+                                <Setter Property="IsVisible" Value="False"/>
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                    <VerticalStackLayout x:Name="ProductItemsLayout" BindableLayout.ItemsSource="{Binding Items}" Spacing="8">
                         <BindableLayout.ItemTemplate>
                             <DataTemplate>
-                                <Border Style="{StaticResource CardBorderStyle}" Padding="16">
-                                    <VerticalStackLayout Spacing="16">
-                                        <VerticalStackLayout Spacing="8">
-                                            <Label Text="Nazwa produktu" Style="{StaticResource FormLabelStyle}"/>
-                                            <Border Style="{StaticResource InputBorderStyle}">
-                                                <controls:FormEntry Text="{Binding Name}" FontAttributes="Bold" MaxLength="200"
-                                                       Style="{StaticResource FormEntryStyle}" BackgroundColor="Transparent" SemanticProperties.Description="Nazwa produktu"/>
-                                            </Border>
-                                        </VerticalStackLayout>
-                                        <Grid ColumnDefinitions="2*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="8">
-                                            <Label Text="Cena za sztukę" Style="{StaticResource FormLabelStyle}"/>
-                                            <Label Grid.Column="1" Text="Liczba sztuk" Style="{StaticResource FormLabelStyle}"/>
-                                            <Border Grid.Row="1" Style="{StaticResource InputBorderStyle}">
-                                                <controls:FormEntry Text="{Binding PriceText}" Keyboard="Numeric" BackgroundColor="Transparent"
-                                                       Style="{StaticResource FormEntryStyle}" SemanticProperties.Description="Cena jednostkowa produktu"/>
-                                            </Border>
-                                            <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource InputBorderStyle}">
-                                                <controls:FormEntry Text="{Binding QuantityText}" Keyboard="Numeric" BackgroundColor="Transparent"
-                                                       Style="{StaticResource FormEntryStyle}" HorizontalTextAlignment="Center" SemanticProperties.Description="Ilość produktu"/>
-                                            </Border>
+                                <Border Style="{StaticResource CardBorderStyle}" Padding="12,8">
+                                    <VerticalStackLayout Spacing="8">
+                                        <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="2" MinimumHeightRequest="48">
+                                            <Label Text="{Binding Name}" Style="{StaticResource BodyLabelStyle}" FontAttributes="Bold" LineBreakMode="TailTruncation" VerticalOptions="Center">
+                                                <Label.GestureRecognizers>
+                                                    <TapGestureRecognizer Command="{Binding Source={x:Reference Page}, Path=BindingContext.ToggleProductDetailsCommand}" CommandParameter="{Binding .}"/>
+                                                </Label.GestureRecognizers>
+                                            </Label>
+                                            <Label Grid.Column="1" Text="{Binding Total}" FontSize="16" FontAttributes="Bold" VerticalOptions="Center"
+                                                   TextColor="{AppThemeBinding Light={StaticResource LightAccentColor}, Dark={StaticResource DarkAccentColor}}"/>
+                                            <Button Grid.Column="2" Grid.RowSpan="2" Text="{Binding ToggleDetailsText}" Style="{StaticResource LinkButtonStyle}"
+                                                    Padding="4,0" MinimumHeightRequest="44" MinimumWidthRequest="48"
+                                                    Command="{Binding Source={x:Reference Page}, Path=BindingContext.ToggleProductDetailsCommand}" CommandParameter="{Binding .}"
+                                                    SemanticProperties.Description="{Binding Name, StringFormat='Edytuj produkt: {0}'}"/>
+                                            <Label Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding RowSummary}" Style="{StaticResource SecondaryLabelStyle}"
+                                                   FontSize="12" LineBreakMode="TailTruncation" VerticalOptions="Center"/>
                                         </Grid>
-                                        <VerticalStackLayout Spacing="8">
-                                            <Label Text="Podział między uczestników" Style="{StaticResource SecondaryLabelStyle}"/>
-                                            <Label Text="{Binding ParticipantsText}" Style="{StaticResource BodyLabelStyle}"/>
-                                            <Button Text="Zmień uczestników" Style="{StaticResource SecondaryButtonStyle}"
-                                                    Command="{Binding Source={x:Reference Page}, Path=BindingContext.EditParticipantsCommand}"
-                                                    CommandParameter="{Binding .}"/>
+                                        <VerticalStackLayout IsVisible="{Binding IsExpanded}" Spacing="10" Padding="0,4,0,4">
+                                            <Border Style="{StaticResource InputBorderStyle}">
+                                                <controls:FormEntry Text="{Binding Name}" Placeholder="Nazwa produktu" MaxLength="200" Style="{StaticResource FormEntryStyle}"
+                                                                    BackgroundColor="Transparent" SemanticProperties.Description="Nazwa produktu"/>
+                                            </Border>
+                                            <Grid ColumnDefinitions="3*,2*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="6">
+                                                <Label Text="Cena jedn." Style="{StaticResource FormLabelStyle}"/>
+                                                <Label Grid.Column="1" Text="Ilość" Style="{StaticResource FormLabelStyle}"/>
+                                                <Border Grid.Row="1" Style="{StaticResource InputBorderStyle}">
+                                                    <controls:FormEntry Text="{Binding PriceText}" Placeholder="Cena" Keyboard="Numeric" BackgroundColor="Transparent"
+                                                                        Style="{StaticResource FormEntryStyle}" SemanticProperties.Description="Cena jednostkowa produktu"/>
+                                                </Border>
+                                                <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource InputBorderStyle}">
+                                                    <controls:FormEntry Text="{Binding QuantityText}" Placeholder="Ilość" Keyboard="Numeric" BackgroundColor="Transparent"
+                                                                        Style="{StaticResource FormEntryStyle}" HorizontalTextAlignment="Center" SemanticProperties.Description="Ilość produktu"/>
+                                                </Border>
+                                            </Grid>
+                                            <VerticalStackLayout Spacing="2">
+                                                <Label Text="{Binding ReceiptTotalText}" Style="{StaticResource OptionalMessageStyle}" FontSize="12"/>
+                                                <Label Text="{Binding ReceiptWarning}" Style="{StaticResource OptionalMessageStyle}" FontSize="12"/>
+                                            </VerticalStackLayout>
+                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                                <Button Text="{Binding ParticipantsSummary, StringFormat='Podział: {0}'}" Style="{StaticResource SecondaryButtonStyle}" Padding="8,8" MinimumHeightRequest="44"
+                                                        Command="{Binding Source={x:Reference Page}, Path=BindingContext.EditParticipantsCommand}" CommandParameter="{Binding .}"/>
+                                                <Button Grid.Column="1" Text="Usuń" Style="{StaticResource LinkButtonStyle}" Padding="8,8" MinimumHeightRequest="44"
+                                                        TextColor="{AppThemeBinding Light={StaticResource LightRedColor}, Dark={StaticResource DarkRedColor}}"
+                                                        Command="{Binding Source={x:Reference Page}, Path=BindingContext.RemoveProductCommand}" CommandParameter="{Binding .}"
+                                                        SemanticProperties.Description="{Binding Name, StringFormat='Usuń produkt: {0}'}"/>
+                                            </Grid>
                                         </VerticalStackLayout>
-                                        <BoxView HeightRequest="1" Background="{StaticResource LinesBrush}"/>
-                                        <Label Text="{Binding Total}" FontSize="20" FontAttributes="Bold"
-                                               TextColor="{AppThemeBinding Light={StaticResource LightAccentColor}, Dark={StaticResource DarkAccentColor}}"/>
-                                        <Button Text="Usuń produkt" Style="{StaticResource LinkButtonStyle}" HorizontalOptions="Start" Padding="0,8"
-                                                TextColor="{AppThemeBinding Light={StaticResource LightRedColor}, Dark={StaticResource DarkRedColor}}"
-                                                Command="{Binding Source={x:Reference Page}, Path=BindingContext.RemoveProductCommand}"
-                                                CommandParameter="{Binding .}" SemanticProperties.Hint="Usuń ten produkt z wydatku"/>
                                     </VerticalStackLayout>
                                 </Border>
                             </DataTemplate>
                         </BindableLayout.ItemTemplate>
                     </VerticalStackLayout>
                 </VerticalStackLayout>
-                <!-- API wymaga osobnych płatników i faktycznie zapłaconych kwot. -->
-                <Border Style="{StaticResource CardBorderStyle}" IsVisible="{Binding IsFormReady}">
-                    <VerticalStackLayout Spacing="16">
-                        <VerticalStackLayout Spacing="8">
-                            <Label Text="Kto zapłacił?" Style="{StaticResource SectionTitleStyle}" SemanticProperties.HeadingLevel="Level2"/>
-                            <Label Text="Suma wpłat musi być równa sumie produktów." Style="{StaticResource SecondaryLabelStyle}"/>
-                        </VerticalStackLayout>
-                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Payers}" Spacing="16">
+                <Border Style="{StaticResource CardBorderStyle}" Padding="12" IsVisible="{Binding IsFormReady}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Kto zapłacił?" Style="{StaticResource SectionTitleStyle}" SemanticProperties.HeadingLevel="Level2"/>
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Payers}" Spacing="8">
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate>
-                                    <VerticalStackLayout Spacing="8">
-                                        <Label Text="{Binding Name}" Style="{StaticResource FormLabelStyle}"/>
-                                        <Border Style="{StaticResource InputBorderStyle}">
+                                    <Grid ColumnDefinitions="*,120" ColumnSpacing="12">
+                                        <Label Text="{Binding Name}" Style="{StaticResource FormLabelStyle}" VerticalOptions="Center"/>
+                                        <Border Grid.Column="1" Style="{StaticResource InputBorderStyle}">
                                             <controls:FormEntry Text="{Binding Amount}" Placeholder="0,00" Keyboard="Numeric" BackgroundColor="Transparent"
-                                                   Style="{StaticResource FormEntryStyle}" SemanticProperties.Description="{Binding Name, StringFormat='Kwota wpłacona przez {0}'}"/>
+                                                                Style="{StaticResource FormEntryStyle}" SemanticProperties.Description="{Binding Name, StringFormat='Kwota wpłacona przez {0}'}"/>
                                         </Border>
-                                    </VerticalStackLayout>
+                                    </Grid>
                                 </DataTemplate>
                             </BindableLayout.ItemTemplate>
                         </VerticalStackLayout>
                     </VerticalStackLayout>
                 </Border>
-                <Border Style="{StaticResource CardBorderStyle}" Background="{StaticResource AccentSoftBrush}">
-                    <Label Text="{Binding Total, StringFormat='Suma: {0}'}" FontSize="28" FontAttributes="Bold"
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                    <Label Text="Suma" Style="{StaticResource SectionTitleStyle}" VerticalOptions="Center"/>
+                    <Label Grid.Column="1" Text="{Binding Total}" FontSize="22" FontAttributes="Bold" HorizontalTextAlignment="End"
                            TextColor="{AppThemeBinding Light={StaticResource LightAccentColor}, Dark={StaticResource DarkAccentColor}}"/>
-                </Border>
+                </Grid>
                 <Label Text="{Binding ErrorMessage}" Style="{StaticResource OptionalMessageStyle}"
                        TextColor="{AppThemeBinding Light={StaticResource LightRedColor}, Dark={StaticResource DarkRedColor}}"/>
                 <VerticalStackLayout Spacing="8">
@@ -134,37 +176,44 @@
                 </VerticalStackLayout>
             </VerticalStackLayout>
         </ScrollView>
+        <Grid IsVisible="{Binding IsReadingReceipt}" Background="{StaticResource PopoutOverlayBrush}" Padding="24">
+            <Border Style="{StaticResource CardBorderStyle}" MaximumWidthRequest="{StaticResource ContentMaxWidth}" HorizontalOptions="Fill" VerticalOptions="Center">
+                <VerticalStackLayout Spacing="16">
+                    <Label Text="Odczytywanie paragonu" Style="{StaticResource SectionTitleStyle}" SemanticProperties.HeadingLevel="Level1"/>
+                    <ActivityIndicator IsRunning="{Binding IsReadingReceipt}"/>
+                    <Label Text="{Binding ReceiptStatusMessage}" Style="{StaticResource BodyLabelStyle}"/>
+                    <Button x:Name="CancelReceiptButton" Text="Anuluj odczytywanie" Command="{Binding ImportReceiptCancelCommand}" Style="{StaticResource SecondaryButtonStyle}"/>
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
         <Grid IsVisible="{Binding IsParticipantEditorOpen}" Background="{StaticResource PopoutOverlayBrush}" Padding="24">
             <ScrollView VerticalOptions="Center" MaximumHeightRequest="640">
                 <Border Style="{StaticResource CardBorderStyle}" MaximumWidthRequest="{StaticResource ContentMaxWidth}" HorizontalOptions="Fill">
-                    <VerticalStackLayout Spacing="24">
-                        <VerticalStackLayout Spacing="8">
-                            <Label Text="Podział produktu" Style="{StaticResource PageTitleStyle}" FontSize="24" SemanticProperties.HeadingLevel="Level1"/>
-                            <Label Text="Wybierz osoby, które składają się na ten produkt." Style="{StaticResource SecondaryLabelStyle}"/>
-                        </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="16">
+                        <Label Text="{Binding ParticipantEditorTitle}" Style="{StaticResource PageTitleStyle}" FontSize="22" SemanticProperties.HeadingLevel="Level1"/>
                         <Border Style="{StaticResource InputBorderStyle}">
                             <controls:FormEntry x:Name="ParticipantSearchEntry" Text="{Binding ParticipantSearch}" Placeholder="Wyszukaj uczestnika"
-                                   Style="{StaticResource FormEntryStyle}" BackgroundColor="Transparent" SemanticProperties.Description="Wyszukaj uczestnika do podziału"/>
+                                                Style="{StaticResource FormEntryStyle}" BackgroundColor="Transparent" SemanticProperties.Description="Wyszukaj uczestnika do podziału"/>
                         </Border>
-                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding AvailableParticipants}" Spacing="12">
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding AvailableParticipants}" Spacing="8">
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate>
                                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                                         <Label Text="{Binding Name}" Style="{StaticResource BodyLabelStyle}" VerticalOptions="Center" FontAttributes="Bold"/>
-                                        <Button Grid.Column="1" Text="Dodaj" Style="{StaticResource SecondaryButtonStyle}" Padding="16,8"
+                                        <Button Grid.Column="1" Text="Dodaj" Style="{StaticResource SecondaryButtonStyle}" Padding="16,8" MinimumHeightRequest="44"
                                                 Command="{Binding Source={x:Reference Page}, Path=BindingContext.ToggleParticipantCommand}" CommandParameter="{Binding .}"/>
                                     </Grid>
                                 </DataTemplate>
                             </BindableLayout.ItemTemplate>
                         </VerticalStackLayout>
                         <BoxView HeightRequest="1" Background="{StaticResource LinesBrush}"/>
-                        <Label Text="Wybrani uczestnicy" Style="{StaticResource SectionTitleStyle}"/>
-                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding AddedParticipants}" Spacing="12">
+                        <Label Text="Wybrani" Style="{StaticResource SectionTitleStyle}"/>
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding AddedParticipants}" Spacing="8">
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate>
                                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                                         <Label Text="{Binding Name}" Style="{StaticResource BodyLabelStyle}" VerticalOptions="Center" FontAttributes="Bold"/>
-                                        <Button Grid.Column="1" Text="Usuń" Style="{StaticResource LinkButtonStyle}" Padding="16,8"
+                                        <Button Grid.Column="1" Text="Usuń" Style="{StaticResource LinkButtonStyle}" Padding="16,8" MinimumHeightRequest="44"
                                                 TextColor="{AppThemeBinding Light={StaticResource LightRedColor}, Dark={StaticResource DarkRedColor}}"
                                                 Command="{Binding Source={x:Reference Page}, Path=BindingContext.ToggleParticipantCommand}" CommandParameter="{Binding .}"/>
                                     </Grid>
@@ -172,7 +221,7 @@
                             </BindableLayout.ItemTemplate>
                         </VerticalStackLayout>
                         <VerticalStackLayout Spacing="8">
-                            <Button Text="Zapisz podział" Command="{Binding SaveParticipantsCommand}" Style="{StaticResource PrimaryButtonStyle}"/>
+                            <Button Text="Zastosuj podział" Command="{Binding SaveParticipantsCommand}" Style="{StaticResource PrimaryButtonStyle}"/>
                             <Button Text="Anuluj" Command="{Binding CloseParticipantsCommand}" Style="{StaticResource SecondaryButtonStyle}"/>
                         </VerticalStackLayout>
                     </VerticalStackLayout>

@@ -98,6 +98,10 @@ namespace PiggyApp.Backend.Integrations.Ocr.Infrastructure.Services
             if (currencies.Count > 1)
                 return UnreadableReceipt("The receipt contains conflicting currency codes.");
 
+            var currencyCode = currencies.SingleOrDefault();
+            items = PolishReceiptLineReconciler.Reconcile(
+                items, itemsField.ValueList, GetField(fields, "Total"), currencyCode, result.Content);
+
             var dateField = GetField(fields, "TransactionDate");
             DateOnly? date = dateField?.FieldType == DocumentFieldType.Date
                 && dateField.ValueDate is { } transactionDate
@@ -105,7 +109,7 @@ namespace PiggyApp.Backend.Integrations.Ocr.Infrastructure.Services
                 : null;
 
             return ApplicationResult<Receipt>.Success(
-                new Receipt(items, currencies.SingleOrDefault(), date));
+                new Receipt(items, currencyCode, date));
         }
 
         private static DocumentField? GetField(IReadOnlyDictionary<string, DocumentField> fields, string name) =>

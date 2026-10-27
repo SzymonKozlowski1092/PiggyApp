@@ -12,6 +12,7 @@ using PiggyApp.Mobile.Views.Threads;
 using PiggyApp.Mobile.Views.Settings;
 using PiggyApp.Mobile.Views.Expenses;
 using PiggyApp.Frontend.Presentation.Abstractions.Preferences;
+using PiggyApp.Frontend.Presentation.Abstractions.Media;
 using PiggyApp.Mobile.Common.Services;
 
 namespace PiggyApp.Mobile.Extensions
@@ -35,6 +36,7 @@ namespace PiggyApp.Mobile.Extensions
             services.AddSingleton<INavigationService, NavigationService>();
             services.AddSingleton<ISecureStorageService, SecureStorageService>();
             services.AddSingleton<IThemePreferenceService, ThemePreferenceService>();
+            services.AddSingleton<IReceiptPhotoPicker, ReceiptPhotoPicker>();
         }
 
         private static void RegisterViews(IServiceCollection services)

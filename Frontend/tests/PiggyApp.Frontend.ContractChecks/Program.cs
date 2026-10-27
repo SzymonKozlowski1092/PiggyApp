@@ -14,6 +14,12 @@ using PiggyApp.Frontend.Core.Constants.Threads;
 using PiggyApp.Identity.API.Client.Extensions;
 
 // Contract checks use an in-memory HTTP boundary; they never connect to a backend or mutate user data.
+if (args.Contains("--receipt-import"))
+{
+    Console.WriteLine($"{await ReceiptImportChecks.RunAsync()} receipt import contract checks passed.");
+    return;
+}
+
 if (args.Contains("--thread-invites"))
 {
     Console.WriteLine($"{await ThreadInviteChecks.RunAsync()} thread invitation contract checks passed.");
@@ -116,6 +122,7 @@ using (var cancellation = new CancellationTokenSource())
 }
 
 passed += await ExpenseChecks.RunAsync();
+passed += await ReceiptImportChecks.RunAsync();
 passed += await AuthSettingsChecks.RunAsync();
 passed += await ThreadInviteChecks.RunAsync();
 passed += await SettlementPlanChecks.RunAsync();

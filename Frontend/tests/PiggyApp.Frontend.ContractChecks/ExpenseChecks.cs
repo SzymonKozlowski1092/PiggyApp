@@ -9,6 +9,7 @@ using PiggyApp.Frontend.Application.Extensions;
 using PiggyApp.Frontend.Contracts.Expenses.Requests;
 using PiggyApp.Frontend.Contracts.Expenses.Responses;
 using PiggyApp.Frontend.Contracts.Threads.Responses;
+using PiggyApp.Frontend.Presentation.Abstractions.Media;
 using PiggyApp.Frontend.Presentation.Abstractions.Navigation;
 using PiggyApp.Frontend.Presentation.ViewModels.Expenses;
 using PiggyApp.Frontend.Presentation.ViewModels.Expenses.Parameters;
@@ -53,7 +54,7 @@ internal static class ExpenseChecks
         var popups = new ExpensePopupService();
         var navigation = new ExpenseNavigationService();
         var thread = new ThreadNavigationParameter(boundary.ThreadId, "Testowy rachunek", false);
-        ExpenseEditorViewModel Editor() => new(mediator, session, navigation, popups);
+        ExpenseEditorViewModel Editor() => new(mediator, session, navigation, popups, new NullReceiptPhotoPicker());
 
         var newExpense = Editor();
         await newExpense.Initialize(new(thread));
@@ -99,12 +100,13 @@ internal static class ExpenseChecks
         var participants = editable.Items[0].Participants.ToList();
         editable.Items[0].UpdateParticipants([]);
         await editable.SaveCommand.ExecuteAsync(null);
-        Check(boundary.Mutations == 0 && editable.ErrorMessage.Contains("produkty"),
+        Check(boundary.Mutations == 0 && !string.IsNullOrWhiteSpace(editable.ErrorMessage) && editable.Items[0].IsExpanded,
             "An expense item with no allocation participants cannot be sent");
         editable.Items[0].UpdateParticipants(participants);
         editable.Items[0].PriceText = "20.001";
         await editable.SaveCommand.ExecuteAsync(null);
-        Check(boundary.Mutations == 0 && editable.ErrorMessage.Contains("precyzji"),
+        Check(boundary.Mutations == 0 && !editable.Items[0].HasValidAmount &&
+              !string.IsNullOrWhiteSpace(editable.ErrorMessage) && editable.Items[0].IsExpanded,
             "Currency-specific price precision is checked before PATCH");
         editable.Items[0].PriceText = "20";
         editable.Items[0].QuantityText = "1.00001";
