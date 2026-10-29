@@ -1,7 +1,7 @@
 using MediatR;
-using PiggyApp.Backend.Shared.Application.Results;
-using PiggyApp.Backend.Shared.Application.Results.Errors;
-using PiggyApp.Backend.Shared.Domain.ValueObjects;
+using PiggyApp.Shared.Utils.Application.Results;
+using PiggyApp.Shared.Utils.Application.Results.Errors;
+using PiggyApp.Shared.Utils.Domain.ValueObjects;
 using PiggyApp.UserProfile.Application.Currencies.Dtos;
 using PiggyApp.UserProfile.Domain.Repositories;
 

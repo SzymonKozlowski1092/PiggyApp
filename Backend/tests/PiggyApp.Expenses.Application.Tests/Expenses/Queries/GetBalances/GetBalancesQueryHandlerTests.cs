@@ -1,10 +1,10 @@
 using Microsoft.Extensions.Logging.Abstractions;
-using PiggyApp.Backend.Integrations.ThreadsService.Abstractions.Models.Thread;
-using PiggyApp.Backend.Integrations.ThreadsService.Abstractions.Services;
-using PiggyApp.Backend.Shared.Application.Abstractions.Auth;
-using PiggyApp.Backend.Shared.Application.Results;
-using PiggyApp.Backend.Shared.Application.Results.Errors;
-using PiggyApp.Backend.Shared.Application.Results.Errors.Abstractions;
+using PiggyApp.Shared.Abstractions.Communication.ThreadsService.Models.Thread;
+using PiggyApp.Shared.Abstractions.Communication.ThreadsService.Services;
+using PiggyApp.Shared.Utils.Application.Abstractions.Auth;
+using PiggyApp.Shared.Utils.Application.Results;
+using PiggyApp.Shared.Utils.Application.Results.Errors;
+using PiggyApp.Shared.Utils.Application.Results.Errors.Abstractions;
 using PiggyApp.Expenses.Application.Expenses.Dtos.Responses;
 using PiggyApp.Expenses.Application.Expenses.Queries.GetBalances;
 using PiggyApp.Expenses.Domain.Models;

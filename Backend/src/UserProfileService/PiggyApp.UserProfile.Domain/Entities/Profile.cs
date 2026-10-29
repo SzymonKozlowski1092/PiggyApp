@@ -1,4 +1,4 @@
-﻿using PiggyApp.Backend.Shared.Domain.Results;
+﻿using PiggyApp.Shared.Utils.Domain.Results;
 using PiggyApp.UserProfile.Domain.Errors;
 using PiggyApp.UserProfile.Domain.ValueObjects;
 

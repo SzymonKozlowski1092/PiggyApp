@@ -15,11 +15,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Shared\Integrations\Currencies\PiggyApp.Backend.Integrations.Currencies.Abstractions\PiggyApp.Backend.Integrations.Currencies.Abstractions.csproj" />
-    <ProjectReference Include="..\..\Shared\Integrations\Ocr\PiggyApp.Backend.Integrations.Ocr.Abstractions\PiggyApp.Backend.Integrations.Ocr.Abstractions.csproj" />
-    <ProjectReference Include="..\..\Shared\Integrations\Internal\ThreadsService\PiggyApp.Backend.Integrations.Threads.Abstractions\PiggyApp.Backend.Integrations.ThreadsService.Abstractions.csproj" />
-    <ProjectReference Include="..\..\Shared\Integrations\Internal\UserProfileService\PiggyApp.Backend.Integrations.UserProfile.Abstractions\PiggyApp.Backend.Integrations.UserProfileService.Abstractions.csproj" />
-    <ProjectReference Include="..\..\Shared\PiggyApp.Backend.Shared.Application\PiggyApp.Backend.Shared.Application.csproj" />
+    <ProjectReference Include="..\..\Shared\Abstractions\Services\PiggyApp.Shared.Abstractions.Services.Currencies\PiggyApp.Shared.Abstractions.Services.Currencies.csproj" />
+    <ProjectReference Include="..\..\Shared\Abstractions\Services\PiggyApp.Shared.Abstractions.Services.Ocr\PiggyApp.Shared.Abstractions.Services.Ocr.csproj" />
+    <ProjectReference Include="..\..\Shared\Abstractions\Communication\PiggyApp.Shared.Abstractions.Communication.ThreadsService\PiggyApp.Shared.Abstractions.Communication.ThreadsService.csproj" />
+    <ProjectReference Include="..\..\Shared\Abstractions\Communication\PiggyApp.Shared.Abstractions.Communication.UserProfileService\PiggyApp.Shared.Abstractions.Communication.UserProfileService.csproj" />
+    <ProjectReference Include="..\..\Shared\Utils\PiggyApp.Shared.Utils.Application\PiggyApp.Shared.Utils.Application.csproj" />
     <ProjectReference Include="..\PiggyApp.Expenses.Domain\PiggyApp.Expenses.Domain.csproj" />
   </ItemGroup>
 

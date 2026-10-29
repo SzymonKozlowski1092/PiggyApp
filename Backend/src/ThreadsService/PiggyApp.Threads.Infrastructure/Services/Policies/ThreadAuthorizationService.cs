@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
-using PiggyApp.Backend.Shared.Application.Results;
-using PiggyApp.Backend.Shared.Application.Results.Errors;
+using PiggyApp.Shared.Utils.Application.Results;
+using PiggyApp.Shared.Utils.Application.Results.Errors;
 using PiggyApp.Threads.Application.Abstractions.Services.Policies;
 using PiggyApp.Threads.Infrastructure.Persistance;
 

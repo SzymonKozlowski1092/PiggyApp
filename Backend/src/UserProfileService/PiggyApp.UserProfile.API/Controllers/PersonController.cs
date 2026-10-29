@@ -1,6 +1,6 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Mvc;
-using PiggyApp.Backend.Shared.API.Extensions;
+using PiggyApp.Shared.Utils.Api.Extensions;
 using PiggyApp.UserProfile.Application.Persons.Commands.CreatePerson;
 using PiggyApp.UserProfile.Application.Persons.Dtos.Responses;
 using PiggyApp.UserProfile.Application.Persons.Queries.GetPersonById;

@@ -1,7 +1,7 @@
 ﻿using MediatR;
 using PiggyApp.Identity.Application.Authentication.Dtos;
 using PiggyApp.Identity.Domain.Constants;
-using PiggyApp.Backend.Shared.Application.Results;
+using PiggyApp.Shared.Utils.Application.Results;
 
 namespace PiggyApp.Identity.Application.Authentication.Commands.Login
 {

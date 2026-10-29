@@ -1,6 +1,6 @@
-using PiggyApp.Backend.Integrations.UserProfileService.Abstractions.Services;
-using PiggyApp.Backend.Shared.Application.Results;
-using PiggyApp.Backend.Shared.Application.Results.Errors;
+using PiggyApp.Shared.Abstractions.Communication.UserProfileService.Services;
+using PiggyApp.Shared.Utils.Application.Results;
+using PiggyApp.Shared.Utils.Application.Results.Errors;
 using PiggyApp.Threads.Application.Abstractions.Persistance;
 using PiggyApp.Threads.Domain.Constants;
 using PiggyApp.Threads.Domain.Entities;

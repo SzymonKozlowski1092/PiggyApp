@@ -11,19 +11,19 @@
     <PackageReference Include="Google.Protobuf" />
     <PackageReference Include="Grpc.AspNetCore" />
     <PackageReference Include="Grpc.Net.ClientFactory" />
-    <PackageReference Include="Grpc.Tools" >
+    <PackageReference Include="Grpc.Tools">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" >
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Shared\PiggyApp.Backend.Shared.Infrastructure\PiggyApp.Backend.Shared.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Shared\Utils\PiggyApp.Shared.Utils.Infrastructure\PiggyApp.Shared.Utils.Infrastructure.csproj" />
     <ProjectReference Include="..\PiggyApp.UserProfile.Application\PiggyApp.UserProfile.Application.csproj" />
   </ItemGroup>
 

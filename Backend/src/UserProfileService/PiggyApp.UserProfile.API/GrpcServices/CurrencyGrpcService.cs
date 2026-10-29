@@ -1,7 +1,7 @@
 using Grpc.Core;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
-using PiggyApp.Backend.Shared.Infrastructure.Grpc;
+using PiggyApp.Shared.Utils.Infrastructure.Grpc;
 using PiggyApp.UserProfile.Application.Currencies.Queries.GetCurrencies;
 using UserProfile.Currencies.Grpc;
 

@@ -1,7 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using PiggyApp.Backend.Shared.API.Extensions;
+using PiggyApp.Shared.Utils.Api.Extensions;
 using PiggyApp.Threads.Application.InviteCodes.CreateInviteCode;
 using PiggyApp.Threads.Application.InviteCodes.Dtos;
 using PiggyApp.Threads.Application.InviteCodes.UseInviteCode;

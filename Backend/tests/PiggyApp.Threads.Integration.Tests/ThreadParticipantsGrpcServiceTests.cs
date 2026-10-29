@@ -1,6 +1,6 @@
 using Grpc.Core;
-using PiggyApp.Backend.Shared.Application.Results;
-using PiggyApp.Backend.Shared.Application.Results.Errors;
+using PiggyApp.Shared.Utils.Application.Results;
+using PiggyApp.Shared.Utils.Application.Results.Errors;
 using PiggyApp.Threads.API.Grpc.GrpcServices;
 using PiggyApp.Threads.Domain.Constants;
 using PiggyApp.Threads.Domain.Entities;

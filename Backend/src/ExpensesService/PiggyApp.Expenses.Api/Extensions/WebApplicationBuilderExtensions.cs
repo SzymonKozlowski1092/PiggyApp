@@ -1,6 +1,6 @@
 ﻿using Microsoft.OpenApi;
-using PiggyApp.Backend.Shared.API.Extensions;
-using PiggyApp.Backend.Shared.API.Middlewares;
+using PiggyApp.Shared.Utils.Api.Extensions;
+using PiggyApp.Shared.Utils.Api.Middlewares;
 
 namespace PiggyApp.Expenses.Api.Extensions
 {

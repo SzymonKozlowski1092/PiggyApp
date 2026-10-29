@@ -10,7 +10,7 @@
   <ItemGroup>
     <PackageReference Include="Grpc.AspNetCore" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" >
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
@@ -20,9 +20,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\PiggyApp.ServiceDefaults\PiggyApp.ServiceDefaults.csproj" />
-    <ProjectReference Include="..\..\Shared\PiggyApp.Backend.Shared.API\PiggyApp.Backend.Shared.API.csproj" />
-    <ProjectReference Include="..\..\Shared\PiggyApp.Backend.Shared.Application\PiggyApp.Backend.Shared.Application.csproj" />
-    <ProjectReference Include="..\..\Shared\PiggyApp.Backend.Shared.Infrastructure\PiggyApp.Backend.Shared.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Shared\Utils\PiggyApp.Shared.Utils.Api\PiggyApp.Shared.Utils.Api.csproj" />
+    <ProjectReference Include="..\..\Shared\Utils\PiggyApp.Shared.Utils.Application\PiggyApp.Shared.Utils.Application.csproj" />
+    <ProjectReference Include="..\..\Shared\Utils\PiggyApp.Shared.Utils.Infrastructure\PiggyApp.Shared.Utils.Infrastructure.csproj" />
     <ProjectReference Include="..\PiggyApp.Identity.Application\PiggyApp.Identity.Application.csproj" />
     <ProjectReference Include="..\PiggyApp.Identity.Infrastructure\PiggyApp.Identity.Infrastructure.csproj" />
   </ItemGroup>

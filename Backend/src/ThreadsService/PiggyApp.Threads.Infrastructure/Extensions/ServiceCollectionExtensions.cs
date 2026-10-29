@@ -4,7 +4,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.IdentityModel.Tokens;
-using PiggyApp.Backend.Shared.Application.Abstractions.Auth;
+using PiggyApp.Shared.Utils.Application.Abstractions.Auth;
 using PiggyApp.Threads.Application.Abstractions.Persistance;
 using PiggyApp.Threads.Application.Abstractions.Services.Policies;
 using PiggyApp.Threads.Domain.Repositories;
@@ -13,7 +13,7 @@ using PiggyApp.Threads.Infrastructure.Repositories;
 using PiggyApp.Threads.Infrastructure.Services.Auth;
 using PiggyApp.Threads.Infrastructure.Services.Policies;
 using System.Security.Cryptography;
-using PiggyApp.Backend.Integrations.UserProfileService.Infrastructure.Extensions;
+using PiggyApp.Shared.Integrations.UserProfileService.Extensions;
 
 namespace PiggyApp.Threads.Infrastructure.Extensions
 {

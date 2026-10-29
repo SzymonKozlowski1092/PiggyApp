@@ -1,9 +1,9 @@
 ﻿using AutoMapper;
 using MediatR;
 using Microsoft.Extensions.Logging;
-using PiggyApp.Backend.Shared.Application.Abstractions.Auth;
-using PiggyApp.Backend.Shared.Application.Results;
-using PiggyApp.Backend.Shared.Application.Results.Errors;
+using PiggyApp.Shared.Utils.Application.Abstractions.Auth;
+using PiggyApp.Shared.Utils.Application.Results;
+using PiggyApp.Shared.Utils.Application.Results.Errors;
 using PiggyApp.UserProfile.Application.Persons.Dtos.Responses;
 using PiggyApp.UserProfile.Domain.Repositories;
 

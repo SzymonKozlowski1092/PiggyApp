@@ -1,4 +1,4 @@
-using PiggyApp.Backend.Shared.Application.Results;
+using PiggyApp.Shared.Utils.Application.Results;
 using PiggyApp.Expenses.Domain.Entities;
 
 namespace PiggyApp.Expenses.Application.Abstractions.Services

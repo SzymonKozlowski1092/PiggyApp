@@ -4,13 +4,13 @@ using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
-using PiggyApp.Backend.Integrations.ThreadsService.Abstractions.Services;
-using PiggyApp.Backend.Shared.Application.Results.Errors;
+using PiggyApp.Shared.Abstractions.Communication.ThreadsService.Services;
+using PiggyApp.Shared.Utils.Application.Results.Errors;
 using Xunit;
 using ClientModels = ThreadsIntegration::ThreadsService.Grpc.Models;
 using ClientServices = ThreadsIntegration::ThreadsService.Grpc.Services;
-using ClientRegistration = ThreadsIntegration::PiggyApp.Backend.Integrations.ThreadsService.Infrastructure.Extensions.ServiceCollectionExtensions;
-using ThreadClient = ThreadsIntegration::PiggyApp.Backend.Integrations.ThreadsService.Infrastructure.Services.ThreadGrpcClient;
+using ClientRegistration = ThreadsIntegration::PiggyApp.Shared.Integrations.ThreadsService.Extensions.ServiceCollectionExtensions;
+using ThreadClient = ThreadsIntegration::PiggyApp.Shared.Integrations.ThreadsService.Services.ThreadGrpcClient;
 
 namespace PiggyApp.Threads.Integration.Tests;
 

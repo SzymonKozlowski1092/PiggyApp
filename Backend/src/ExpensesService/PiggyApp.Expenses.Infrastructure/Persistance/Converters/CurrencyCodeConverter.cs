@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using PiggyApp.Backend.Shared.Domain.ValueObjects;
+using PiggyApp.Shared.Utils.Domain.ValueObjects;
 
 namespace PiggyApp.Expenses.Infrastructure.Persistance.Converters
 {

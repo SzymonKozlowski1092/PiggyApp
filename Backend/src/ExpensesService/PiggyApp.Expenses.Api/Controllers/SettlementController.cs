@@ -1,6 +1,6 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Mvc;
-using PiggyApp.Backend.Shared.API.Extensions;
+using PiggyApp.Shared.Utils.Api.Extensions;
 using PiggyApp.Expenses.Api.Models.Settlements;
 using PiggyApp.Expenses.Application.Settlements.Commands.CreateSettlement;
 using PiggyApp.Expenses.Application.Settlements.Dtos.Responses;

@@ -1,6 +1,6 @@
 using AutoMapper;
-using PiggyApp.Backend.Shared.Domain.Results;
-using PiggyApp.Backend.Shared.Application.Results;
+using PiggyApp.Shared.Utils.Domain.Results;
+using PiggyApp.Shared.Utils.Application.Results;
 using PiggyApp.Threads.Application.Abstractions.Persistance;
 using PiggyApp.Threads.Application.InviteCodes.Dtos;
 using PiggyApp.Threads.Domain.Constants;

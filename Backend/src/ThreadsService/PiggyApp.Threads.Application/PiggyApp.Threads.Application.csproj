@@ -7,8 +7,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Shared\Integrations\Internal\UserProfileService\PiggyApp.Backend.Integrations.UserProfile.Abstractions\PiggyApp.Backend.Integrations.UserProfileService.Abstractions.csproj" />
-    <ProjectReference Include="..\..\Shared\PiggyApp.Backend.Shared.Application\PiggyApp.Backend.Shared.Application.csproj" />
+    <ProjectReference Include="..\..\Shared\Abstractions\Communication\PiggyApp.Shared.Abstractions.Communication.UserProfileService\PiggyApp.Shared.Abstractions.Communication.UserProfileService.csproj" />
+    <ProjectReference Include="..\..\Shared\Utils\PiggyApp.Shared.Utils.Application\PiggyApp.Shared.Utils.Application.csproj" />
     <ProjectReference Include="..\PiggyApp.Threads.Domain\PiggyApp.Threads.Domain.csproj" />
   </ItemGroup>
 

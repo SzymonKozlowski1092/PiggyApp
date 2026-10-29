@@ -1,5 +1,5 @@
 using MediatR;
-using PiggyApp.Backend.Shared.Application.Results;
+using PiggyApp.Shared.Utils.Application.Results;
 
 namespace PiggyApp.Threads.Application.InviteCodes.UseInviteCode
 {

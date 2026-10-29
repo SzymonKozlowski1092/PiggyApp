@@ -1,9 +1,9 @@
 using MediatR;
-using PiggyApp.Backend.Integrations.Ocr.Abstractions.Services;
-using PiggyApp.Backend.Integrations.ThreadsService.Abstractions.Services;
-using PiggyApp.Backend.Shared.Application.Abstractions.Auth;
-using PiggyApp.Backend.Shared.Application.Results;
-using PiggyApp.Backend.Shared.Application.Results.Errors;
+using PiggyApp.Shared.Abstractions.Services.Ocr.Services;
+using PiggyApp.Shared.Abstractions.Communication.ThreadsService.Services;
+using PiggyApp.Shared.Utils.Application.Abstractions.Auth;
+using PiggyApp.Shared.Utils.Application.Results;
+using PiggyApp.Shared.Utils.Application.Results.Errors;
 using PiggyApp.Expenses.Application.Expenses.Dtos.Responses;
 
 namespace PiggyApp.Expenses.Application.Expenses.Commands.ParseExpenseReceipt

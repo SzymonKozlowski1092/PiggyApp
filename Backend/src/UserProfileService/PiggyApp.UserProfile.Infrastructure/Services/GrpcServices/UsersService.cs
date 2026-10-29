@@ -1,10 +1,10 @@
 ﻿using Grpc.Core;
 using IdentityService.Grpc;
 using Microsoft.Extensions.Logging;
-using PiggyApp.Backend.Shared.Application.Abstractions.Auth;
-using PiggyApp.Backend.Shared.Application.Results;
-using PiggyApp.Backend.Shared.Application.Results.Errors;
-using PiggyApp.Backend.Shared.Infrastructure.Grpc;
+using PiggyApp.Shared.Utils.Application.Abstractions.Auth;
+using PiggyApp.Shared.Utils.Application.Results;
+using PiggyApp.Shared.Utils.Application.Results.Errors;
+using PiggyApp.Shared.Utils.Infrastructure.Grpc;
 using PiggyApp.UserProfile.Application.Abstractions.Services;
 
 namespace PiggyApp.UserProfile.Infrastructure.Services.GrpcServices

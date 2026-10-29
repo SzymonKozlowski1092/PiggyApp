@@ -1,5 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using PiggyApp.Backend.Shared.Application.Abstractions.Services;
+using PiggyApp.Shared.Utils.Application.Abstractions.Services;
 using PiggyApp.Identity.Application.Abstractions;
 using PiggyApp.Identity.Domain.Entities;
 using PiggyApp.Identity.Domain.Repositories;

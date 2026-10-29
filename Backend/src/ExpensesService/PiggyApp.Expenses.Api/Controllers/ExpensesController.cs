@@ -2,7 +2,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using PiggyApp.Backend.Shared.API.Extensions;
+using PiggyApp.Shared.Utils.Api.Extensions;
 using PiggyApp.Expenses.Api.Models.Expenses;
 using PiggyApp.Expenses.Application.Expenses.Commands.CreateExpense;
 using PiggyApp.Expenses.Application.Expenses.Commands.ParseExpenseReceipt;

@@ -1,5 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using PiggyApp.Backend.Shared.Domain.Constants;
+using PiggyApp.Shared.Utils.Domain.Constants;
 using PiggyApp.Expenses.Domain.Entities;
 using PiggyApp.Expenses.Domain.Repositories;
 using PiggyApp.Expenses.Infrastructure.Persistance;
