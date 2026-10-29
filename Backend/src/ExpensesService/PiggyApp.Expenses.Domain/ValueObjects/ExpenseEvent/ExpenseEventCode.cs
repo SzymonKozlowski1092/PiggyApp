@@ -1,6 +1,6 @@
 ﻿namespace PiggyApp.Expenses.Domain.ValueObjects.ExpenseEvent
 {
-    using PiggyApp.Backend.Shared.Domain.Results;
+    using PiggyApp.Shared.Utils.Domain.Results;
     using PiggyApp.Expenses.Domain.Errors;
 
     public sealed record ExpenseEventCode

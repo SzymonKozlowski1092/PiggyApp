@@ -1,5 +1,5 @@
 ﻿using Microsoft.OpenApi;
-using PiggyApp.Backend.Shared.API.Extensions;
+using PiggyApp.Shared.Utils.Api.Extensions;
 using PiggyApp.UserProfile.API.GrpcServices;
 using PiggyApp.UserProfile.API.Middlewares;
 

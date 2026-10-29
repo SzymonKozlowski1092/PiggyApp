@@ -2,8 +2,8 @@ using System.Globalization;
 using System.Text.Json;
 using Azure;
 using Azure.AI.DocumentIntelligence;
-using PiggyApp.Backend.Integrations.Ocr.Infrastructure.Services;
-using PiggyApp.Backend.Shared.Application.Results.Errors;
+using PiggyApp.Shared.Integrations.Ocr.Services;
+using PiggyApp.Shared.Utils.Application.Results.Errors;
 using Xunit;
 using static Azure.AI.DocumentIntelligence.DocumentIntelligenceModelFactory;
 
@@ -549,7 +549,7 @@ public sealed class AzureReceiptParserTests
         DocumentField(DocumentFieldType.Dictionary, content: content, spans: spans, valueDictionary: Fields(
             ("Description", Text(name)), ("TotalPrice", Currency(total, code)), ("Price", Currency(price, code))));
 
-    private static void AssertReceiptLine(PiggyApp.Backend.Integrations.Ocr.Abstractions.Models.ReceiptItem item,
+    private static void AssertReceiptLine(PiggyApp.Shared.Abstractions.Services.Ocr.Models.ReceiptItem item,
         string name, decimal quantity, decimal price, decimal total)
     {
         Assert.Equal(name, item.Name);

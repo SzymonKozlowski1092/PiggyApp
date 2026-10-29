@@ -1,5 +1,5 @@
 ﻿using MediatR;
-using PiggyApp.Backend.Shared.Application.Results;
+using PiggyApp.Shared.Utils.Application.Results;
 using PiggyApp.Expenses.Application.Settlements.Dtos.Responses;
 
 namespace PiggyApp.Expenses.Application.Settlements.Commands.CreateSettlement

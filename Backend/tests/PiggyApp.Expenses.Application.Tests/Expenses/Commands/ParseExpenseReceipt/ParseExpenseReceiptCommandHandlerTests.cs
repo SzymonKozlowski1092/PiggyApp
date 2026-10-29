@@ -1,10 +1,10 @@
-using PiggyApp.Backend.Integrations.Ocr.Abstractions.Models;
-using PiggyApp.Backend.Integrations.Ocr.Abstractions.Services;
-using PiggyApp.Backend.Integrations.ThreadsService.Abstractions.Models.Thread;
-using PiggyApp.Backend.Integrations.ThreadsService.Abstractions.Services;
-using PiggyApp.Backend.Shared.Application.Results;
-using PiggyApp.Backend.Shared.Application.Results.Errors;
-using PiggyApp.Backend.Shared.Application.Results.Errors.Abstractions;
+using PiggyApp.Shared.Abstractions.Services.Ocr.Models;
+using PiggyApp.Shared.Abstractions.Services.Ocr.Services;
+using PiggyApp.Shared.Abstractions.Communication.ThreadsService.Models.Thread;
+using PiggyApp.Shared.Abstractions.Communication.ThreadsService.Services;
+using PiggyApp.Shared.Utils.Application.Results;
+using PiggyApp.Shared.Utils.Application.Results.Errors;
+using PiggyApp.Shared.Utils.Application.Results.Errors.Abstractions;
 using PiggyApp.Expenses.Application.Expenses.Commands.ParseExpenseReceipt;
 using PiggyApp.Expenses.Application.Expenses.Dtos.Responses;
 using Xunit;

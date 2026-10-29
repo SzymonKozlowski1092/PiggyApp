@@ -1,4 +1,4 @@
-﻿using PiggyApp.Backend.Shared.Domain.Results.Errors;
+﻿using PiggyApp.Shared.Utils.Domain.Results.Errors;
 
 namespace PiggyApp.UserProfile.Domain.Errors
 {

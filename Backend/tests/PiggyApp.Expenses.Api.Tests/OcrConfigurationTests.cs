@@ -2,8 +2,8 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
-using PiggyApp.Backend.Integrations.Ocr.Infrastructure.Configuration;
-using PiggyApp.Backend.Integrations.Ocr.Infrastructure.Extensions;
+using PiggyApp.Shared.Integrations.Ocr.Configuration;
+using PiggyApp.Shared.Integrations.Ocr.Extensions;
 using Xunit;
 
 namespace PiggyApp.Expenses.Api.Tests;

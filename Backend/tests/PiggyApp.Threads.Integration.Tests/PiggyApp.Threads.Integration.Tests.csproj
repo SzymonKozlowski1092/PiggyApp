@@ -20,7 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\ThreadsService\PiggyApp.Threads.API\PiggyApp.Threads.API.csproj" />
-    <ProjectReference Include="..\..\src\Shared\Integrations\Internal\ThreadsService\PiggyApp.Backend.Integrations.Threads.Infrastructure\PiggyApp.Backend.Integrations.ThreadsService.Infrastructure.csproj" Aliases="ThreadsIntegration" />
+    <ProjectReference Include="..\..\src\Shared\Integrations\Internal\PiggyApp.Shared.Integrations.ThreadsService\PiggyApp.Shared.Integrations.ThreadsService.csproj" Aliases="ThreadsIntegration" />
   </ItemGroup>
 
 </Project>

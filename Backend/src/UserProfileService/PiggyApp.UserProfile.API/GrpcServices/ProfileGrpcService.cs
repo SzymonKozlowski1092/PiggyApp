@@ -4,8 +4,8 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using PiggyApp.UserProfile.Application.Profiles.Queries.GetProfileById;
 using UserProfile.Grpc;
-using PiggyApp.Backend.Shared.Application.Results.Errors;
-using PiggyApp.Backend.Shared.Infrastructure.Grpc;
+using PiggyApp.Shared.Utils.Application.Results.Errors;
+using PiggyApp.Shared.Utils.Infrastructure.Grpc;
 
 namespace PiggyApp.UserProfile.API.GrpcServices
 {

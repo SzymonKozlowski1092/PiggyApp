@@ -1,5 +1,5 @@
 ﻿using PiggyApp.Expenses.Domain.Entities;
-using PiggyApp.Backend.Shared.Domain.Constants;
+using PiggyApp.Shared.Utils.Domain.Constants;
 
 namespace PiggyApp.Expenses.Domain.Repositories
 {

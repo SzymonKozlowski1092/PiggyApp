@@ -1,7 +1,7 @@
-using PiggyApp.Backend.Integrations.Currencies.Abstractions.Services;
-using PiggyApp.Backend.Shared.Application.Results;
-using PiggyApp.Backend.Shared.Application.Results.Errors;
-using PiggyApp.Backend.Shared.Domain.ValueObjects;
+using PiggyApp.Shared.Abstractions.Services.Currencies.Services;
+using PiggyApp.Shared.Utils.Application.Results;
+using PiggyApp.Shared.Utils.Application.Results.Errors;
+using PiggyApp.Shared.Utils.Domain.ValueObjects;
 using PiggyApp.Expenses.Application.Abstractions.Services;
 using PiggyApp.Expenses.Domain.Entities;
 using PiggyApp.Expenses.Domain.ValueObjects;

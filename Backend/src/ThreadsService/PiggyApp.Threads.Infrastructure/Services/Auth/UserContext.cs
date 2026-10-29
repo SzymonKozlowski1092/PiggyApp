@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Http;
-using PiggyApp.Backend.Shared.Application.Abstractions.Auth;
+using PiggyApp.Shared.Utils.Application.Abstractions.Auth;
 using System.Security.Claims;
 
 namespace PiggyApp.Threads.Infrastructure.Services.Auth

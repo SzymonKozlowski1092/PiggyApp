@@ -1,5 +1,5 @@
 using MediatR;
-using PiggyApp.Backend.Shared.Application.Results;
+using PiggyApp.Shared.Utils.Application.Results;
 using PiggyApp.UserProfile.Application.Currencies.Dtos;
 
 namespace PiggyApp.UserProfile.Application.Currencies.Queries.GetCurrencies

@@ -1,5 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using PiggyApp.Backend.Shared.Domain.ValueObjects;
+using PiggyApp.Shared.Utils.Domain.ValueObjects;
 using PiggyApp.Expenses.Domain.Entities;
 using PiggyApp.Expenses.Domain.ValueObjects;
 using PiggyApp.Expenses.Domain.ValueObjects.Expense;

@@ -1,7 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using PiggyApp.Backend.Shared.API.Extensions;
+using PiggyApp.Shared.Utils.Api.Extensions;
 using PiggyApp.UserProfile.Application.Currencies.Dtos;
 using PiggyApp.UserProfile.Application.Currencies.Queries.GetCurrencies;
 

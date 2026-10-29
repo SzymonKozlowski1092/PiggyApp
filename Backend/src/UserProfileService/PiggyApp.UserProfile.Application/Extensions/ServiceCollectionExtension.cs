@@ -1,6 +1,6 @@
 ﻿using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
-using PiggyApp.Backend.Shared.Application.Behaviors;
+using PiggyApp.Shared.Utils.Application.Behaviors;
 
 namespace PiggyApp.UserProfile.Application.Extensions
 {

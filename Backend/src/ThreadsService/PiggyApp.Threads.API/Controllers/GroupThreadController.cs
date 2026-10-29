@@ -1,6 +1,6 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Mvc;
-using PiggyApp.Backend.Shared.API.Extensions;
+using PiggyApp.Shared.Utils.Api.Extensions;
 using PiggyApp.Threads.Application.Threads.Commands.Group.CreateGroup;
 
 namespace PiggyApp.Threads.API.Controllers

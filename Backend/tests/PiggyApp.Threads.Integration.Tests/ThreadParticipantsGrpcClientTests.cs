@@ -2,11 +2,11 @@ extern alias ThreadsIntegration;
 
 using Grpc.Core;
 using Microsoft.Extensions.Logging.Abstractions;
-using PiggyApp.Backend.Shared.Application.Results.Errors;
+using PiggyApp.Shared.Utils.Application.Results.Errors;
 using Xunit;
 using ClientModels = ThreadsIntegration::ThreadsService.Grpc.Models;
 using ClientServices = ThreadsIntegration::ThreadsService.Grpc.Services;
-using ThreadClient = ThreadsIntegration::PiggyApp.Backend.Integrations.ThreadsService.Infrastructure.Services.ThreadGrpcClient;
+using ThreadClient = ThreadsIntegration::PiggyApp.Shared.Integrations.ThreadsService.Services.ThreadGrpcClient;
 
 namespace PiggyApp.Threads.Integration.Tests;
 

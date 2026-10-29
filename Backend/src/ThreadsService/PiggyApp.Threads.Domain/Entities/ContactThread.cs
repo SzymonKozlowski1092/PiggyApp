@@ -1,5 +1,5 @@
-using PiggyApp.Backend.Shared.Domain.Results;
-using PiggyApp.Backend.Shared.Domain.ValueObjects;
+using PiggyApp.Shared.Utils.Domain.Results;
+using PiggyApp.Shared.Utils.Domain.ValueObjects;
 using PiggyApp.Threads.Domain.Constants;
 using PiggyApp.Threads.Domain.Errors;
 using PiggyApp.Threads.Domain.ValueObjects;

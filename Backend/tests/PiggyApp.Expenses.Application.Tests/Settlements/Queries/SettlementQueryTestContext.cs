@@ -1,11 +1,11 @@
 using AutoMapper;
 using Microsoft.Extensions.Logging.Abstractions;
-using PiggyApp.Backend.Integrations.ThreadsService.Abstractions.Models.ThreadMember;
-using PiggyApp.Backend.Integrations.ThreadsService.Abstractions.Models.ThreadMemberRole;
-using PiggyApp.Backend.Integrations.ThreadsService.Abstractions.Services;
-using PiggyApp.Backend.Shared.Application.Abstractions.Auth;
-using PiggyApp.Backend.Shared.Application.Results;
-using PiggyApp.Backend.Shared.Domain.Constants;
+using PiggyApp.Shared.Abstractions.Communication.ThreadsService.Models.ThreadMember;
+using PiggyApp.Shared.Abstractions.Communication.ThreadsService.Models.ThreadMemberRole;
+using PiggyApp.Shared.Abstractions.Communication.ThreadsService.Services;
+using PiggyApp.Shared.Utils.Application.Abstractions.Auth;
+using PiggyApp.Shared.Utils.Application.Results;
+using PiggyApp.Shared.Utils.Domain.Constants;
 using PiggyApp.Expenses.Application.Settlements;
 using PiggyApp.Expenses.Application.Settlements.Dtos.Responses;
 using PiggyApp.Expenses.Application.Settlements.Queries.GetSettlementById;

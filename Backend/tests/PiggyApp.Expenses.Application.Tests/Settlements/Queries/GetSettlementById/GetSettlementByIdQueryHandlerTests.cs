@@ -1,8 +1,8 @@
-using PiggyApp.Backend.Integrations.ThreadsService.Abstractions.Models.ThreadMember;
-using PiggyApp.Backend.Integrations.ThreadsService.Abstractions.Models.ThreadMemberRole;
-using PiggyApp.Backend.Shared.Application.Results;
-using PiggyApp.Backend.Shared.Application.Results.Errors;
-using PiggyApp.Backend.Shared.Application.Results.Errors.Abstractions;
+using PiggyApp.Shared.Abstractions.Communication.ThreadsService.Models.ThreadMember;
+using PiggyApp.Shared.Abstractions.Communication.ThreadsService.Models.ThreadMemberRole;
+using PiggyApp.Shared.Utils.Application.Results;
+using PiggyApp.Shared.Utils.Application.Results.Errors;
+using PiggyApp.Shared.Utils.Application.Results.Errors.Abstractions;
 using PiggyApp.Expenses.Application.Settlements.Queries.GetSettlementById;
 using Xunit;
 

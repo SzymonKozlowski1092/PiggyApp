@@ -5,7 +5,7 @@ using MediatR;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
-using PiggyApp.Backend.Shared.Application.Results;
+using PiggyApp.Shared.Utils.Application.Results;
 using PiggyApp.Expenses.Api.Controllers;
 using PiggyApp.Expenses.Api.Models.Expenses;
 using PiggyApp.Expenses.Api.Models.Settlements;

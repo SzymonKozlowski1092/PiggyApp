@@ -2,7 +2,7 @@
 using IdentityService.Grpc;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
-using PiggyApp.Backend.Shared.Infrastructure.Grpc;
+using PiggyApp.Shared.Utils.Infrastructure.Grpc;
 using PiggyApp.Identity.Application.Users.Queries.GetUserById;
 
 namespace PiggyApp.Identity.API.GrpcServices

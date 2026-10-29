@@ -1,4 +1,4 @@
-using PiggyApp.Backend.Shared.Domain.Constants;
+using PiggyApp.Shared.Utils.Domain.Constants;
 using PiggyApp.Expenses.Application.Settlements.Queries.GetSettlementsByThreadId;
 using Xunit;
 

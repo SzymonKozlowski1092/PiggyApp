@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using PiggyApp.Backend.Shared.Infrastructure.Extensions;
+using PiggyApp.Shared.Utils.Infrastructure.Extensions;
 using PiggyApp.UserProfile.API.Extensions;
 using PiggyApp.UserProfile.Application.Extensions;
 using PiggyApp.UserProfile.Infrastructure.Extensions;

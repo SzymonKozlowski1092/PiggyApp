@@ -5,9 +5,9 @@ using PiggyApp.Identity.Application.Abstractions.Persistence;
 using PiggyApp.Identity.Application.Authentication.Dtos;
 using PiggyApp.Identity.Domain.Entities;
 using PiggyApp.Identity.Domain.Repositories;
-using PiggyApp.Backend.Shared.Application.Results;
-using PiggyApp.Backend.Shared.Application.Results.Errors;
-using PiggyApp.Backend.Shared.Application.Abstractions.Services;
+using PiggyApp.Shared.Utils.Application.Results;
+using PiggyApp.Shared.Utils.Application.Results.Errors;
+using PiggyApp.Shared.Utils.Application.Abstractions.Services;
 
 namespace PiggyApp.Identity.Application.Authentication.Commands.RefreshSessionCommand
 {

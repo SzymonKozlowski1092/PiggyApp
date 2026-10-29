@@ -1,7 +1,7 @@
 ﻿using Grpc.Core;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
-using PiggyApp.Backend.Shared.Infrastructure.Grpc;
+using PiggyApp.Shared.Utils.Infrastructure.Grpc;
 using PiggyApp.Threads.API.Grpc.Mappers;
 using PiggyApp.Threads.Application.ThreadsMembers.Queries.GetThreadMember;
 using ThreadsService.Grpc.Models;

@@ -1,10 +1,10 @@
 using AutoMapper;
 using MediatR;
 using Microsoft.Extensions.Logging;
-using PiggyApp.Backend.Shared.Application.Abstractions.Auth;
-using PiggyApp.Backend.Shared.Application.Common;
-using PiggyApp.Backend.Shared.Application.Results;
-using PiggyApp.Backend.Shared.Application.Results.Errors;
+using PiggyApp.Shared.Utils.Application.Abstractions.Auth;
+using PiggyApp.Shared.Utils.Application.Common;
+using PiggyApp.Shared.Utils.Application.Results;
+using PiggyApp.Shared.Utils.Application.Results.Errors;
 using PiggyApp.Threads.Application.Threads.Dtos;
 using PiggyApp.Threads.Application.ThreadTypes.Dtos.Responses;
 using PiggyApp.Threads.Domain.Entities;

@@ -5,7 +5,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.IdentityModel.Tokens;
-using PiggyApp.Backend.Shared.Application.Abstractions.Auth;
+using PiggyApp.Shared.Utils.Application.Abstractions.Auth;
 using PiggyApp.Identity.Infrastructure.Repository;
 using PiggyApp.UserProfile.Application.Abstractions.Persistence;
 using PiggyApp.UserProfile.Application.Abstractions.Services;

@@ -1,4 +1,4 @@
-using PiggyApp.Backend.Shared.API.Middlewares;
+using PiggyApp.Shared.Utils.Api.Middlewares;
 using PiggyApp.Expenses.Api.Extensions;
 using PiggyApp.Expenses.Application.Extensions;
 using PiggyApp.Expenses.Infrastructure.Extensions;

@@ -1,5 +1,5 @@
 ﻿using MediatR;
-using PiggyApp.Backend.Shared.Application.Results;
+using PiggyApp.Shared.Utils.Application.Results;
 using PiggyApp.Identity.Application.Authentication.Dtos;
 
 namespace PiggyApp.Identity.Application.Authentication.Commands.ConfirmEmail

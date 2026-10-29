@@ -1,4 +1,4 @@
-using PiggyApp.Backend.Shared.Application.Results.Errors;
+using PiggyApp.Shared.Utils.Application.Results.Errors;
 using PiggyApp.Expenses.Application.ExpenseItems.Dtos.Requests;
 using PiggyApp.Expenses.Application.ExpensePayers.Dtos.Requests;
 using PiggyApp.Expenses.Application.Expenses.Commands.UpdateExpense;

@@ -1,7 +1,7 @@
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using PiggyApp.Backend.Shared.Application.Abstractions.Auth;
+using PiggyApp.Shared.Utils.Application.Abstractions.Auth;
 using PiggyApp.Threads.API.Grpc.GrpcServices;
 using PiggyApp.Threads.Application.Abstractions.Services.Policies;
 using PiggyApp.Threads.Application.Extensions;

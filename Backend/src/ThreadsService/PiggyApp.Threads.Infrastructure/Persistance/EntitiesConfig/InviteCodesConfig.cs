@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using PiggyApp.Backend.Shared.Domain.ValueObjects;
+using PiggyApp.Shared.Utils.Domain.ValueObjects;
 using PiggyApp.Threads.Domain.Entities;
 using PiggyApp.Threads.Domain.ValueObjects;
 

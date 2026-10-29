@@ -1,6 +1,6 @@
 ﻿using MediatR;
-using PiggyApp.Backend.Shared.Application.Results;
-using PiggyApp.Backend.Shared.Domain.Constants;
+using PiggyApp.Shared.Utils.Application.Results;
+using PiggyApp.Shared.Utils.Domain.Constants;
 using PiggyApp.Expenses.Application.Expenses.Dtos.Responses;
 
 namespace PiggyApp.Expenses.Application.Expenses.Queries.GetExpensesByThreadId

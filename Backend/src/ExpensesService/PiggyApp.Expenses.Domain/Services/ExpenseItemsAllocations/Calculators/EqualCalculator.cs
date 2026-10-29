@@ -1,4 +1,4 @@
-﻿using PiggyApp.Backend.Shared.Domain.Results;
+﻿using PiggyApp.Shared.Utils.Domain.Results;
 using PiggyApp.Expenses.Domain.Errors;
 using PiggyApp.Expenses.Domain.Models.ExpenseItemAllocations;
 using PiggyApp.Expenses.Domain.Models.ExpenseItemAllocations.Splits;

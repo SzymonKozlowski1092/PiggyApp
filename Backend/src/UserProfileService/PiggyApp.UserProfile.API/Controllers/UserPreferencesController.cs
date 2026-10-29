@@ -1,6 +1,6 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Mvc;
-using PiggyApp.Backend.Shared.API.Extensions;
+using PiggyApp.Shared.Utils.Api.Extensions;
 using PiggyApp.UserProfile.Application.UserPreferences.Commands;
 using PiggyApp.UserProfile.Application.UserPreferences.Dtos;
 using PiggyApp.UserProfile.Application.UserPreferences.Queries.GetUserPreferencesById;

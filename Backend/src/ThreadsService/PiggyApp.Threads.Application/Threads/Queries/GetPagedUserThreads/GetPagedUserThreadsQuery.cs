@@ -1,6 +1,6 @@
 using MediatR;
-using PiggyApp.Backend.Shared.Application.Common;
-using PiggyApp.Backend.Shared.Application.Results;
+using PiggyApp.Shared.Utils.Application.Common;
+using PiggyApp.Shared.Utils.Application.Results;
 using PiggyApp.Threads.Application.Threads.Dtos;
 using PiggyApp.Threads.Domain.Constants;
 
