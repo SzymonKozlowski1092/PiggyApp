@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using Azure;
 using Azure.AI.DocumentIntelligence;
-using PiggyApp.Shared.Integrations.Ocr.Services;
+using PiggyApp.Shared.Integrations.Ocr.Services.Azure;
 using PiggyApp.Shared.Utils.Application.Results.Errors;
 using Xunit;
 using static Azure.AI.DocumentIntelligence.DocumentIntelligenceModelFactory;
@@ -73,6 +73,125 @@ public sealed class AzureReceiptParserTests
         Assert.Equal(0m, item.Total);
         Assert.Null(item.Quantity);
         Assert.Null(item.UnitPrice);
+        Assert.True(result.Data.RequiresReview);
+    }
+
+    [Fact]
+    public async Task CompleteReceipt_DoesNotRequireReview()
+    {
+        var transport = new StubClient
+        {
+            Result = ResultFor(Fields(("Items", List(Item("Milk", 9.98, "PLN", 2, 4.99))),
+                ("Total", Currency(9.98, "PLN"))))
+        };
+
+        var result = await new AzureReceiptParser(transport).ParseReceiptAsync([1], CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.False(result.Data!.RequiresReview);
+        AssertReceiptLine(Assert.Single(result.Data.Items), "Milk", 2m, 4.99m, 9.98m);
+    }
+
+    [Fact]
+    public async Task PartialReceipt_PreservesValidAndNameOnlyItemsAndSkipsUnreadableNames()
+    {
+        var transport = new StubClient
+        {
+            Result = ResultForItems(
+                Item("Milk", 9.98, "PLN", 2, 4.99),
+                DocumentField(DocumentFieldType.Dictionary, valueDictionary: Fields(("Description", Text("Bread")))),
+                Text("unrecognized item"),
+                DocumentField(DocumentFieldType.Dictionary, valueDictionary: Fields(("TotalPrice", Currency(3, "PLN")))),
+                Item("Sample", 0, "PLN", 1, 0))
+        };
+
+        var result = await new AzureReceiptParser(transport).ParseReceiptAsync([1], CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.True(result.Data!.RequiresReview);
+        Assert.Collection(result.Data.Items,
+            item => AssertReceiptLine(item, "Milk", 2m, 4.99m, 9.98m),
+            item =>
+            {
+                Assert.Equal("Bread", item.Name);
+                Assert.Null(item.Total);
+                Assert.Null(item.UnitPrice);
+                Assert.Null(item.Quantity);
+            },
+            item => AssertReceiptLine(item, "Sample", 1m, 0m, 0m));
+    }
+
+    [Fact]
+    public async Task InconsistentItemArithmetic_ClearsUncertainOperandsAndKeepsOtherItems()
+    {
+        var transport = new StubClient
+        {
+            Result = ResultForItems(Item("Milk", 9.98, "PLN", 2, 4.99), Item("Bread", 5, "PLN", 2, 7))
+        };
+
+        var result = await new AzureReceiptParser(transport).ParseReceiptAsync([1], CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.True(result.Data!.RequiresReview);
+        AssertReceiptLine(result.Data.Items[0], "Milk", 2m, 4.99m, 9.98m);
+        Assert.Equal("Bread", result.Data.Items[1].Name);
+        Assert.Equal(5m, result.Data.Items[1].Total);
+        Assert.Null(result.Data.Items[1].UnitPrice);
+        Assert.Null(result.Data.Items[1].Quantity);
+    }
+
+    [Fact]
+    public async Task ReceiptTotalMismatch_KeepsRecognizedItemsAndRequiresReview()
+    {
+        var transport = new StubClient
+        {
+            Result = ResultFor(Fields(("Items", List(Item("Milk", 9.98, "PLN", 2, 4.99))),
+                ("Total", Currency(20, "PLN"))))
+        };
+
+        var result = await new AzureReceiptParser(transport).ParseReceiptAsync([1], CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.True(result.Data!.RequiresReview);
+        AssertReceiptLine(Assert.Single(result.Data.Items), "Milk", 2m, 4.99m, 9.98m);
+    }
+
+    [Fact]
+    public async Task SkippedItem_DoesNotMisalignRawFieldsDuringPolishReconciliation()
+    {
+        var transport = new StubClient
+        {
+            Result = ResultFor(Fields(("Items", List(Text("unreadable"),
+                    MisclassifiedItem("Jabłka", "Jabłka 3.000*4.40 13.20D", 13200, 3000))),
+                ("Total", RawCurrency(13.20, "13.20"))))
+        };
+
+        var result = await new AzureReceiptParser(transport).ParseReceiptAsync([1], CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.True(result.Data!.RequiresReview);
+        AssertReceiptLine(Assert.Single(result.Data.Items), "Jabłka", 3m, 4.40m, 13.20m);
+    }
+
+    [Fact]
+    public async Task MissingTotal_PreventsUnverifiedReconciliationButKeepsThePartialDraft()
+    {
+        var transport = new StubClient
+        {
+            Result = ResultFor(Fields(("Items", List(
+                    MisclassifiedItem("Jabłka", "Jabłka 3.000*4.40 13.20D", 13200, 3000),
+                    DocumentField(DocumentFieldType.Dictionary, valueDictionary: Fields(("Description", Text("Bread")))))),
+                ("Total", RawCurrency(13.20, "13.20"))))
+        };
+
+        var result = await new AzureReceiptParser(transport).ParseReceiptAsync([1], CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.True(result.Data!.RequiresReview);
+        Assert.Equal(13200m, result.Data.Items[0].Total);
+        Assert.Null(result.Data.Items[0].Quantity);
+        Assert.Equal("Bread", result.Data.Items[1].Name);
+        Assert.Null(result.Data.Items[1].Total);
     }
 
     [Theory]
@@ -116,6 +235,7 @@ public sealed class AzureReceiptParserTests
             item => AssertReceiptLine(item, "Jabłka", 3m, 4.40m, 13.20m),
             item => AssertReceiptLine(item, "Gruszki", 2m, 7.50m, 15m));
         Assert.Equal(34.15m, result.Data.Items.Sum(item => item.Total));
+        Assert.False(result.Data.RequiresReview);
     }
 
     [Fact]
@@ -338,14 +458,17 @@ public sealed class AzureReceiptParserTests
     [InlineData(double.NaN)]
     [InlineData(double.PositiveInfinity)]
     [InlineData(double.MaxValue)]
-    public async Task InvalidRequiredTotal_IsRejectedInsteadOfBecomingZero(double total)
+    public async Task InvalidTotal_LeavesNameOnlyItemInsteadOfBecomingZero(double total)
     {
         var transport = new StubClient { Result = ResultForItems(Item("Milk", total)) };
 
         var result = await new AzureReceiptParser(transport).ParseReceiptAsync([1], CancellationToken.None);
 
-        Assert.IsType<UnprocessableEntity>(result.Error);
-        Assert.Null(result.Data);
+        Assert.True(result.IsSuccess);
+        Assert.True(result.Data!.RequiresReview);
+        var item = Assert.Single(result.Data.Items);
+        Assert.Equal("Milk", item.Name);
+        Assert.Null(item.Total);
     }
 
     [Theory]
@@ -368,7 +491,7 @@ public sealed class AzureReceiptParserTests
     [InlineData("missing-name")]
     [InlineData("blank-name")]
     [InlineData("missing-total")]
-    public async Task IncompleteReceipt_IsRejectedWithoutDroppingInvalidItems(string fault)
+    public async Task IncompleteReceipt_PreservesUsefulItemsUnlessThereAreNone(string fault)
     {
         var itemFields = new Dictionary<string, DocumentField>
         {
@@ -385,6 +508,40 @@ public sealed class AzureReceiptParserTests
                 : List(Item("Valid item", 1), DocumentField(DocumentFieldType.Dictionary,
                     valueDictionary: DocumentFieldDictionary(itemFields)))));
         var transport = new StubClient { Result = ResultFor(fields) };
+
+        var result = await new AzureReceiptParser(transport).ParseReceiptAsync([1], CancellationToken.None);
+
+        if (fault is "missing-items" or "empty-items")
+        {
+            Assert.IsType<UnprocessableEntity>(result.Error);
+            Assert.Null(result.Data);
+            return;
+        }
+
+        Assert.True(result.IsSuccess);
+        Assert.True(result.Data!.RequiresReview);
+        Assert.Equal("Valid item", result.Data.Items[0].Name);
+        Assert.Equal(1m, result.Data.Items[0].Total);
+        if (fault == "missing-total")
+        {
+            Assert.Equal(2, result.Data.Items.Count);
+            Assert.Equal("Milk", result.Data.Items[1].Name);
+            Assert.Null(result.Data.Items[1].Total);
+        }
+        else
+        {
+            Assert.Single(result.Data.Items);
+        }
+    }
+
+    [Fact]
+    public async Task NoReadableNames_IsRejected()
+    {
+        var transport = new StubClient
+        {
+            Result = ResultForItems(Text("unreadable"),
+                DocumentField(DocumentFieldType.Dictionary, valueDictionary: Fields(("TotalPrice", Currency(5)))))
+        };
 
         var result = await new AzureReceiptParser(transport).ParseReceiptAsync([1], CancellationToken.None);
 

@@ -8,8 +8,10 @@ var jwtKeyId = builder.AddParameter("jwt-key-id");
 var jwtIssuer = builder.AddParameter("jwt-issuer", secret: true);
 var jwtAudience = builder.AddParameter("jwt-audience", secret: true);
 var sqlPassword = builder.AddParameter("sql-password", secret: true);
-var ocrEndpoint = builder.AddParameter("ocr-endpoint", secret: true);
-var ocrApiKey = builder.AddParameter("ocr-api-key", secret: true);
+var ocrProvider = builder.Configuration["Ocr:Provider"] ?? "Azure";
+if (!string.Equals(ocrProvider, "Azure", StringComparison.OrdinalIgnoreCase)
+    && !string.Equals(ocrProvider, "Google", StringComparison.OrdinalIgnoreCase))
+    throw new InvalidOperationException("Ocr:Provider must be Azure or Google.");
 
 var sql = builder.AddSqlServer("sql", password: sqlPassword, port: 14333)
     .WithDataVolume()
@@ -68,8 +70,7 @@ var expensesApi = builder.AddProject<Projects.PiggyApp_Expenses_Api>("expenses-a
     .WithReference(userProfileApi)
     .WithReference(threadsApi)
     .WithReference(identityApi)
-    .WithEnvironment("Ocr__Endpoint", ocrEndpoint)
-    .WithEnvironment("Ocr__ApiKey", ocrApiKey)
+    .WithEnvironment("Ocr__Provider", ocrProvider)
     .WithEnvironment("Jwt__PublicKeyPem", jwtPublicKey)
     .WithEnvironment("Jwt__Issuer", jwtIssuer)
     .WithEnvironment("Jwt__Audience", jwtAudience)
@@ -77,5 +78,33 @@ var expensesApi = builder.AddProject<Projects.PiggyApp_Expenses_Api>("expenses-a
     .WaitFor(userProfileApi)
     .WaitFor(threadsApi)
     .WaitFor(identityApi);
+
+if (string.Equals(ocrProvider, "Azure", StringComparison.OrdinalIgnoreCase))
+{
+    // Existing Aspire parameter names remain valid; direct OCR environment variables take precedence.
+    if (builder.Configuration["Ocr:Endpoint"] is { Length: > 0 } endpoint)
+        expensesApi.WithEnvironment("Ocr__Endpoint", endpoint);
+    else
+        expensesApi.WithEnvironment("Ocr__Endpoint", builder.AddParameter("ocr-endpoint", secret: true));
+
+    if (builder.Configuration["Ocr:ApiKey"] is { Length: > 0 } apiKey)
+        expensesApi.WithEnvironment("Ocr__ApiKey", apiKey);
+    else
+        expensesApi.WithEnvironment("Ocr__ApiKey", builder.AddParameter("ocr-api-key", secret: true));
+}
+else
+{
+    if (builder.Configuration["Ocr:Google:ApiKey"] is { Length: > 0 } apiKey)
+        expensesApi.WithEnvironment("Ocr__Google__ApiKey", apiKey);
+    else if (builder.Configuration["Parameters:ocr-google-api-key"] is { Length: > 0 })
+        expensesApi.WithEnvironment("Ocr__Google__ApiKey", builder.AddParameter("ocr-google-api-key", secret: true));
+
+    // Forward ADC settings to the Expenses process; credentials themselves remain outside configuration.
+    foreach (var variable in new[] { "GOOGLE_APPLICATION_CREDENTIALS", "GOOGLE_CLOUD_QUOTA_PROJECT" })
+    {
+        if (builder.Configuration[variable] is { Length: > 0 } value)
+            expensesApi.WithEnvironment(variable, value);
+    }
+}
 
 builder.Build().Run();

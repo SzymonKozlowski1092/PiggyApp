@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 using Azure.AI.DocumentIntelligence;
 using PiggyApp.Shared.Abstractions.Services.Ocr.Models;
 
-namespace PiggyApp.Shared.Integrations.Ocr.Services;
+namespace PiggyApp.Shared.Integrations.Ocr.Services.Azure;
 
 internal static class PolishReceiptLineReconciler
 {
@@ -40,9 +40,11 @@ internal static class PolishReceiptLineReconciler
 
             changed |= candidate != original;
             candidates.Add(candidate);
+            if (candidate.Total is not { } total)
+                return items;
             try
             {
-                sum = checked(sum + candidate.Total);
+                sum = checked(sum + total);
             }
             catch (OverflowException)
             {
@@ -98,7 +100,7 @@ internal static class PolishReceiptLineReconciler
         return true;
     }
 
-    private static bool TryReadTotal(DocumentField? field, string? documentContent, out decimal total)
+    internal static bool TryReadTotal(DocumentField? field, string? documentContent, out decimal total)
     {
         total = default;
         if (field?.FieldType != DocumentFieldType.Currency || field.ValueCurrency is not { } currency)

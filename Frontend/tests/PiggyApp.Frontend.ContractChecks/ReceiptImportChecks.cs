@@ -56,6 +56,8 @@ internal static class ReceiptImportChecks
             Check(!editor.IsAddingProduct && editor.Items.All(item => !item.IsExpanded) &&
                   editor.Items[0].NeedsReview && !string.IsNullOrWhiteSpace(editor.Items[0].ParticipantsSummary),
                 "Imported products start as compact summaries and flag missing participants without opening every editor");
+            Check(fixture.Popups.Information.Count == 0,
+                "Complete receipt imports do not show an incomplete-reading message just because participants need selection");
 
             editor.Items[0].UpdateParticipants([new(boundary.MemberId, "Ja")]);
             editor.Payers.Single().Amount = "4,99";
@@ -92,6 +94,62 @@ internal static class ReceiptImportChecks
             Check(!editor.Items[0].HasValidAmount && editor.Items[0].Total == "—" &&
                   editor.Total == "Uzupełnij kwoty" && editor.Items[0].NeedsReview && editor.Items[0].IsExpanded,
                 "Incomplete OCR amounts never display a misleading zero and saving opens the row requiring correction");
+            Check(fixture.Popups.Information.Count == 1,
+                "Missing price or quantity triggers the receipt information box even without a server review flag");
+        }
+
+        using (var fixture = new Fixture())
+        {
+            fixture.Boundary.Draft = fixture.Boundary.Draft with
+            {
+                Items = [new("Poprawny produkt", 2.50m, 2m, 5m, 0), new("Tylko nazwa", null, null, null, 1)],
+                RequiresReview = true
+            };
+            var editor = await fixture.NewEditorAsync();
+            await editor.ImportReceiptCommand.ExecuteAsync(null);
+            Check(editor.Items.Count == 2 && editor.Items[0].Name == "Poprawny produkt" &&
+                  editor.Items[0].UnitCost == 2.50m && editor.Items[0].Quantity == 2m && editor.Items[0].LineTotal == 5m &&
+                  editor.Items[1].Name == "Tylko nazwa" && editor.Items[1].PriceText == string.Empty &&
+                  editor.Items[1].QuantityText == string.Empty && editor.Items[1].ReceiptTotal is null &&
+                  editor.Items[1].ReceiptTotalText == string.Empty && editor.Items[1].Total == "—",
+                "A partial HTTP receipt preserves correct rows and name-only rows without inventing zero amounts");
+            Check(fixture.Popups.Information.Count == 1 &&
+                  fixture.Popups.Information[0].Title == "Paragon wymaga uzupełnienia" &&
+                  fixture.Popups.Information[0].Message.Contains("ręcznie") &&
+                  editor.ReceiptStatusMessage.Contains("uzupełnij") && !editor.IsReadingReceipt &&
+                  string.IsNullOrWhiteSpace(editor.ErrorMessage) && fixture.Boundary.Mutations == 0,
+                "A partial import displays one information box and retains a visible reminder in the editable draft");
+
+            editor.ExpenseName = "Częściowo odczytany paragon";
+            foreach (var item in editor.Items) item.UpdateParticipants([new(fixture.Boundary.MemberId, "Ja")]);
+            editor.Payers.Single().Amount = "5";
+            await editor.SaveCommand.ExecuteAsync(null);
+            Check(fixture.Boundary.Mutations == 0 && editor.Items[1].IsExpanded &&
+                  !string.IsNullOrWhiteSpace(editor.ErrorMessage),
+                "Acknowledging the partial-import message cannot save a name-only item before amounts are entered");
+            editor.Items[1].PriceText = "3";
+            editor.Items[1].QuantityText = "1";
+            editor.Payers.Single().Amount = "8";
+            await editor.SaveCommand.ExecuteAsync(null);
+            using var body = JsonDocument.Parse(fixture.Boundary.LastMutationBody!);
+            var savedItems = body.RootElement.GetProperty("Items");
+            Check(fixture.Boundary.Mutations == 1 && fixture.Navigation.BackCount == 1 &&
+                  savedItems.GetArrayLength() == 2 && savedItems[0].GetProperty("Name").GetString() == "Poprawny produkt" &&
+                  savedItems[0].GetProperty("UnitCostOriginalCurrency").GetDecimal() == 2.50m &&
+                  savedItems[1].GetProperty("Name").GetString() == "Tylko nazwa" &&
+                  savedItems[1].GetProperty("UnitCostOriginalCurrency").GetDecimal() == 3m &&
+                  savedItems[1].GetProperty("Quantity").GetDecimal() == 1m,
+                "Manually completed receipt rows save through the normal expense contract alongside correctly recognized rows");
+        }
+
+        using (var fixture = new Fixture())
+        {
+            fixture.Boundary.Draft = fixture.Boundary.Draft with { RequiresReview = true };
+            var editor = await fixture.NewEditorAsync();
+            await editor.ImportReceiptCommand.ExecuteAsync(null);
+            Check(editor.Items.Single().HasValidAmount && fixture.Popups.Information.Count == 1 &&
+                  editor.ReceiptStatusMessage.Contains("brakujące") && fixture.Boundary.Mutations == 0,
+                "A server review flag warns about omitted products even when every returned row has complete amounts");
         }
 
         using (var fixture = new Fixture())
@@ -274,7 +332,8 @@ internal static class ReceiptImportChecks
             await SeedManualFieldsAsync(editor);
             await editor.ImportReceiptCommand.ExecuteAsync(null);
             Check(HasManualFields(editor) && !editor.IsReadingReceipt &&
-                  !string.IsNullOrWhiteSpace(editor.ErrorMessage) && fixture.Boundary.Mutations == 0,
+                  !string.IsNullOrWhiteSpace(editor.ErrorMessage) && fixture.Boundary.Mutations == 0 &&
+                  fixture.Popups.Information.Count == 0,
                 $"Receipt HTTP {(int)status} leaves the manual draft intact and displays an actionable error");
         }
 
@@ -302,6 +361,7 @@ internal static class ReceiptImportChecks
         using (var fixture = new Fixture())
         {
             fixture.Boundary.PauseReceiptResponse = true;
+            fixture.Boundary.Draft = fixture.Boundary.Draft with { RequiresReview = true };
             var editor = await fixture.NewEditorAsync();
             await SeedManualFieldsAsync(editor);
             var import = editor.ImportReceiptCommand.ExecuteAsync(null);
@@ -314,7 +374,7 @@ internal static class ReceiptImportChecks
             fixture.Boundary.ReleaseReceipt.TrySetResult();
             await import.WaitAsync(TimeSpan.FromSeconds(10));
             Check(HasManualFields(editor) && !editor.IsReadingReceipt && fixture.Boundary.ReceiptToken.IsCancellationRequested &&
-                  fixture.Boundary.Mutations == 0,
+                  fixture.Boundary.Mutations == 0 && fixture.Popups.Information.Count == 0,
                 "Canceling OCR propagates cancellation and discards a late successful response without replacing the draft");
         }
 
@@ -540,9 +600,14 @@ internal static class ReceiptImportChecks
     {
         public bool ConfirmResult { get; set; } = true;
         public int ConfirmCount { get; private set; }
+        public List<(string Title, string Message)> Information { get; } = [];
         public Task<TResult?> ShowAsync<TPopupViewModel, TParameter, TResult>(TParameter parameter) where TPopupViewModel : class
             => Task.FromResult(default(TResult));
-        public Task ShowInfoAsync(string title, string message, string buttonText = "OK") => Task.CompletedTask;
+        public Task ShowInfoAsync(string title, string message, string buttonText = "OK")
+        {
+            Information.Add((title, message));
+            return Task.CompletedTask;
+        }
         public Task ShowErrorAsync(string title, string message, string buttonText = "OK") => Task.CompletedTask;
         public Task<bool> ShowConfirmAsync(string title, string message, string accept = "OK", string cancel = "Anuluj")
         {

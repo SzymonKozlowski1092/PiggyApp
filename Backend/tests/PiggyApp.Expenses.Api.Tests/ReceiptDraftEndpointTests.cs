@@ -32,8 +32,9 @@ public sealed class ReceiptDraftEndpointTests
         var expected = new ExpenseReceiptDraftResponseDto(threadId, "Groceries", "PLN", new DateOnly(2026, 10, 24),
         [
             new("Apples", 7.99m, 0.375m, 3.00m, 0),
-            new("Bread", null, null, 4.50m, 1)
-        ]);
+            new("Bread", null, null, 4.50m, 1),
+            new("Name only", null, null, null, 2)
+        ], RequiresReview: true);
         var handler = new StubHandler(ApplicationResult<ExpenseReceiptDraftResponseDto>.Success(expected));
         await using var app = await StartAppAsync(handler);
         using var client = CreateClient(app, authenticated: true);
@@ -52,10 +53,14 @@ public sealed class ReceiptDraftEndpointTests
         Assert.Equal(expected.OriginalCurrencyCode, actual.OriginalCurrencyCode);
         Assert.Equal(expected.ExpenseDate, actual.ExpenseDate);
         Assert.Equal(expected.Items, actual.Items);
+        Assert.True(actual.RequiresReview);
         using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         Assert.Equal("2026-10-24", json.RootElement.GetProperty("expenseDate").GetString());
         Assert.Equal(0.375m, json.RootElement.GetProperty("items")[0].GetProperty("quantity").GetDecimal());
         Assert.Equal(JsonValueKind.Null, json.RootElement.GetProperty("items")[1].GetProperty("quantity").ValueKind);
+        Assert.Equal(JsonValueKind.Null, json.RootElement.GetProperty("items")[2].GetProperty("totalOriginalCurrency").ValueKind);
+        Assert.Equal(JsonValueKind.Null, json.RootElement.GetProperty("items")[2].GetProperty("unitCostOriginalCurrency").ValueKind);
+        Assert.True(json.RootElement.GetProperty("requiresReview").GetBoolean());
         Assert.NotNull(handler.Request);
         Assert.Equal(threadId, handler.Request.ThreadId);
         Assert.Equal(bytes, handler.Request.ReceiptPhoto);

@@ -46,7 +46,9 @@ namespace PiggyApp.Expenses.Application.Expenses.Commands.ParseExpenseReceipt
                 position)).ToList();
 
             return ApplicationResult<ExpenseReceiptDraftResponseDto>.Success(new ExpenseReceiptDraftResponseDto(
-                request.ThreadId, null, receipt.CurrencyCode, receipt.Date, items));
+                request.ThreadId, null, receipt.CurrencyCode, receipt.Date, items,
+                receipt.RequiresReview || receipt.Items.Any(item =>
+                    item.Total is null || item.Quantity is null || item.UnitPrice is null)));
         }
     }
 }

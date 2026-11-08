@@ -5,11 +5,12 @@ public sealed record ExpenseReceiptDraftResponseDto(
     string? Name,
     string? OriginalCurrencyCode,
     DateOnly? ExpenseDate,
-    List<ExpenseReceiptItemDraftResponseDto> Items);
+    List<ExpenseReceiptItemDraftResponseDto> Items,
+    bool RequiresReview = false);
 
 public sealed record ExpenseReceiptItemDraftResponseDto(
     string Name,
     decimal? UnitCostOriginalCurrency,
     decimal? Quantity,
-    decimal TotalOriginalCurrency,
+    decimal? TotalOriginalCurrency,
     int Position);

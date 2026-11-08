@@ -34,6 +34,7 @@ namespace PiggyApp.Expenses.Application.Tests.Expenses.Commands.ParseExpenseRece
             Assert.Null(draft.Name);
             Assert.Equal("EUR", draft.OriginalCurrencyCode);
             Assert.Equal(date, draft.ExpenseDate);
+            Assert.True(draft.RequiresReview);
             Assert.Collection(draft.Items,
                 item =>
                 {
@@ -84,6 +85,50 @@ namespace PiggyApp.Expenses.Application.Tests.Expenses.Commands.ParseExpenseRece
             Assert.Null(item.Quantity);
             Assert.Null(item.UnitCostOriginalCurrency);
             Assert.Equal(8m, item.TotalOriginalCurrency);
+            Assert.True(result.Data.RequiresReview);
+        }
+
+        [Fact]
+        public async Task Handle_WithPartialReceipt_PreservesKnownValuesAndUnknownAmountsWithoutSubstitutingZero()
+        {
+            var context = new TestContext();
+            context.Parser.Receipt = new Receipt(
+                [new ReceiptItem("Milk", 9.98m, 2m, 4.99m),
+                    new ReceiptItem("Bread", null, null, null),
+                    new ReceiptItem("Sample", 0m, 1m, 0m)],
+                "PLN", new DateOnly(2026, 11, 8));
+
+            var result = await context.Handler.Handle(context.Request, CancellationToken.None);
+
+            Assert.True(result.IsSuccess);
+            var draft = Assert.IsType<ExpenseReceiptDraftResponseDto>(result.Data);
+            Assert.True(draft.RequiresReview);
+            Assert.Collection(draft.Items,
+                item => Assert.Equal(new ExpenseReceiptItemDraftResponseDto("Milk", 4.99m, 2m, 9.98m, 0), item),
+                item =>
+                {
+                    Assert.Equal("Bread", item.Name);
+                    Assert.Null(item.UnitCostOriginalCurrency);
+                    Assert.Null(item.Quantity);
+                    Assert.Null(item.TotalOriginalCurrency);
+                    Assert.Equal(1, item.Position);
+                },
+                item => Assert.Equal(new ExpenseReceiptItemDraftResponseDto("Sample", 0m, 1m, 0m, 2), item));
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task Handle_WithCompleteReturnedItems_PreservesParserReviewFlag(bool requiresReview)
+        {
+            var context = new TestContext();
+            context.Parser.Receipt = context.Parser.Receipt with { RequiresReview = requiresReview };
+
+            var result = await context.Handler.Handle(context.Request, CancellationToken.None);
+
+            Assert.True(result.IsSuccess);
+            Assert.Equal(requiresReview, result.Data!.RequiresReview);
+            Assert.Equal(8m, Assert.Single(result.Data.Items).TotalOriginalCurrency);
         }
 
         [Theory]
