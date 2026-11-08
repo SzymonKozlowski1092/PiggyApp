@@ -4,6 +4,6 @@ namespace PiggyApp.Expenses.Application.Expenses.Dtos.Responses
         string Name,
         decimal? UnitCostOriginalCurrency,
         decimal? Quantity,
-        decimal TotalOriginalCurrency,
+        decimal? TotalOriginalCurrency,
         int Position);
 }

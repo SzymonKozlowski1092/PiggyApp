@@ -7,7 +7,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using PiggyApp.Shared.Abstractions.Services.Ocr.Services;
 using PiggyApp.Shared.Integrations.Ocr.Configuration;
-using PiggyApp.Shared.Integrations.Ocr.Services;
+using PiggyApp.Shared.Integrations.Ocr.Services.Azure;
 using PiggyApp.Shared.Utils.Application.Results;
 using PiggyApp.Expenses.Api.Controllers;
 using PiggyApp.Expenses.Api.Extensions;
@@ -44,6 +44,7 @@ public sealed class DependencyRegistrationTests
             ["Jwt:PublicKeyPem"] = rsa.ExportSubjectPublicKeyInfoPem(),
             ["Jwt:Issuer"] = "test-issuer",
             ["Jwt:Audience"] = "test-audience",
+            ["Ocr:Provider"] = "Azure",
             ["Ocr:Endpoint"] = "https://ocr.example.test/",
             ["Ocr:ApiKey"] = "test-api-key",
             ["ConnectionStrings:piggyapp-expenses"] = "Server=localhost;Database=expenses-test;User Id=test;Password=test;TrustServerCertificate=True"

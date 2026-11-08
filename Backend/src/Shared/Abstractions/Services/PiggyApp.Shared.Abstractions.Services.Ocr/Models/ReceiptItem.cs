@@ -2,7 +2,7 @@
 {
     public sealed record ReceiptItem(
         string Name,
-        decimal Total,
+        decimal? Total,
         decimal? Quantity,
         decimal? UnitPrice
     );

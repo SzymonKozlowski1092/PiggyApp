@@ -6,7 +6,7 @@ using PiggyApp.Shared.Utils.Application.Results;
 using PiggyApp.Shared.Utils.Application.Results.Errors;
 using System.Text.Json;
 
-namespace PiggyApp.Shared.Integrations.Ocr.Services
+namespace PiggyApp.Shared.Integrations.Ocr.Services.Azure
 {
     public sealed class AzureReceiptParser(DocumentIntelligenceClient client) : IReceiptParser
     {
@@ -66,41 +66,82 @@ namespace PiggyApp.Shared.Integrations.Ocr.Services
                 return UnreadableReceipt("No receipt items could be recognized.");
 
             var items = new List<ReceiptItem>(itemsField.ValueList.Count);
+            var recognizedFields = new List<DocumentField>(itemsField.ValueList.Count);
+            var requiresReview = false;
             var currencies = new HashSet<string>(StringComparer.Ordinal);
             AddCurrency(GetField(fields, "Total"), currencies);
 
             foreach (var itemField in itemsField.ValueList)
             {
                 if (itemField.FieldType != DocumentFieldType.Dictionary)
-                    return UnreadableReceipt("A receipt item could not be recognized.");
+                {
+                    requiresReview = true;
+                    continue;
+                }
 
                 var itemFields = itemField.ValueDictionary;
                 var description = GetField(itemFields, "Description");
                 var totalPrice = GetField(itemFields, "TotalPrice");
-                if (description?.FieldType != DocumentFieldType.String
-                    || string.IsNullOrWhiteSpace(description.ValueString)
-                    || !TryGetAmount(totalPrice, out var total))
-                {
-                    return UnreadableReceipt("A receipt item is missing a readable name or total price.");
-                }
-
                 var price = GetField(itemFields, "Price");
-                items.Add(new ReceiptItem(
-                    description.ValueString.Trim(),
-                    total,
-                    GetQuantity(GetField(itemFields, "Quantity")),
-                    TryGetAmount(price, out var unitPrice) ? unitPrice : null));
-
                 AddCurrency(totalPrice, currencies);
                 AddCurrency(price, currencies);
+                if (description?.FieldType != DocumentFieldType.String
+                    || string.IsNullOrWhiteSpace(description.ValueString))
+                {
+                    requiresReview = true;
+                    continue;
+                }
+
+                items.Add(new ReceiptItem(
+                    description.ValueString.Trim(),
+                    TryGetAmount(totalPrice, out var total) ? total : null,
+                    GetQuantity(GetField(itemFields, "Quantity")),
+                    TryGetAmount(price, out var unitPrice) ? unitPrice : null));
+                recognizedFields.Add(itemField);
             }
+
+            if (items.Count == 0)
+                return UnreadableReceipt("No receipt items could be recognized.");
 
             if (currencies.Count > 1)
                 return UnreadableReceipt("The receipt contains conflicting currency codes.");
 
             var currencyCode = currencies.SingleOrDefault();
             items = PolishReceiptLineReconciler.Reconcile(
-                items, itemsField.ValueList, GetField(fields, "Total"), currencyCode, result.Content);
+                items, recognizedFields, GetField(fields, "Total"), currencyCode, result.Content);
+
+            for (var index = 0; index < items.Count; index++)
+            {
+                var item = items[index];
+                if (item.Quantity is <= 0)
+                    item = item with { Quantity = null };
+                if (item.UnitPrice is < 0)
+                    item = item with { UnitPrice = null };
+
+                if (HasConflictingAmounts(item))
+                {
+                    // Preserve the readable printed total, but do not choose which operand OCR got wrong.
+                    item = item with { Quantity = null, UnitPrice = null };
+                }
+
+                requiresReview |= item.Total is null || item.Quantity is null || item.UnitPrice is null;
+                items[index] = item;
+            }
+
+            var totalField = GetField(fields, "Total");
+            if (totalField is not null)
+            {
+                try
+                {
+                    requiresReview |= !PolishReceiptLineReconciler.TryReadTotal(totalField, result.Content, out var expectedTotal)
+                        || items.Any(item => item.Total is null)
+                        || items.Sum(item => item.Total) != expectedTotal;
+                }
+                catch (OverflowException)
+                {
+                    requiresReview = true;
+                }
+            }
 
             var dateField = GetField(fields, "TransactionDate");
             DateOnly? date = dateField?.FieldType == DocumentFieldType.Date
@@ -109,7 +150,22 @@ namespace PiggyApp.Shared.Integrations.Ocr.Services
                 : null;
 
             return ApplicationResult<Receipt>.Success(
-                new Receipt(items, currencyCode, date));
+                new Receipt(items, currencyCode, date, requiresReview));
+        }
+
+        private static bool HasConflictingAmounts(ReceiptItem item)
+        {
+            if (item.Quantity is not { } quantity || item.UnitPrice is not { } price || item.Total is not { } total)
+                return false;
+
+            try
+            {
+                return decimal.Round(checked(quantity * price), 2, MidpointRounding.AwayFromZero) != total;
+            }
+            catch (OverflowException)
+            {
+                return true;
+            }
         }
 
         private static DocumentField? GetField(IReadOnlyDictionary<string, DocumentField> fields, string name) =>

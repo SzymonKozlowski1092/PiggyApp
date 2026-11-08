@@ -5,5 +5,6 @@ namespace PiggyApp.Expenses.Application.Expenses.Dtos.Responses
         string? Name,
         string? OriginalCurrencyCode,
         DateOnly? ExpenseDate,
-        List<ExpenseReceiptItemDraftResponseDto> Items);
+        List<ExpenseReceiptItemDraftResponseDto> Items,
+        bool RequiresReview = false);
 }

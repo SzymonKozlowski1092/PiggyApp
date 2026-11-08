@@ -243,6 +243,7 @@ public partial class ExpenseEditorViewModel(
         IsReadingReceipt = true;
         ErrorMessage = string.Empty;
         var previousStatus = ReceiptStatusMessage;
+        var draftApplied = false;
         ReceiptStatusMessage = "Wybierz zdjęcie paragonu…";
         try
         {
@@ -294,17 +295,30 @@ public partial class ExpenseEditorViewModel(
                 return;
             }
             ApplyReceiptDraft(draft);
-            ReceiptStatusMessage = $"Wczytano {Items.Count} poz. Sprawdź dane i wybierz podział.";
+            draftApplied = true;
+            var requiresReview = draft.RequiresReview || draft.Items.Any(item => item.TotalOriginalCurrency is null) ||
+                Items.Any(item => string.IsNullOrWhiteSpace(item.Name) || item.Name.Trim().Length > 200 ||
+                    !item.HasValidAmount || !string.IsNullOrEmpty(item.ReceiptWarning));
+            ReceiptStatusMessage = requiresReview
+                ? $"Wczytano {Items.Count} poz. Sprawdź paragon i uzupełnij brakujące dane lub produkty."
+                : $"Wczytano {Items.Count} poz. Sprawdź dane i wybierz podział.";
+            if (requiresReview)
+            {
+                await popupService.ShowInfoAsync("Paragon wymaga uzupełnienia",
+                    "Nie udało się poprawnie odczytać wszystkich pozycji lub cen. Sprawdź wczytane produkty, uzupełnij brakujące dane i dodaj pominięte pozycje ręcznie.");
+            }
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
-            ReceiptStatusMessage = previousStatus;
+            if (!draftApplied) ReceiptStatusMessage = previousStatus;
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine(ex);
-            ErrorMessage = "Nie udało się wczytać zdjęcia paragonu. Spróbuj ponownie.";
-            ReceiptStatusMessage = previousStatus;
+            ErrorMessage = draftApplied
+                ? "Dane paragonu zostały wczytane, ale nie udało się wyświetlić komunikatu. Sprawdź produkty i uzupełnij brakujące dane."
+                : "Nie udało się wczytać zdjęcia paragonu. Spróbuj ponownie.";
+            if (!draftApplied) ReceiptStatusMessage = previousStatus;
         }
         finally { IsReadingReceipt = false; }
     }

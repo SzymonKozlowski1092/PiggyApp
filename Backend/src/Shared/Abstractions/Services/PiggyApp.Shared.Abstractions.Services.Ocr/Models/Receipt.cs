@@ -3,6 +3,7 @@
     public sealed record Receipt(
         List<ReceiptItem> Items,
         string? CurrencyCode,
-        DateOnly? Date
+        DateOnly? Date,
+        bool RequiresReview = false
     );
 }
