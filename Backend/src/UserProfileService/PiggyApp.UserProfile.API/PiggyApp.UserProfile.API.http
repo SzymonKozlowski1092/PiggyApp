@@ -1,6 +1,0 @@
-@PiggyApp.UserProfile.API_HostAddress = http://localhost:5017/api
-
-GET {{PiggyApp.UserProfile.API_HostAddress}}
-Accept: application/json
-
-###

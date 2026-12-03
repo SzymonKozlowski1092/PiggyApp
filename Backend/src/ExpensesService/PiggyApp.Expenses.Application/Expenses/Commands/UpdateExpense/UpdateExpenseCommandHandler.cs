@@ -35,7 +35,7 @@ namespace PiggyApp.Expenses.Application.Expenses.Commands.UpdateExpense
 
             var now = dateTimeProvider.UtcNow;
 
-            if (!userContext.IsAuthenticated || !userContext.UserId.HasValue || userContext.AccessToken is null)
+            if (!userContext.IsAuthenticated || !userContext.UserId.HasValue)
                 return Failure(new Unauthorized("The user is not authenticated."));
 
             var expense = await expenseRepository.GetByIdAsync(request.ExpenseId, ct);
@@ -43,8 +43,7 @@ namespace PiggyApp.Expenses.Application.Expenses.Commands.UpdateExpense
                 return Failure(new NotFound($"Not found expense with id: {request.ExpenseId}"));
 
             var threadMemberResult = await threadMemberClient.GetThreadMemberAsync(
-                new GetThreadMemberQuery(request.ThreadId, userContext.UserId.Value), 
-                userContext.AccessToken, ct);
+                new GetThreadMemberQuery(request.ThreadId, userContext.UserId.Value), ct);
             if (threadMemberResult.IsFailure)
                 return Failure(threadMemberResult.Error!);
 

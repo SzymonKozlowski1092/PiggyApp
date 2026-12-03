@@ -6,7 +6,7 @@ using PiggyApp.Shared.Utils.Application.Abstractions.Services;
 using PiggyApp.Shared.Utils.Application.Results;
 using PiggyApp.Shared.Utils.Application.Results.Errors;
 using PiggyApp.UserProfile.Application.Abstractions.Persistence;
-using PiggyApp.UserProfile.Application.Abstractions.Services;
+using PiggyApp.Shared.Abstractions.Communication.IdentityService.Services;
 using PiggyApp.UserProfile.Application.Persons.Dtos.Responses;
 using PiggyApp.UserProfile.Domain.Entities;
 using PiggyApp.UserProfile.Domain.Repositories;

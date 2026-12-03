@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -13,7 +13,10 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.EnsureSchema("threads");
+
             migrationBuilder.CreateTable(
+                schema: "threads",
                 name: "ThreadMemberRoles",
                 columns: table => new
                 {
@@ -27,6 +30,7 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                schema: "threads",
                 name: "ThreadTypes",
                 columns: table => new
                 {
@@ -42,6 +46,7 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                schema: "threads",
                 name: "Threads",
                 columns: table => new
                 {
@@ -58,12 +63,14 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
                     table.ForeignKey(
                         name: "FK_Threads_ThreadTypes_ThreadTypeId",
                         column: x => x.ThreadTypeId,
+                        principalSchema: "threads",
                         principalTable: "ThreadTypes",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
+                schema: "threads",
                 name: "ContactThreads",
                 columns: table => new
                 {
@@ -76,12 +83,14 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
                     table.ForeignKey(
                         name: "FK_ContactThreads_Threads_ThreadId",
                         column: x => x.ThreadId,
+                        principalSchema: "threads",
                         principalTable: "Threads",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
+                schema: "threads",
                 name: "GroupThreads",
                 columns: table => new
                 {
@@ -95,12 +104,14 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
                     table.ForeignKey(
                         name: "FK_GroupThreads_Threads_ThreadId",
                         column: x => x.ThreadId,
+                        principalSchema: "threads",
                         principalTable: "Threads",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
+                schema: "threads",
                 name: "InviteCodes",
                 columns: table => new
                 {
@@ -122,18 +133,21 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
                     table.ForeignKey(
                         name: "FK_InviteCodes_ThreadTypes_ThreadTypeId",
                         column: x => x.ThreadTypeId,
+                        principalSchema: "threads",
                         principalTable: "ThreadTypes",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_InviteCodes_Threads_ThreadId",
                         column: x => x.ThreadId,
+                        principalSchema: "threads",
                         principalTable: "Threads",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
+                schema: "threads",
                 name: "ThreadMembers",
                 columns: table => new
                 {
@@ -152,18 +166,21 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
                     table.ForeignKey(
                         name: "FK_ThreadMembers_ThreadMemberRoles_RoleId",
                         column: x => x.RoleId,
+                        principalSchema: "threads",
                         principalTable: "ThreadMemberRoles",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_ThreadMembers_Threads_ThreadId",
                         column: x => x.ThreadId,
+                        principalSchema: "threads",
                         principalTable: "Threads",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.InsertData(
+                schema: "threads",
                 table: "ThreadMemberRoles",
                 columns: new[] { "Id", "Code", "Name" },
                 values: new object[,]
@@ -174,6 +191,7 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
                 });
 
             migrationBuilder.InsertData(
+                schema: "threads",
                 table: "ThreadTypes",
                 columns: new[] { "Id", "Code", "InviteCodeLifetimeMinutes", "InviteCodeMaxUses", "Name" },
                 values: new object[,]
@@ -183,6 +201,7 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateIndex(
+                schema: "threads",
                 name: "IX_ContactThreads_ProfilePairKey",
                 table: "ContactThreads",
                 column: "ProfilePairKey",
@@ -190,39 +209,46 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
                 filter: "[ProfilePairKey] IS NOT NULL");
 
             migrationBuilder.CreateIndex(
+                schema: "threads",
                 name: "IX_InviteCodes_Code",
                 table: "InviteCodes",
                 column: "Code",
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                schema: "threads",
                 name: "IX_InviteCodes_ThreadId",
                 table: "InviteCodes",
                 column: "ThreadId");
 
             migrationBuilder.CreateIndex(
+                schema: "threads",
                 name: "IX_InviteCodes_ThreadTypeId",
                 table: "InviteCodes",
                 column: "ThreadTypeId");
 
             migrationBuilder.CreateIndex(
+                schema: "threads",
                 name: "IX_ThreadMemberRoles_Code",
                 table: "ThreadMemberRoles",
                 column: "Code",
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                schema: "threads",
                 name: "IX_ThreadMemberRoles_Name",
                 table: "ThreadMemberRoles",
                 column: "Name",
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                schema: "threads",
                 name: "IX_ThreadMembers_ProfileId",
                 table: "ThreadMembers",
                 column: "ProfileId");
 
             migrationBuilder.CreateIndex(
+                schema: "threads",
                 name: "IX_ThreadMembers_ProfileId_ThreadId",
                 table: "ThreadMembers",
                 columns: new[] { "ProfileId", "ThreadId" },
@@ -230,27 +256,32 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
                 filter: "[ProfileId] IS NOT NULL");
 
             migrationBuilder.CreateIndex(
+                schema: "threads",
                 name: "IX_ThreadMembers_RoleId",
                 table: "ThreadMembers",
                 column: "RoleId");
 
             migrationBuilder.CreateIndex(
+                schema: "threads",
                 name: "IX_ThreadMembers_ThreadId",
                 table: "ThreadMembers",
                 column: "ThreadId");
 
             migrationBuilder.CreateIndex(
+                schema: "threads",
                 name: "IX_Threads_ThreadTypeId",
                 table: "Threads",
                 column: "ThreadTypeId");
 
             migrationBuilder.CreateIndex(
+                schema: "threads",
                 name: "IX_ThreadTypes_Code",
                 table: "ThreadTypes",
                 column: "Code",
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                schema: "threads",
                 name: "IX_ThreadTypes_Name",
                 table: "ThreadTypes",
                 column: "Name",
@@ -261,24 +292,31 @@ namespace PiggyApp.Threads.Infrastructure.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
+                schema: "threads",
                 name: "ContactThreads");
 
             migrationBuilder.DropTable(
+                schema: "threads",
                 name: "GroupThreads");
 
             migrationBuilder.DropTable(
+                schema: "threads",
                 name: "InviteCodes");
 
             migrationBuilder.DropTable(
+                schema: "threads",
                 name: "ThreadMembers");
 
             migrationBuilder.DropTable(
+                schema: "threads",
                 name: "ThreadMemberRoles");
 
             migrationBuilder.DropTable(
+                schema: "threads",
                 name: "Threads");
 
             migrationBuilder.DropTable(
+                schema: "threads",
                 name: "ThreadTypes");
         }
     }

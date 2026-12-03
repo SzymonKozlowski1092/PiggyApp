@@ -7,6 +7,9 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\Shared\Abstractions\Communication\PiggyApp.Shared.Abstractions.Communication.IdentityService\PiggyApp.Shared.Abstractions.Communication.IdentityService.csproj" />
+    <ProjectReference Include="..\..\Shared\Abstractions\Communication\PiggyApp.Shared.Abstractions.Communication.UserProfileService\PiggyApp.Shared.Abstractions.Communication.UserProfileService.csproj" />
+    <ProjectReference Include="..\..\Shared\Abstractions\Services\PiggyApp.Shared.Abstractions.Services.Currencies\PiggyApp.Shared.Abstractions.Services.Currencies.csproj" />
     <ProjectReference Include="..\..\Shared\Utils\PiggyApp.Shared.Utils.Application\PiggyApp.Shared.Utils.Application.csproj" />
     <ProjectReference Include="..\PiggyApp.UserProfile.Domain\PiggyApp.UserProfile.Domain.csproj" />
   </ItemGroup>

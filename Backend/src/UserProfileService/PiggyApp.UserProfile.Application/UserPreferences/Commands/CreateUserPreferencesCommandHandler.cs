@@ -4,7 +4,7 @@ using PiggyApp.Shared.Utils.Application.Abstractions.Auth;
 using PiggyApp.Shared.Utils.Application.Results;
 using PiggyApp.Shared.Utils.Application.Results.Errors;
 using PiggyApp.UserProfile.Application.Abstractions.Persistence;
-using PiggyApp.UserProfile.Application.Abstractions.Services;
+using PiggyApp.Shared.Abstractions.Communication.IdentityService.Services;
 using PiggyApp.UserProfile.Application.Currencies.Dtos;
 using PiggyApp.UserProfile.Application.Languages.Dtos;
 using PiggyApp.UserProfile.Application.UserPreferences.Dtos;

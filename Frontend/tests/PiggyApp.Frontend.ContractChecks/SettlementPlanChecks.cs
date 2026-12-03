@@ -15,7 +15,7 @@ using PiggyApp.Frontend.Presentation.ViewModels.Expenses;
 using PiggyApp.Frontend.Presentation.ViewModels.Expenses.Parameters;
 using PiggyApp.Frontend.Presentation.ViewModels.Threads;
 using PiggyApp.Frontend.Presentation.ViewModels.Threads.Parameters;
-using PiggyApp.Identity.API.Client.Extensions;
+using PiggyApp.Frontend.Infrastructure.Extensions;
 
 internal static class SettlementPlanChecks
 {
@@ -390,7 +390,7 @@ internal static class SettlementPlanChecks
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddSingleton<ISecureStorageService>(session);
-        services.AddApiClients("localhost");
+        services.AddApiClients(ContractApi.BaseUrl);
         services.AddApplication();
         services.ConfigureHttpClientDefaults(builder => builder.ConfigurePrimaryHttpMessageHandler(() => boundary));
         return services.BuildServiceProvider();

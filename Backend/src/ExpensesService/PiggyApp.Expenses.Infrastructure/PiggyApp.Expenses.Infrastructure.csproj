@@ -7,13 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Aspire.Microsoft.EntityFrameworkCore.SqlServer" />
-    <PackageReference Include="Google.Protobuf" />
-    <PackageReference Include="Grpc.Net.ClientFactory" />
-    <PackageReference Include="Grpc.Tools">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Tools">
       <PrivateAssets>all</PrivateAssets>
@@ -24,7 +18,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\Shared\Integrations\Currencies\PiggyApp.Shared.Integrations.Currencies\PiggyApp.Shared.Integrations.Currencies.csproj" />
     <ProjectReference Include="..\..\Shared\Integrations\Ocr\PiggyApp.Shared.Integrations.Ocr\PiggyApp.Shared.Integrations.Ocr.csproj" />
-    <ProjectReference Include="..\..\Shared\Integrations\Internal\PiggyApp.Shared.Integrations.ThreadsService\PiggyApp.Shared.Integrations.ThreadsService.csproj" />
     <ProjectReference Include="..\..\Shared\Utils\PiggyApp.Shared.Utils.Infrastructure\PiggyApp.Shared.Utils.Infrastructure.csproj" />
     <ProjectReference Include="..\PiggyApp.Expenses.Application\PiggyApp.Expenses.Application.csproj" />
   </ItemGroup>

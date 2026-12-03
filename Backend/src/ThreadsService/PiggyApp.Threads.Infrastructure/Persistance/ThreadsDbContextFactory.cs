@@ -7,11 +7,11 @@ namespace PiggyApp.Threads.Infrastructure.Persistance
     {
         public ThreadsDbContext CreateDbContext(string[] args)
         {
-            var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__piggyapp-threads")
-                ?? "Server=(localdb)\\MSSQLLocalDB;Database=PiggyAppThreadsDesignTime;Trusted_Connection=True;TrustServerCertificate=True";
+            var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__PiggyApp")
+                ?? "Server=(localdb)\\MSSQLLocalDB;Database=PiggyApp;Trusted_Connection=True;TrustServerCertificate=True";
 
             var options = new DbContextOptionsBuilder<ThreadsDbContext>()
-                .UseSqlServer(connectionString)
+                .UseSqlServer(connectionString, sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", ThreadsDbContext.Schema))
                 .Options;
 
             return new ThreadsDbContext(options);

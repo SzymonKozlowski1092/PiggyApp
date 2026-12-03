@@ -1,5 +1,7 @@
 ﻿using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
+using PiggyApp.Identity.Application.Users;
+using PiggyApp.Shared.Abstractions.Communication.IdentityService.Services;
 using PiggyApp.Shared.Utils.Application.Behaviors;
 
 namespace PiggyApp.Identity.Application.Extensions
@@ -18,6 +20,7 @@ namespace PiggyApp.Identity.Application.Extensions
             services.AddAutoMapper(cfg => cfg.AddMaps(assembly));
 
             services.AddValidatorsFromAssembly(assembly);
+            services.AddScoped<IUsersService, IdentityModuleUsers>();
             
             return services;
         }

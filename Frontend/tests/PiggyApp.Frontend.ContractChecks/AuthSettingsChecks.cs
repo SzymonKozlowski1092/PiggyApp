@@ -14,7 +14,7 @@ using PiggyApp.Frontend.Presentation.Abstractions.Navigation;
 using PiggyApp.Frontend.Presentation.ViewModels.Home;
 using PiggyApp.Frontend.Presentation.ViewModels.MainApp;
 using PiggyApp.Frontend.Presentation.ViewModels.UserProfile.Create;
-using PiggyApp.Identity.API.Client.Extensions;
+using PiggyApp.Frontend.Infrastructure.Extensions;
 
 internal static class AuthSettingsChecks
 {
@@ -44,7 +44,7 @@ internal static class AuthSettingsChecks
 
             using (var payload = JsonDocument.Parse(fixture.Boundary.LastPreferencesBody!))
             {
-                Check(fixture.Boundary.LastPreferencesUri == "http://localhost:8083/api/user-preferences" &&
+                Check(fixture.Boundary.LastPreferencesUri == $"{ContractApi.BaseUrl}/api/user-preferences" &&
                       payload.RootElement.GetProperty("UserId").GetGuid() == fixture.Boundary.UserId &&
                       payload.RootElement.GetProperty("CurrencyCode").GetString() == "EUR" &&
                       payload.RootElement.GetProperty("LanguageCode").GetString() == "pl",
@@ -132,7 +132,7 @@ internal static class AuthSettingsChecks
             var services = new ServiceCollection();
             services.AddLogging();
             services.AddSingleton<ISecureStorageService>(new OnboardingSession(Boundary.UserId));
-            services.AddApiClients("localhost");
+            services.AddApiClients(ContractApi.BaseUrl);
             services.AddApplication();
             services.ConfigureHttpClientDefaults(builder => builder.ConfigurePrimaryHttpMessageHandler(() => Boundary));
             _provider = services.BuildServiceProvider();

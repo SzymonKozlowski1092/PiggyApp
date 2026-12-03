@@ -11,17 +11,16 @@ namespace PiggyApp.Expenses.Application.Tests.Settlements.Queries.GetSettlementB
     public sealed class GetSettlementByIdQueryHandlerTests
     {
         [Theory]
-        [InlineData(false, true, true)]
-        [InlineData(true, false, true)]
-        [InlineData(false, false, true)]
-        [InlineData(true, true, false)]
+        [InlineData(false, true)]
+        [InlineData(true, false)]
+        [InlineData(false, false)]
         public async Task Handle_WithoutAuthenticatedUser_ReturnsUnauthorizedWithoutAccessingDependencies(
-            bool isAuthenticated, bool hasUserId, bool hasAccessToken)
+            bool isAuthenticated, bool hasUserId)
         {
             var context = new SettlementQueryTestContext
             {
                 User = new SettlementQueryTestContext.UserContext(
-                    isAuthenticated, hasUserId ? Guid.NewGuid() : null, hasAccessToken ? "test-access-token" : null)
+                    isAuthenticated, hasUserId ? Guid.NewGuid() : null)
             };
 
             var result = await context.CreateByIdHandler().Handle(
@@ -118,7 +117,6 @@ namespace PiggyApp.Expenses.Application.Tests.Settlements.Queries.GetSettlementB
             Assert.Equal(cancellation.Token, context.Repository.CancellationToken);
             Assert.Equal(1, context.Members.Calls);
             Assert.Equal(new GetThreadMemberQuery(settlement.ThreadId, context.User.UserId!.Value), context.Members.Query);
-            Assert.Equal(context.User.AccessToken, context.Members.AccessToken);
             Assert.Equal(cancellation.Token, context.Members.CancellationToken);
         }
     }

@@ -1,5 +1,6 @@
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
+using PiggyApp.Shared.Abstractions.Communication.ThreadsService.Services;
 using PiggyApp.Shared.Utils.Application.Abstractions.Auth;
 using PiggyApp.Shared.Utils.Application.Results;
 using PiggyApp.Shared.Utils.Application.Results.Errors;
@@ -71,7 +72,7 @@ public sealed class ThreadParticipantsQueryTests
         context.Repository.Thread = thread;
         using var cancellation = new CancellationTokenSource();
 
-        var result = await context.Mediator.Send(new GetThreadParticipantsQuery(thread.Id), cancellation.Token);
+        var result = await context.ThreadModule.GetThreadParticipantsAsync(thread.Id, cancellation.Token);
 
         Assert.True(result.IsSuccess);
         Assert.Equal(thread.Id, result.Data!.ThreadId);
@@ -102,6 +103,7 @@ internal sealed class ParticipantsTestContext : IDisposable
     public TestAuthorization Authorization { get; } = new();
     public TestRepository Repository { get; } = new();
     public IMediator Mediator => provider.GetRequiredService<IMediator>();
+    public IThreadClient ThreadModule => provider.GetRequiredService<IThreadClient>();
 
     public ParticipantsTestContext()
     {
@@ -121,7 +123,6 @@ internal sealed class ParticipantsTestContext : IDisposable
         public Guid? UserId { get; set; } = Guid.NewGuid();
         public bool IsAuthenticated { get; set; } = true;
         public string Email => "member@example.test";
-        public string? AccessToken => "token";
     }
 
     internal sealed class TestAuthorization : IThreadAuthorizationService

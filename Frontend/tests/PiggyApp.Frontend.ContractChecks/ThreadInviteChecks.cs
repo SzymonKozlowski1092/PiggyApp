@@ -11,7 +11,7 @@ using PiggyApp.Frontend.Contracts.Threads.Responses;
 using PiggyApp.Frontend.Presentation.Abstractions.Navigation;
 using PiggyApp.Frontend.Presentation.ViewModels.Threads;
 using PiggyApp.Frontend.Presentation.ViewModels.Threads.Parameters;
-using PiggyApp.Identity.API.Client.Extensions;
+using PiggyApp.Frontend.Infrastructure.Extensions;
 
 internal static class ThreadInviteChecks
 {
@@ -30,7 +30,7 @@ internal static class ThreadInviteChecks
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddSingleton<ISecureStorageService>(session);
-        services.AddApiClients("localhost");
+        services.AddApiClients(ContractApi.BaseUrl);
         services.AddApplication();
         services.ConfigureHttpClientDefaults(builder => builder.ConfigurePrimaryHttpMessageHandler(() => boundary));
         using var provider = services.BuildServiceProvider();

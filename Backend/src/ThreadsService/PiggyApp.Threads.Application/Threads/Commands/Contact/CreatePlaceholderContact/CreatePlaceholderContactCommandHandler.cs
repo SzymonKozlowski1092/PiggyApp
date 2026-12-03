@@ -38,7 +38,7 @@ namespace PiggyApp.Threads.Application.Threads.Commands.Contact.CreatePlaceholde
             var creatorProfileId = userContext.UserId.Value;
 
             var getCreatorProfileResult = await profileService.GetProfileByUserIdAsync(
-                creatorProfileId.ToString("N"),
+                creatorProfileId,
                 cancellationToken);
             if (getCreatorProfileResult.IsFailure || getCreatorProfileResult.Data is null)
             {

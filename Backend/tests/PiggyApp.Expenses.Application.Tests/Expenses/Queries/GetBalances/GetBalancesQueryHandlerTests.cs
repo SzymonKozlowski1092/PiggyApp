@@ -16,15 +16,12 @@ namespace PiggyApp.Expenses.Application.Tests.Expenses.Queries.GetBalances;
 public sealed class GetBalancesQueryHandlerTests
 {
     [Theory]
-    [InlineData(false, true, "token")]
-    [InlineData(true, false, "token")]
-    [InlineData(true, true, null)]
-    [InlineData(true, true, "")]
-    [InlineData(true, true, "   ")]
-    public async Task Handle_WithoutAuthenticatedUserAndToken_ReturnsUnauthorizedWithoutAccessingDependencies(
-        bool isAuthenticated, bool hasUserId, string? token)
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public async Task Handle_WithoutAuthenticatedUser_ReturnsUnauthorizedWithoutAccessingDependencies(
+        bool isAuthenticated, bool hasUserId)
     {
-        var context = new UserContext(isAuthenticated, hasUserId ? Guid.NewGuid() : null, token);
+        var context = new UserContext(isAuthenticated, hasUserId ? Guid.NewGuid() : null);
         var threads = new ThreadClient();
         var calculator = new BalanceCalculator();
 
@@ -86,7 +83,6 @@ public sealed class GetBalancesQueryHandlerTests
 
         Assert.True(result.IsSuccess);
         Assert.Equal(request.ThreadId, threads.ThreadId);
-        Assert.Equal(user.AccessToken, threads.AccessToken);
         Assert.Equal(cancellation.Token, threads.CancellationToken);
         Assert.Equal(1, calculator.Calls);
         Assert.Equal(request.ThreadId, calculator.ThreadId);
@@ -138,12 +134,12 @@ public sealed class GetBalancesQueryHandlerTests
             Assert.Equal(member, Assert.Single(result.Data.Members, actual => actual.ThreadMemberId == member.ThreadMemberId));
     }
 
-    private static UserContext AuthenticatedUser() => new(true, Guid.NewGuid(), "test-access-token");
+    private static UserContext AuthenticatedUser() => new(true, Guid.NewGuid());
 
     private static GetBalancesQueryHandler CreateHandler(IUserContext user, IThreadClient threads, IBalanceCalculator calculator) =>
         new(user, threads, calculator, NullLogger<GetBalancesQueryHandler>.Instance);
 
-    private sealed record UserContext(bool IsAuthenticated, Guid? UserId, string? AccessToken) : IUserContext
+    private sealed record UserContext(bool IsAuthenticated, Guid? UserId) : IUserContext
     {
         public string Email => "member@example.com";
     }
@@ -155,23 +151,21 @@ public sealed class GetBalancesQueryHandlerTests
         public Task<ApplicationResult<ThreadParticipantsResponseDto>>? PendingResult { get; init; }
         public int Calls { get; private set; }
         public Guid ThreadId { get; private set; }
-        public string? AccessToken { get; private set; }
         public CancellationToken CancellationToken { get; private set; }
 
         public Task<ApplicationResult<ThreadParticipantsResponseDto>> GetThreadParticipantsAsync(
-            Guid threadId, string accessToken, CancellationToken ct)
+            Guid threadId, CancellationToken ct)
         {
             Calls++;
             ThreadId = threadId;
-            AccessToken = accessToken;
             CancellationToken = ct;
             return PendingResult ?? Task.FromResult(Result);
         }
 
-        public Task<ApplicationResult<ThreadPreviewResponseDto>> GetThreadPreviewAsync(Guid threadId, string accessToken, CancellationToken ct) =>
+        public Task<ApplicationResult<ThreadPreviewResponseDto>> GetThreadPreviewAsync(Guid threadId, CancellationToken ct) =>
             throw new NotSupportedException();
 
-        public Task<ApplicationResult<ThreadDetailsResponseDto>> GetThreadByIdAsync(Guid threadId, string accessToken, CancellationToken ct) =>
+        public Task<ApplicationResult<ThreadDetailsResponseDto>> GetThreadByIdAsync(Guid threadId, CancellationToken ct) =>
             throw new NotSupportedException();
     }
 

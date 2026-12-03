@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -13,7 +13,10 @@ namespace PiggyApp.UserProfile.Infrastructure.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.EnsureSchema("user_profile");
+
             migrationBuilder.CreateTable(
+                schema: "user_profile",
                 name: "Currencies",
                 columns: table => new
                 {
@@ -30,6 +33,7 @@ namespace PiggyApp.UserProfile.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                schema: "user_profile",
                 name: "Languages",
                 columns: table => new
                 {
@@ -45,6 +49,7 @@ namespace PiggyApp.UserProfile.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                schema: "user_profile",
                 name: "Persons",
                 columns: table => new
                 {
@@ -59,6 +64,7 @@ namespace PiggyApp.UserProfile.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                schema: "user_profile",
                 name: "Profiles",
                 columns: table => new
                 {
@@ -72,6 +78,7 @@ namespace PiggyApp.UserProfile.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                schema: "user_profile",
                 name: "UserPreferences",
                 columns: table => new
                 {
@@ -85,18 +92,21 @@ namespace PiggyApp.UserProfile.Infrastructure.Migrations
                     table.ForeignKey(
                         name: "FK_UserPreferences_Currencies_CurrencyId",
                         column: x => x.CurrencyId,
+                        principalSchema: "user_profile",
                         principalTable: "Currencies",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_UserPreferences_Languages_LanguageId",
                         column: x => x.LanguageId,
+                        principalSchema: "user_profile",
                         principalTable: "Languages",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.InsertData(
+                schema: "user_profile",
                 table: "Currencies",
                 columns: new[] { "Id", "Code", "Name", "Precision", "Symbol" },
                 values: new object[,]
@@ -109,28 +119,33 @@ namespace PiggyApp.UserProfile.Infrastructure.Migrations
                 });
 
             migrationBuilder.InsertData(
+                schema: "user_profile",
                 table: "Languages",
                 columns: new[] { "Id", "Code", "IsActive", "Name", "NativeName" },
                 values: new object[] { 1, "pl", true, "Polish", "Polski" });
 
             migrationBuilder.CreateIndex(
+                schema: "user_profile",
                 name: "IX_Currencies_Code",
                 table: "Currencies",
                 column: "Code",
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                schema: "user_profile",
                 name: "IX_Languages_Code",
                 table: "Languages",
                 column: "Code",
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                schema: "user_profile",
                 name: "IX_UserPreferences_CurrencyId",
                 table: "UserPreferences",
                 column: "CurrencyId");
 
             migrationBuilder.CreateIndex(
+                schema: "user_profile",
                 name: "IX_UserPreferences_LanguageId",
                 table: "UserPreferences",
                 column: "LanguageId");
@@ -140,18 +155,23 @@ namespace PiggyApp.UserProfile.Infrastructure.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
+                schema: "user_profile",
                 name: "Persons");
 
             migrationBuilder.DropTable(
+                schema: "user_profile",
                 name: "Profiles");
 
             migrationBuilder.DropTable(
+                schema: "user_profile",
                 name: "UserPreferences");
 
             migrationBuilder.DropTable(
+                schema: "user_profile",
                 name: "Currencies");
 
             migrationBuilder.DropTable(
+                schema: "user_profile",
                 name: "Languages");
         }
     }

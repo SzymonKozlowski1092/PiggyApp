@@ -47,7 +47,7 @@ namespace PiggyApp.Threads.Application.InviteCodes.UseInviteCode.Strategies
             }
 
             var profileResult = await profileService.GetProfileByUserIdAsync(
-                profileId.ToString("N"),
+                profileId,
                 cancellationToken);
             if (profileResult.IsFailure)
             {

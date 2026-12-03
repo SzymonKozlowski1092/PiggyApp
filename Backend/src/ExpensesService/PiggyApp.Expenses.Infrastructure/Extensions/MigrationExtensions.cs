@@ -6,14 +6,14 @@ namespace PiggyApp.Expenses.Infrastructure.Extensions
 {
     public static class MigrationExtensions
     {
-        public static void ApplyMigrations(this IServiceProvider serviceProvider)
+        public static async Task ApplyMigrationsAsync(this IServiceProvider serviceProvider)
         {
-            using var scope = serviceProvider.CreateScope();
+            await using var scope = serviceProvider.CreateAsyncScope();
 
             var dbContext = scope.ServiceProvider
                 .GetRequiredService<ExpensesDbContext>();
 
-            dbContext.Database.Migrate();
+            await dbContext.Database.MigrateAsync();
         }
     }
 }

@@ -7,23 +7,11 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Google.Protobuf" />
-    <PackageReference Include="Grpc.Net.ClientFactory" />
-    <PackageReference Include="Grpc.Tools">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
+    <PackageReference Include="Microsoft.Extensions.Http" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\Utils\PiggyApp.Shared.Utils.Infrastructure\PiggyApp.Shared.Utils.Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\Abstractions\Services\PiggyApp.Shared.Abstractions.Services.Currencies\PiggyApp.Shared.Abstractions.Services.Currencies.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Protobuf Include="..\..\..\..\UserProfileService\PiggyApp.UserProfile.API\Protos\currencies.proto" GrpcServices="Client">
-      <Link>Protos\currencies.proto</Link>
-    </Protobuf>
   </ItemGroup>
 
 </Project>

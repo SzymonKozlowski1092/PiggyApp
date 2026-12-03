@@ -22,14 +22,12 @@ namespace PiggyApp.Expenses.Application.Expenses.Queries.GetBalances
         {
             logger.LogInformation("Handling {CommandName}", nameof(GetBalancesQuery));
 
-            if (!userContext.IsAuthenticated || !userContext.UserId.HasValue ||
-                string.IsNullOrWhiteSpace(userContext.AccessToken))
+            if (!userContext.IsAuthenticated || !userContext.UserId.HasValue)
                 return Failure(new Unauthorized("The user is not authenticated."));
 
             // Threads verifies the caller's current membership before returning participants.
             var participantsResult = await threadClient.GetThreadParticipantsAsync(
                 request.ThreadId,
-                userContext.AccessToken,
                 ct);
             if (participantsResult.IsFailure)
                 return Failure(participantsResult.Error!);

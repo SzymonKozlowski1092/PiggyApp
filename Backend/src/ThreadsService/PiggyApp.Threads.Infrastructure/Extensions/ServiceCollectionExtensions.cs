@@ -1,19 +1,12 @@
-﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Microsoft.IdentityModel.Tokens;
-using PiggyApp.Shared.Utils.Application.Abstractions.Auth;
 using PiggyApp.Threads.Application.Abstractions.Persistance;
 using PiggyApp.Threads.Application.Abstractions.Services.Policies;
 using PiggyApp.Threads.Domain.Repositories;
 using PiggyApp.Threads.Infrastructure.Persistance;
 using PiggyApp.Threads.Infrastructure.Repositories;
-using PiggyApp.Threads.Infrastructure.Services.Auth;
 using PiggyApp.Threads.Infrastructure.Services.Policies;
-using System.Security.Cryptography;
-using PiggyApp.Shared.Integrations.UserProfileService.Extensions;
 
 namespace PiggyApp.Threads.Infrastructure.Extensions
 {
@@ -21,40 +14,11 @@ namespace PiggyApp.Threads.Infrastructure.Extensions
     {
         public static IHostApplicationBuilder AddInfrastructure(this IHostApplicationBuilder builder)
         {
-            builder.Services.AddDbContext<ThreadsDbContext>(options =>
-                options.UseSqlServer(builder.Configuration.GetConnectionString("piggyapp-threads")));
-            builder.EnrichSqlServerDbContext<ThreadsDbContext>();
+            builder.Services.AddThreadsPersistence(builder.Configuration);
 
             builder.Services.AddPersistance();
             builder.Services.AddServices();
 
-            var publicKeyPem = builder.Configuration["Jwt:PublicKeyPem"];
-
-            var rsa = RSA.Create();
-            rsa.ImportFromPem(publicKeyPem);
-
-            var key = new RsaSecurityKey(rsa);
-
-            builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-                .AddJwtBearer(options =>
-                {
-                    options.TokenValidationParameters = new TokenValidationParameters
-                    {
-                        ValidateIssuer = true,
-                        ValidIssuer = builder.Configuration["Jwt:Issuer"],
-
-                        ValidateAudience = true,
-                        ValidAudience = builder.Configuration["Jwt:Audience"],
-
-                        ValidateIssuerSigningKey = true,
-                        IssuerSigningKey = key,
-
-                        ValidateLifetime = true,
-                        ClockSkew = TimeSpan.Zero
-                    };
-                });
-
-            builder.Services.AddAuthorization();
 
             return builder;
         }
@@ -74,9 +38,7 @@ namespace PiggyApp.Threads.Infrastructure.Extensions
 
         private static IServiceCollection AddServices(this IServiceCollection services)
         {
-            services.AddScoped<IUserContext, UserContext>();
             services.AddScoped<IThreadAuthorizationService, ThreadAuthorizationService>();
-            services.AddProfileClient();
 
             return services;
         }

@@ -7,11 +7,11 @@ namespace PiggyApp.Identity.Infrastructure.Persistence
     {
         public IdentityDbContext CreateDbContext(string[] args)
         {
-            var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__piggyapp-identity")
-                ?? "Server=(localdb)\\MSSQLLocalDB;Database=PiggyAppExpensesDesignTime;Trusted_Connection=True;TrustServerCertificate=True";
+            var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__PiggyApp")
+                ?? "Server=(localdb)\\MSSQLLocalDB;Database=PiggyApp;Trusted_Connection=True;TrustServerCertificate=True";
 
             var options = new DbContextOptionsBuilder<IdentityDbContext>()
-                .UseSqlServer(connectionString)
+                .UseSqlServer(connectionString, sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", IdentityDbContext.Schema))
                 .Options;
 
             return new IdentityDbContext(options);

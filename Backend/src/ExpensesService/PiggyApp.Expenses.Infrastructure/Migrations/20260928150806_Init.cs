@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -13,7 +13,10 @@ namespace PiggyApp.Expenses.Infrastructure.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.EnsureSchema("expenses");
+
             migrationBuilder.CreateTable(
+                schema: "expenses",
                 name: "Expenses",
                 columns: table => new
                 {
@@ -48,6 +51,7 @@ namespace PiggyApp.Expenses.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                schema: "expenses",
                 name: "ExpensesEvents",
                 columns: table => new
                 {
@@ -65,6 +69,7 @@ namespace PiggyApp.Expenses.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                schema: "expenses",
                 name: "Settlements",
                 columns: table => new
                 {
@@ -87,6 +92,7 @@ namespace PiggyApp.Expenses.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                schema: "expenses",
                 name: "SplitMethod",
                 columns: table => new
                 {
@@ -100,6 +106,7 @@ namespace PiggyApp.Expenses.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                schema: "expenses",
                 name: "ExpensePayers",
                 columns: table => new
                 {
@@ -116,12 +123,14 @@ namespace PiggyApp.Expenses.Infrastructure.Migrations
                     table.ForeignKey(
                         name: "FK_ExpensePayers_Expenses_ExpenseId",
                         column: x => x.ExpenseId,
+                        principalSchema: "expenses",
                         principalTable: "Expenses",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
+                schema: "expenses",
                 name: "ExpenseItems",
                 columns: table => new
                 {
@@ -146,18 +155,21 @@ namespace PiggyApp.Expenses.Infrastructure.Migrations
                     table.ForeignKey(
                         name: "FK_ExpenseItems_Expenses_ExpenseId",
                         column: x => x.ExpenseId,
+                        principalSchema: "expenses",
                         principalTable: "Expenses",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_ExpenseItems_SplitMethod_SplitMethodId",
                         column: x => x.SplitMethodId,
+                        principalSchema: "expenses",
                         principalTable: "SplitMethod",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
+                schema: "expenses",
                 name: "ExpenseItemAllocations",
                 columns: table => new
                 {
@@ -176,12 +188,14 @@ namespace PiggyApp.Expenses.Infrastructure.Migrations
                     table.ForeignKey(
                         name: "FK_ExpenseItemAllocations_ExpenseItems_ExpenseItemId",
                         column: x => x.ExpenseItemId,
+                        principalSchema: "expenses",
                         principalTable: "ExpenseItems",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.InsertData(
+                schema: "expenses",
                 table: "SplitMethod",
                 columns: new[] { "Id", "IsActive", "Name" },
                 values: new object[,]
@@ -193,59 +207,70 @@ namespace PiggyApp.Expenses.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateIndex(
+                schema: "expenses",
                 name: "IX_ExpenseItemAllocations_ThreadMemberId",
                 table: "ExpenseItemAllocations",
                 column: "ThreadMemberId");
 
             migrationBuilder.CreateIndex(
+                schema: "expenses",
                 name: "IX_ExpenseItems_ExpenseId_Position",
                 table: "ExpenseItems",
                 columns: new[] { "ExpenseId", "Position" },
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                schema: "expenses",
                 name: "IX_ExpenseItems_SplitMethodId",
                 table: "ExpenseItems",
                 column: "SplitMethodId");
 
             migrationBuilder.CreateIndex(
+                schema: "expenses",
                 name: "IX_ExpensePayers_ThreadMemberId",
                 table: "ExpensePayers",
                 column: "ThreadMemberId");
 
             migrationBuilder.CreateIndex(
+                schema: "expenses",
                 name: "IX_Expenses_ThreadId_ExpenseDate",
                 table: "Expenses",
                 columns: new[] { "ThreadId", "ExpenseDate" });
 
             migrationBuilder.CreateIndex(
+                schema: "expenses",
                 name: "IX_ExpensesEvents_Code",
                 table: "ExpensesEvents",
                 column: "Code",
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                schema: "expenses",
                 name: "IX_ExpensesEvents_Name",
                 table: "ExpensesEvents",
                 column: "Name",
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                schema: "expenses",
                 name: "IX_Settlements_ThreadId_CreatedAt",
                 table: "Settlements",
                 columns: new[] { "ThreadId", "CreatedAt" });
 
             migrationBuilder.CreateIndex(
+                schema: "expenses",
                 name: "IX_Settlements_ThreadId_FromThreadMemberId",
                 table: "Settlements",
                 columns: new[] { "ThreadId", "FromThreadMemberId" });
 
             migrationBuilder.CreateIndex(
+                schema: "expenses",
                 name: "IX_Settlements_ThreadId_ToThreadMemberId",
                 table: "Settlements",
                 columns: new[] { "ThreadId", "ToThreadMemberId" });
 
             migrationBuilder.CreateIndex(
+                schema: "expenses",
                 name: "IX_SplitMethod_Name",
                 table: "SplitMethod",
                 column: "Name",
@@ -256,24 +281,31 @@ namespace PiggyApp.Expenses.Infrastructure.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
+                schema: "expenses",
                 name: "ExpenseItemAllocations");
 
             migrationBuilder.DropTable(
+                schema: "expenses",
                 name: "ExpensePayers");
 
             migrationBuilder.DropTable(
+                schema: "expenses",
                 name: "ExpensesEvents");
 
             migrationBuilder.DropTable(
+                schema: "expenses",
                 name: "Settlements");
 
             migrationBuilder.DropTable(
+                schema: "expenses",
                 name: "ExpenseItems");
 
             migrationBuilder.DropTable(
+                schema: "expenses",
                 name: "Expenses");
 
             migrationBuilder.DropTable(
+                schema: "expenses",
                 name: "SplitMethod");
         }
     }

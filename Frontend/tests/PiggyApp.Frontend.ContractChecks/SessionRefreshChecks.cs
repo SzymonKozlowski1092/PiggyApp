@@ -13,7 +13,7 @@ using PiggyApp.Frontend.Contracts.Auth.Requests;
 using PiggyApp.Frontend.Contracts.Expenses.Requests;
 using PiggyApp.Frontend.Contracts.Expenses.Responses;
 using PiggyApp.Frontend.Contracts.Threads.Responses;
-using PiggyApp.Identity.API.Client.Extensions;
+using PiggyApp.Frontend.Infrastructure.Extensions;
 
 internal static class SessionRefreshChecks
 {
@@ -67,9 +67,10 @@ internal static class SessionRefreshChecks
             "Successful automatic refresh stores the rotated access and refresh tokens, expirations and session ID");
         var refresh = boundary.RefreshRequests.Single();
         var body = JsonSerializer.Deserialize<RefreshSessionRequest>(refresh.Body!, JsonOptions);
-        check(refresh.Method == HttpMethod.Post && refresh.Uri.Port == 8081 && refresh.Bearer is null &&
+        check(refresh.Method == HttpMethod.Post && refresh.Uri.AbsoluteUri == $"{ContractApi.BaseUrl}{RefreshPath}" &&
+              refresh.Bearer is null &&
               body?.RefreshToken == OldRefresh,
-            "Automatic refresh uses the auth service's refresh endpoint without bearer authentication or recursion");
+            "Automatic refresh uses the shared backend URL and refresh endpoint without bearer authentication or recursion");
     }
 
     private static async Task CheckConcurrentRefreshAsync(Action<bool, string> check)
@@ -86,7 +87,7 @@ internal static class SessionRefreshChecks
                 await bothStarted.Task.WaitAsync(ct);
                 return Problem(HttpStatusCode.Unauthorized);
             }
-            return request.Uri.Port == 8083 ? Profile() : Json(new ThreadDetailsResponseDto(
+            return request.Uri.AbsolutePath == $"/api/profiles/{UserId}" ? Profile() : Json(new ThreadDetailsResponseDto(
                 ThreadId, "Shared refresh", "PLN", new(1, "GROUP", "Group"), DateTimeOffset.UnixEpoch, []));
         });
         using var provider = Provider(session, boundary);
@@ -94,7 +95,8 @@ internal static class SessionRefreshChecks
         var thread = provider.GetRequiredService<IThreadsApiClient>().GetByIdAsync(ThreadId);
         await Task.WhenAll(profile, thread).WaitAsync(TimeSpan.FromSeconds(10));
         check((await profile).IsSuccess && (await thread).IsSuccess && boundary.RefreshRequests.Length == 1 &&
-              session.SaveCount == 1 && boundary.ProtectedRequests.Count(request => request.Bearer == NewAccess) == 2,
+              session.SaveCount == 1 && boundary.ProtectedRequests.Count(request => request.Bearer == NewAccess) == 2 &&
+              boundary.Requests.All(request => request.Uri.GetLeftPart(UriPartial.Authority) == ContractApi.BaseUrl),
             "Concurrent 401 responses from different typed clients share one refresh and both replay with the rotated token");
     }
 
@@ -217,7 +219,7 @@ internal static class SessionRefreshChecks
         var cancelled = false;
         try { await pending.WaitAsync(TimeSpan.FromSeconds(10)); }
         catch (OperationCanceledException) { cancelled = true; }
-        check(cancelled && boundary.ProtectedRequests.Count(request => request.Uri.Port == 8083) == 1,
+        check(cancelled && boundary.ProtectedRequests.Count(request => request.Uri.AbsolutePath == $"/api/profiles/{UserId}") == 1,
             "Cancellation during session refresh propagates without replaying the cancelled operation");
         releaseRefresh.TrySetResult();
         var result = await uncancelled.WaitAsync(TimeSpan.FromSeconds(10));
@@ -263,7 +265,7 @@ internal static class SessionRefreshChecks
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddSingleton<ISecureStorageService>(session);
-        services.AddApiClients("localhost");
+        services.AddApiClients($"{ContractApi.BaseUrl}/api");
         services.ConfigureHttpClientDefaults(builder => builder.ConfigurePrimaryHttpMessageHandler(() => boundary));
         return services.BuildServiceProvider();
     }

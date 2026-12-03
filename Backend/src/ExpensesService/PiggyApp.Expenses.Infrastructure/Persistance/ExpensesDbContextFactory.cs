@@ -7,11 +7,11 @@ namespace PiggyApp.Expenses.Infrastructure.Persistance
     {
         public ExpensesDbContext CreateDbContext(string[] args)
         {
-            var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__piggyapp-expenses")
-                ?? "Server=(localdb)\\MSSQLLocalDB;Database=PiggyAppExpensesDesignTime;Trusted_Connection=True;TrustServerCertificate=True";
+            var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__PiggyApp")
+                ?? "Server=(localdb)\\MSSQLLocalDB;Database=PiggyApp;Trusted_Connection=True;TrustServerCertificate=True";
 
             var options = new DbContextOptionsBuilder<ExpensesDbContext>()
-                .UseSqlServer(connectionString)
+                .UseSqlServer(connectionString, sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", ExpensesDbContext.Schema))
                 .Options;
 
             return new ExpensesDbContext(options);

@@ -1,6 +1,0 @@
-@PiggyApp.Threads.API_HostAddress = http://localhost:5077/api
-
-GET {{PiggyApp.Threads.API_HostAddress}}
-Accept: application/json
-
-###

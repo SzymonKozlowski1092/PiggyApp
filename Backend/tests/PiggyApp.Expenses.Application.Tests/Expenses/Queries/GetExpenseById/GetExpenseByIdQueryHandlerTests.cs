@@ -29,15 +29,14 @@ namespace PiggyApp.Expenses.Application.Tests.Expenses.Queries.GetExpenseById
     public sealed class GetExpenseByIdQueryHandlerTests
     {
         [Theory]
-        [InlineData(false, true, true)]
-        [InlineData(true, false, true)]
-        [InlineData(false, false, true)]
-        [InlineData(true, true, false)]
+        [InlineData(false, true)]
+        [InlineData(true, false)]
+        [InlineData(false, false)]
         public async Task Handle_WithoutAuthenticatedUser_ReturnsUnauthorizedWithoutAccessingDependencies(
-            bool isAuthenticated, bool hasUserId, bool hasAccessToken)
+            bool isAuthenticated, bool hasUserId)
         {
             var context = new UserContext(
-                isAuthenticated, hasUserId ? Guid.NewGuid() : null, hasAccessToken ? "test-access-token" : null);
+                isAuthenticated, hasUserId ? Guid.NewGuid() : null);
             var members = new ThreadMemberClient();
             var repository = new ExpenseRepository();
 
@@ -168,7 +167,6 @@ namespace PiggyApp.Expenses.Application.Tests.Expenses.Queries.GetExpenseById
             Assert.Equal(cancellation.Token, repository.CancellationToken);
             Assert.Equal(1, members.Calls);
             Assert.Equal(new GetThreadMemberQuery(expense.ThreadId, context.UserId.Value), members.Query);
-            Assert.Equal(context.AccessToken, members.AccessToken);
             Assert.Equal(cancellation.Token, members.CancellationToken);
         }
 
@@ -236,12 +234,11 @@ namespace PiggyApp.Expenses.Application.Tests.Expenses.Queries.GetExpenseById
         }
 
         private sealed class UserContext(
-            bool isAuthenticated, Guid? userId, string? accessToken = "test-access-token") : IUserContext
+            bool isAuthenticated, Guid? userId) : IUserContext
         {
             public Guid? UserId => userId;
             public bool IsAuthenticated => isAuthenticated;
             public string Email => "member@example.com";
-            public string? AccessToken => accessToken;
         }
 
         private sealed class ThreadMemberClient : IThreadMemberClient
@@ -251,15 +248,13 @@ namespace PiggyApp.Expenses.Application.Tests.Expenses.Queries.GetExpenseById
                     Guid.NewGuid(), "Member", Guid.NewGuid(), new ThreadMemberRoleResponseDto(1, "Member"), Guid.NewGuid()));
             public int Calls { get; private set; }
             public GetThreadMemberQuery? Query { get; private set; }
-            public string? AccessToken { get; private set; }
             public CancellationToken CancellationToken { get; private set; }
 
             public Task<ApplicationResult<ThreadMemberResponseDto>> GetThreadMemberAsync(
-                GetThreadMemberQuery query, string accessToken, CancellationToken ct = default)
+                GetThreadMemberQuery query, CancellationToken ct = default)
             {
                 Calls++;
                 Query = query;
-                AccessToken = accessToken;
                 CancellationToken = ct;
                 return Task.FromResult(Result);
             }

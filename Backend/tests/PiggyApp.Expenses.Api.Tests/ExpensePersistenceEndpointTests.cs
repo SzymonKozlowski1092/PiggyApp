@@ -306,19 +306,18 @@ public sealed class ExpensePersistenceEndpointTests
         public int MembershipCalls { get; private set; }
         public GetThreadMemberQuery? LastMemberQuery { get; private set; }
         public string Email => "member@example.com";
-        public string? AccessToken => "test-access-token";
         public DateTimeOffset UtcNow => new(2026, 9, 27, 12, 0, 0, TimeSpan.Zero);
 
-        public Task<ApplicationResult<ThreadPreviewResponseDto>> GetThreadPreviewAsync(Guid threadId, string accessToken, CancellationToken ct) =>
+        public Task<ApplicationResult<ThreadPreviewResponseDto>> GetThreadPreviewAsync(Guid threadId, CancellationToken ct) =>
             Task.FromResult(ApplicationResult<ThreadPreviewResponseDto>.Success(new(threadId, "Thread", "PLN", new(1, "GROUP", "Group"), UtcNow)));
 
-        public Task<ApplicationResult<ThreadDetailsResponseDto>> GetThreadByIdAsync(Guid threadId, string accessToken, CancellationToken ct) =>
+        public Task<ApplicationResult<ThreadDetailsResponseDto>> GetThreadByIdAsync(Guid threadId, CancellationToken ct) =>
             throw new NotSupportedException();
 
-        public Task<ApplicationResult<ThreadParticipantsResponseDto>> GetThreadParticipantsAsync(Guid threadId, string accessToken, CancellationToken ct) =>
+        public Task<ApplicationResult<ThreadParticipantsResponseDto>> GetThreadParticipantsAsync(Guid threadId, CancellationToken ct) =>
             throw new NotSupportedException();
 
-        public Task<ApplicationResult<ThreadMemberResponseDto>> GetThreadMemberAsync(GetThreadMemberQuery query, string accessToken, CancellationToken ct = default)
+        public Task<ApplicationResult<ThreadMemberResponseDto>> GetThreadMemberAsync(GetThreadMemberQuery query, CancellationToken ct = default)
         {
             MembershipCalls++;
             LastMemberQuery = query;

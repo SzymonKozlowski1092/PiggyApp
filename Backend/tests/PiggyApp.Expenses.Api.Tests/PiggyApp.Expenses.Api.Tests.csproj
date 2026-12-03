@@ -20,7 +20,7 @@
 
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    <ProjectReference Include="..\..\src\ExpensesService\PiggyApp.Expenses.Api\PiggyApp.Expenses.Api.csproj" />
+    <ProjectReference Include="..\..\src\PiggyApp.Backend\PiggyApp.Backend.csproj" />
   </ItemGroup>
 
 </Project>

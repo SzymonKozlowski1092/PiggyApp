@@ -1,6 +1,10 @@
 ﻿using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
+using PiggyApp.Shared.Abstractions.Communication.UserProfileService.Services;
+using PiggyApp.Shared.Abstractions.Services.Currencies.Services;
 using PiggyApp.Shared.Utils.Application.Behaviors;
+using PiggyApp.UserProfile.Application.Currencies;
+using PiggyApp.UserProfile.Application.Profiles;
 
 namespace PiggyApp.UserProfile.Application.Extensions
 {
@@ -17,6 +21,8 @@ namespace PiggyApp.UserProfile.Application.Extensions
 
             services.AddAutoMapper(cfg => cfg.AddMaps(assembly));
             services.AddValidatorsFromAssembly(assembly);
+            services.AddScoped<IProfileService, ModuleProfileService>();
+            services.AddScoped<ICurrencyCatalog, ModuleCurrencyCatalog>();
 
             return services;
         }

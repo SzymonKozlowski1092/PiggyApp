@@ -35,20 +35,17 @@ namespace PiggyApp.Expenses.Application.Settlements.Commands.CreateSettlement
             var now = dateTimeProvider.UtcNow;
             
             if (!userContext.IsAuthenticated || 
-                !userContext.UserId.HasValue || 
-                userContext.AccessToken is null)
+                !userContext.UserId.HasValue)
                 return Failure(new Unauthorized("User is not authorized"));
-            var accessToken = userContext.AccessToken;
 
             var getThreadResult = await threadClient.GetThreadPreviewAsync(
-                request.ThreadId, accessToken, ct);
+                request.ThreadId, ct);
             if (getThreadResult.IsFailure)
                 return Failure(getThreadResult.Error!);
 
             var getCreatorThreadMembership =
                 await threadMemberClient.GetThreadMemberAsync(
                     new GetThreadMemberQuery(request.ThreadId, userContext.UserId.Value),
-                    accessToken,
                     ct);
             if (getCreatorThreadMembership.IsFailure)
                 Failure(getCreatorThreadMembership.Error!);

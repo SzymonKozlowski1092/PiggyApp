@@ -3,8 +3,7 @@
     <File Path="Directory.Packages.props" />
   </Folder>
   <Folder Name="/src/">
-    <Project Path="src/PiggyApp.AppHost/PiggyApp.AppHost.csproj" Id="c22b730f-52dc-4ae4-a4fa-957f21e6b8f6" />
-    <Project Path="src/PiggyApp.ServiceDefaults/PiggyApp.ServiceDefaults.csproj" />
+    <Project Path="src/PiggyApp.Backend/PiggyApp.Backend.csproj" />
   </Folder>
   <Folder Name="/src/ExpensesService/">
     <Project Path="src/ExpensesService/PiggyApp.Expenses.Api/PiggyApp.Expenses.Api.csproj" />
@@ -21,6 +20,7 @@
   <Folder Name="/src/Shared/" />
   <Folder Name="/src/Shared/Abstractions/" />
   <Folder Name="/src/Shared/Abstractions/Communication/">
+    <Project Path="src/Shared/Abstractions/Communication/PiggyApp.Shared.Abstractions.Communication.IdentityService/PiggyApp.Shared.Abstractions.Communication.IdentityService.csproj" />
     <Project Path="src/Shared/Abstractions/Communication/PiggyApp.Shared.Abstractions.Communication.ThreadsService/PiggyApp.Shared.Abstractions.Communication.ThreadsService.csproj" />
     <Project Path="src/Shared/Abstractions/Communication/PiggyApp.Shared.Abstractions.Communication.UserProfileService/PiggyApp.Shared.Abstractions.Communication.UserProfileService.csproj" />
   </Folder>
@@ -31,10 +31,6 @@
   <Folder Name="/src/Shared/Integrations/" />
   <Folder Name="/src/Shared/Integrations/Currencies/">
     <Project Path="src/Shared/Integrations/Currencies/PiggyApp.Shared.Integrations.Currencies/PiggyApp.Shared.Integrations.Currencies.csproj" Id="cce5ffe4-84be-4e6c-9514-f3bff560afb8" />
-  </Folder>
-  <Folder Name="/src/Shared/Integrations/Internal/">
-    <Project Path="src/Shared/Integrations/Internal/PiggyApp.Shared.Integrations.ThreadsService/PiggyApp.Shared.Integrations.ThreadsService.csproj" />
-    <Project Path="src/Shared/Integrations/Internal/PiggyApp.Shared.Integrations.UserProfileService/PiggyApp.Shared.Integrations.UserProfileService.csproj" />
   </Folder>
   <Folder Name="/src/Shared/Integrations/Ocr/">
     <Project Path="src/Shared/Integrations/Ocr/PiggyApp.Shared.Integrations.Ocr/PiggyApp.Shared.Integrations.Ocr.csproj" Id="2c212a93-c65b-4cfd-8cad-345c00a1f072" />
@@ -61,5 +57,8 @@
     <Project Path="tests/PiggyApp.Expenses.Api.Tests/PiggyApp.Expenses.Api.Tests.csproj" />
     <Project Path="tests/PiggyApp.Expenses.Application.Tests/PiggyApp.Expenses.Application.Tests.csproj" />
     <Project Path="tests/PiggyApp.Threads.Integration.Tests/PiggyApp.Threads.Integration.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/PiggyApp.DatabaseImport/PiggyApp.DatabaseImport.csproj" />
   </Folder>
 </Solution>

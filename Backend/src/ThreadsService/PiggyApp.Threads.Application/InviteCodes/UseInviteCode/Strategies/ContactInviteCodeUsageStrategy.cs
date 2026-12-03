@@ -45,7 +45,7 @@ namespace PiggyApp.Threads.Application.InviteCodes.UseInviteCode.Strategies
             }
 
             var creatorProfileResult = await profileService.GetProfileByUserIdAsync(
-                inviteCode.CreatedByProfileId.ToString("N"),
+                inviteCode.CreatedByProfileId,
                 cancellationToken);
             if (creatorProfileResult.IsFailure)
             {
@@ -53,7 +53,7 @@ namespace PiggyApp.Threads.Application.InviteCodes.UseInviteCode.Strategies
             }
 
             var joiningProfileResult = await profileService.GetProfileByUserIdAsync(
-                profileId.ToString("N"),
+                profileId,
                 cancellationToken);
             if (joiningProfileResult.IsFailure)
             {

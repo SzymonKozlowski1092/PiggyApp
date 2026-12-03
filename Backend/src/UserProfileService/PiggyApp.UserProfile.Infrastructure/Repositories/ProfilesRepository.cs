@@ -3,7 +3,7 @@ using PiggyApp.UserProfile.Domain.Entities;
 using PiggyApp.UserProfile.Domain.Repositories;
 using PiggyApp.UserProfile.Infrastructure.Persistence;
 
-namespace PiggyApp.Identity.Infrastructure.Repository
+namespace PiggyApp.UserProfile.Infrastructure.Repositories
 {
     internal class ProfilesRepository(UserProfileDbContext dbContext) : IProfilesRepository
     {

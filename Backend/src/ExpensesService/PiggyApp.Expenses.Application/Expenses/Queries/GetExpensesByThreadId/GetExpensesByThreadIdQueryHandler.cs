@@ -30,7 +30,6 @@ namespace PiggyApp.Expenses.Application.Expenses.Queries.GetExpensesByThreadId
 
             var threadMemberResult = await threadMemberClient.GetThreadMemberAsync(
                 new GetThreadMemberQuery(request.ThreadId, userContext.UserId.Value),
-                userContext.AccessToken!,
                 ct);
             if (threadMemberResult.IsFailure)
                 return Failure(threadMemberResult.Error!);

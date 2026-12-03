@@ -25,12 +25,11 @@ namespace PiggyApp.Expenses.Application.Settlements.Queries.GetSettlementsByThre
         {
             logger.LogInformation("Handling query: {QueryName}", nameof(GetSettlementsByThreadIdQuery));
 
-            if (!userContext.IsAuthenticated || !userContext.UserId.HasValue || userContext.AccessToken is null)
+            if (!userContext.IsAuthenticated || !userContext.UserId.HasValue)
                 return Failure(new Unauthorized("The user is not authenticated."));
 
             var threadMemberResult = await threadMemberClient.GetThreadMemberAsync(
                 new GetThreadMemberQuery(request.ThreadId, userContext.UserId.Value),
-                userContext.AccessToken,
                 ct);
             if (threadMemberResult.IsFailure)
                 return Failure(threadMemberResult.Error!);

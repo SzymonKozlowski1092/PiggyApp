@@ -82,7 +82,6 @@ namespace PiggyApp.Expenses.Application.Tests.Expenses.Commands
             public Guid? UserId { get; set; } = Guid.NewGuid();
             public bool IsAuthenticated { get; set; } = true;
             public string Email => "member@example.com";
-            public string? AccessToken { get; set; } = "test-access-token";
         }
 
         private sealed class DateTimeProvider : IDateTimeProvider
@@ -148,15 +147,13 @@ namespace PiggyApp.Expenses.Application.Tests.Expenses.Commands
             public IApplicationError? Error { get; set; }
             public int Calls { get; private set; }
             public Guid ThreadId { get; private set; }
-            public string? AccessToken { get; private set; }
             public CancellationToken CancellationToken { get; private set; }
 
             public Task<ApplicationResult<ThreadPreviewResponseDto>> GetThreadPreviewAsync(
-                Guid threadId, string accessToken, CancellationToken ct)
+                Guid threadId, CancellationToken ct)
             {
                 Calls++;
                 ThreadId = threadId;
-                AccessToken = accessToken;
                 CancellationToken = ct;
                 return Task.FromResult(Error is not null
                     ? ApplicationResult<ThreadPreviewResponseDto>.Failure(Error)
@@ -165,10 +162,10 @@ namespace PiggyApp.Expenses.Application.Tests.Expenses.Commands
             }
 
             public Task<ApplicationResult<ThreadDetailsResponseDto>> GetThreadByIdAsync(
-                Guid threadId, string accessToken, CancellationToken ct) => throw new NotSupportedException();
+                Guid threadId, CancellationToken ct) => throw new NotSupportedException();
 
             public Task<ApplicationResult<ThreadParticipantsResponseDto>> GetThreadParticipantsAsync(
-                Guid threadId, string accessToken, CancellationToken ct) => throw new NotSupportedException();
+                Guid threadId, CancellationToken ct) => throw new NotSupportedException();
         }
 
         internal sealed class ThreadMemberClient : IThreadMemberClient
@@ -179,7 +176,7 @@ namespace PiggyApp.Expenses.Application.Tests.Expenses.Commands
             public GetThreadMemberQuery? Query { get; private set; }
 
             public Task<ApplicationResult<ThreadMemberResponseDto>> GetThreadMemberAsync(
-                GetThreadMemberQuery query, string accessToken, CancellationToken ct = default)
+                GetThreadMemberQuery query, CancellationToken ct = default)
             {
                 Calls++;
                 Query = query;

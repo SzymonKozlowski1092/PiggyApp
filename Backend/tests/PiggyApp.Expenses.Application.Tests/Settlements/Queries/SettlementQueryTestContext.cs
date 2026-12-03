@@ -45,13 +45,12 @@ namespace PiggyApp.Expenses.Application.Tests.Settlements.Queries
         private static IMapper CreateMapper() => new MapperConfiguration(
             configuration => configuration.AddMaps(typeof(SettlementMapper).Assembly), NullLoggerFactory.Instance).CreateMapper();
 
-        internal sealed class UserContext(bool isAuthenticated, Guid? userId, string? accessToken = "test-access-token")
+        internal sealed class UserContext(bool isAuthenticated, Guid? userId)
             : IUserContext
         {
             public Guid? UserId => userId;
             public bool IsAuthenticated => isAuthenticated;
             public string Email => "member@example.com";
-            public string? AccessToken => accessToken;
         }
 
         internal sealed class ThreadMemberClient : IThreadMemberClient
@@ -61,15 +60,13 @@ namespace PiggyApp.Expenses.Application.Tests.Settlements.Queries
                     Guid.NewGuid(), "Member", Guid.NewGuid(), new ThreadMemberRoleResponseDto(1, "Member"), Guid.NewGuid()));
             public int Calls { get; private set; }
             public GetThreadMemberQuery? Query { get; private set; }
-            public string? AccessToken { get; private set; }
             public CancellationToken CancellationToken { get; private set; }
 
             public Task<ApplicationResult<ThreadMemberResponseDto>> GetThreadMemberAsync(
-                GetThreadMemberQuery query, string accessToken, CancellationToken ct = default)
+                GetThreadMemberQuery query, CancellationToken ct = default)
             {
                 Calls++;
                 Query = query;
-                AccessToken = accessToken;
                 CancellationToken = ct;
                 return Task.FromResult(Result);
             }

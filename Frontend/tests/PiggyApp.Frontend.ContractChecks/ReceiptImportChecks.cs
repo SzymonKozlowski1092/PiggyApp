@@ -15,7 +15,7 @@ using PiggyApp.Frontend.Presentation.Abstractions.Navigation;
 using PiggyApp.Frontend.Presentation.ViewModels.Expenses;
 using PiggyApp.Frontend.Presentation.ViewModels.Expenses.Parameters;
 using PiggyApp.Frontend.Presentation.ViewModels.Threads.Parameters;
-using PiggyApp.Identity.API.Client.Extensions;
+using PiggyApp.Frontend.Infrastructure.Extensions;
 
 internal static class ReceiptImportChecks
 {
@@ -399,7 +399,7 @@ internal static class ReceiptImportChecks
             var services = new ServiceCollection();
             services.AddLogging();
             services.AddSingleton<ISecureStorageService>(Session);
-            services.AddApiClients("localhost");
+            services.AddApiClients(ContractApi.BaseUrl);
             services.AddApplication();
             services.ConfigureHttpClientDefaults(builder => builder.ConfigurePrimaryHttpMessageHandler(() => Boundary));
             Provider = services.BuildServiceProvider();

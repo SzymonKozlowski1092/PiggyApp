@@ -15,60 +15,47 @@ using PiggyApp.Frontend.Infrastructure.Api.Threads;
 using PiggyApp.Frontend.Infrastructure.Api.UserProfile.Person;
 using PiggyApp.Frontend.Infrastructure.Api.UserProfile.Profile;
 
-namespace PiggyApp.Identity.API.Client.Extensions
+namespace PiggyApp.Frontend.Infrastructure.Extensions
 {
     public static class ServiceCollectionExtensions
     {
-        public static IServiceCollection AddApiClients(this IServiceCollection services, string apiHost = "10.0.2.2")
+        public static IServiceCollection AddApiClients(this IServiceCollection services, string apiBaseUrl)
         {
-            var authService = new UriBuilder("http", apiHost, 8081, "api/").Uri;
-            var profileService = new UriBuilder("http", apiHost, 8083, "api/").Uri;
-            var threadsService = new UriBuilder("http", apiHost, 8085, "api/").Uri;
-            var expensesService = new UriBuilder("http", apiHost, 8087, "api/").Uri;
+            if (!Uri.TryCreate(apiBaseUrl, UriKind.Absolute, out var address) ||
+                address.Scheme is not ("http" or "https") || address.UserInfo.Length != 0 ||
+                address.Query.Length != 0 || address.Fragment.Length != 0 ||
+                address.AbsolutePath is not ("/" or "/api" or "/api/"))
+            {
+                throw new ArgumentException("Supply an absolute HTTP or HTTPS backend URL, optionally ending in /api/.", nameof(apiBaseUrl));
+            }
+
+            var apiAddress = new Uri(address, "/api/");
+            Action<HttpClient> configureApiClient = client => client.BaseAddress = apiAddress;
+
             services.AddTransient<BearerTokenHandler>();
             services.AddSingleton<ISessionRefreshService, SessionRefreshService>();
             // Refresh must bypass BearerTokenHandler to avoid recursive 401 handling.
             services.AddHttpClient(SessionRefreshService.HttpClientName, client =>
             {
-                client.BaseAddress = authService;
+                configureApiClient(client);
                 client.Timeout = TimeSpan.FromSeconds(10);
             });
 
-            services.AddHttpClient<IAuthApiClient, AuthApiClient>(client =>
-            {
-                client.BaseAddress = authService;
-            })
-            .AddHttpMessageHandler<BearerTokenHandler>();
-
-            services.AddHttpClient<IPersonApiClient, PersonApiClient>(client =>
-            {
-                client.BaseAddress = profileService;
-            })
-            .AddHttpMessageHandler<BearerTokenHandler>();
-
-            services.AddHttpClient<IProfileApiClient, ProfileApiClient>(client =>
-            {
-                client.BaseAddress = profileService;
-            })
-            .AddHttpMessageHandler<BearerTokenHandler>();
-
-            services.AddHttpClient<IThreadsApiClient, ThreadsApiClient>(client =>
-            {
-                client.BaseAddress = threadsService;
-            })
-            .AddHttpMessageHandler<BearerTokenHandler>();
-
-            services.AddHttpClient<IExpensesApiClient, ExpensesApiClient>(client =>
-            {
-                client.BaseAddress = expensesService;
-            })
-            .AddHttpMessageHandler<BearerTokenHandler>();
-
-            services.AddHttpClient<IAccountApiClient, AccountApiClient>(client => client.BaseAddress = authService)
+            services.AddHttpClient<IAuthApiClient, AuthApiClient>(configureApiClient)
                 .AddHttpMessageHandler<BearerTokenHandler>();
-            services.AddHttpClient<IUserPreferencesApiClient, UserPreferencesApiClient>(client => client.BaseAddress = profileService)
+            services.AddHttpClient<IPersonApiClient, PersonApiClient>(configureApiClient)
                 .AddHttpMessageHandler<BearerTokenHandler>();
-            services.AddHttpClient<ICurrenciesApiClient, CurrenciesApiClient>(client => client.BaseAddress = profileService)
+            services.AddHttpClient<IProfileApiClient, ProfileApiClient>(configureApiClient)
+                .AddHttpMessageHandler<BearerTokenHandler>();
+            services.AddHttpClient<IThreadsApiClient, ThreadsApiClient>(configureApiClient)
+                .AddHttpMessageHandler<BearerTokenHandler>();
+            services.AddHttpClient<IExpensesApiClient, ExpensesApiClient>(configureApiClient)
+                .AddHttpMessageHandler<BearerTokenHandler>();
+            services.AddHttpClient<IAccountApiClient, AccountApiClient>(configureApiClient)
+                .AddHttpMessageHandler<BearerTokenHandler>();
+            services.AddHttpClient<IUserPreferencesApiClient, UserPreferencesApiClient>(configureApiClient)
+                .AddHttpMessageHandler<BearerTokenHandler>();
+            services.AddHttpClient<ICurrenciesApiClient, CurrenciesApiClient>(configureApiClient)
                 .AddHttpMessageHandler<BearerTokenHandler>();
 
             return services;

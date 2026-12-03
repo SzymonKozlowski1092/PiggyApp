@@ -51,7 +51,6 @@ namespace PiggyApp.Expenses.Application.Tests.Expenses.Commands.CreateExpense
             Assert.Equal(result.Data.Id, context.Repository.LastReadId);
             Assert.Equal(1, context.Work.Calls);
             Assert.Equal(request.ThreadId, context.Threads.ThreadId);
-            Assert.Equal(context.User.AccessToken, context.Threads.AccessToken);
             Assert.Equal(cancellation.Token, context.Threads.CancellationToken);
             Assert.Equal(cancellation.Token, context.Factory.CancellationToken);
             Assert.Equal(cancellation.Token, context.Repository.CancellationToken);
@@ -119,16 +118,14 @@ namespace PiggyApp.Expenses.Application.Tests.Expenses.Commands.CreateExpense
         }
 
         [Theory]
-        [InlineData(false, true, true)]
-        [InlineData(true, false, true)]
-        [InlineData(true, true, false)]
+        [InlineData(false, true)]
+        [InlineData(true, false)]
         public async Task Handle_WithoutAuthenticatedUser_ReturnsUnauthorizedWithoutAccessingDependencies(
-            bool authenticated, bool hasUserId, bool hasToken)
+            bool authenticated, bool hasUserId)
         {
             var context = new ExpenseCommandTestContext();
             context.User.IsAuthenticated = authenticated;
             context.User.UserId = hasUserId ? Guid.NewGuid() : null;
-            context.User.AccessToken = hasToken ? "token" : null;
 
             var result = await context.CreateHandler().Handle(context.CreateRequest(), CancellationToken.None);
 

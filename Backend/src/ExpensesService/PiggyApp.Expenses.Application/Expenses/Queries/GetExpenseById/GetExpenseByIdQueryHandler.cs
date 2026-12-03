@@ -25,7 +25,7 @@ namespace PiggyApp.Expenses.Application.Expenses.Queries.GetExpenseById
         {
             logger.LogInformation("Handling query: {QueryName}", nameof(GetExpenseByIdQuery));
 
-            if (!userContext.IsAuthenticated || !userContext.UserId.HasValue || userContext.AccessToken is null)
+            if (!userContext.IsAuthenticated || !userContext.UserId.HasValue)
                 return Failure(new Unauthorized("The user is not authenticated."));
 
             var expense = await expenseRepository.GetByIdAsync(request.ExpenseId, ct);
@@ -34,7 +34,6 @@ namespace PiggyApp.Expenses.Application.Expenses.Queries.GetExpenseById
 
             var threadMemberResult = await threadMemberClient.GetThreadMemberAsync(
                 new GetThreadMemberQuery(request.ThreadId, userContext.UserId.Value),
-                userContext.AccessToken,
                 ct);
             if (threadMemberResult.IsFailure)
                 return Failure(threadMemberResult.Error!);

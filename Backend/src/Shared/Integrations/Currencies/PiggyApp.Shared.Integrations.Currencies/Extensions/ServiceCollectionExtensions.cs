@@ -4,21 +4,11 @@ using PiggyApp.Shared.Abstractions.Services.Currencies.Services;
 using PiggyApp.Shared.Integrations.Currencies.Configuration;
 using PiggyApp.Shared.Integrations.Currencies.Services;
 using System.Net.Http.Headers;
-using UserProfile.Currencies.Grpc;
 
 namespace PiggyApp.Shared.Integrations.Currencies.Extensions
 {
     public static class ServiceCollectionExtensions
     {
-        public static void AddCurrenciesGrpcClient(this IServiceCollection services)
-        {
-            services.AddGrpcClient<CurrenciesGrpc.CurrenciesGrpcClient>(options =>
-            {
-                options.Address = new Uri("https://user-profile-api");
-            });
-            services.AddScoped<ICurrencyCatalog, CurrencyCatalogGrpcClient>();
-        }
-
         public static IHttpClientBuilder AddCurrenciesFxRateService(
             this IServiceCollection services, Action<FrankfurterOptions>? configure = null)
         {

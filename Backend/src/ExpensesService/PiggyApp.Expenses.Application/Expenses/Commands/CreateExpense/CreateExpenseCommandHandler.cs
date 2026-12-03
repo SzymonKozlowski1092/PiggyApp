@@ -34,12 +34,12 @@ namespace PiggyApp.Expenses.Application.Expenses.Commands.CreateExpense
 
             var now = dateTimeProvider.UtcNow;
 
-            if (!userContext.IsAuthenticated || !userContext.UserId.HasValue || userContext.AccessToken is null)
+            if (!userContext.IsAuthenticated || !userContext.UserId.HasValue)
                 return Failure(new Unauthorized("User is not authenticated"));
 
             // This method also checks whether the caller can access the thread.
             var getThreadResult = await threadClient.GetThreadPreviewAsync(
-                request.ThreadId, userContext.AccessToken, ct);
+                request.ThreadId, ct);
             if (getThreadResult.IsFailure)
                 return Failure(getThreadResult.Error!);
 

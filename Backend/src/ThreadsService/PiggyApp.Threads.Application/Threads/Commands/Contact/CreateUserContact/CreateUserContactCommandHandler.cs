@@ -44,7 +44,7 @@ namespace PiggyApp.Threads.Application.Threads.Commands.Contact.CreateUserContac
             var now = dateTimeProvider.UtcNow;
 
             var getCreatorProfileResult = await profileService.GetProfileByUserIdAsync(
-                creatorId.ToString("N"),
+                creatorId,
                 cancellationToken);
             if (getCreatorProfileResult.IsFailure)
             {
@@ -55,7 +55,7 @@ namespace PiggyApp.Threads.Application.Threads.Commands.Contact.CreateUserContac
             }
 
             var getContactProfileResult = await profileService.GetProfileByUserIdAsync(
-                request.ContactProfileId.ToString("N"),
+                request.ContactProfileId,
                 cancellationToken);
             if (getContactProfileResult.IsFailure)
             {

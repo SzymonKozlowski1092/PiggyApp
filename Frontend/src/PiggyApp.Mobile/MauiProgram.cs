@@ -3,9 +3,10 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Maui.Controls.Platform;
 using Microsoft.Maui.Handlers;
 using PiggyApp.Frontend.Application.Extensions;
+using PiggyApp.Frontend.Infrastructure.Extensions;
 using PiggyApp.Frontend.Presentation.Extensions;
-using PiggyApp.Identity.API.Client.Extensions;
 using PiggyApp.Mobile.Extensions;
+using System.Reflection;
 
 namespace PiggyApp.Mobile
 {
@@ -26,11 +27,7 @@ namespace PiggyApp.Mobile
 
             builder.Services.AddMobile();
             builder.Services.AddApplication();
-            // Android emulator reaches the development host through 10.0.2.2; desktop uses localhost.
-            // A physical device can supply PIGGYAPP_API_HOST without changing the backend contract.
-            var apiHost = Environment.GetEnvironmentVariable("PIGGYAPP_API_HOST")
-                ?? (DeviceInfo.Current.Platform == DevicePlatform.Android ? "10.0.2.2" : "localhost");
-            builder.Services.AddApiClients(apiHost);
+            builder.Services.AddApiClients(GetApiBaseUrl());
             builder.Services.AddPresentation();
 
 #if ANDROID
@@ -68,6 +65,23 @@ namespace PiggyApp.Mobile
 #endif
 
             return builder.Build();
+        }
+
+        private static string GetApiBaseUrl()
+        {
+            const string setting = "PIGGYAPP_API_BASE_URL";
+            var runtimeUrl = Environment.GetEnvironmentVariable(setting);
+            if (!string.IsNullOrWhiteSpace(runtimeUrl))
+            {
+                return runtimeUrl;
+            }
+
+            var packagedUrl = typeof(MauiProgram).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
+                .SingleOrDefault(attribute => attribute.Key == setting)?.Value;
+
+            return packagedUrl ?? (DeviceInfo.Current.Platform == DevicePlatform.Android
+                ? "http://10.0.2.2:8081"
+                : "http://localhost:8081");
         }
     }
 }

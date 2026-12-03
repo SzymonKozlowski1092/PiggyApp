@@ -25,7 +25,7 @@ namespace PiggyApp.Expenses.Application.Settlements.Queries.GetSettlementById
         {
             logger.LogInformation("Handling query: {QueryName}", nameof(GetSettlementByIdQuery));
 
-            if (!userContext.IsAuthenticated || !userContext.UserId.HasValue || userContext.AccessToken is null)
+            if (!userContext.IsAuthenticated || !userContext.UserId.HasValue)
                 return Failure(new Unauthorized("The user is not authenticated."));
 
             var settlement = await settlementRepository.GetByIdAsync(request.SettlementId, ct);
@@ -34,7 +34,6 @@ namespace PiggyApp.Expenses.Application.Settlements.Queries.GetSettlementById
 
             var threadMemberResult = await threadMemberClient.GetThreadMemberAsync(
                 new GetThreadMemberQuery(request.ThreadId, userContext.UserId.Value),
-                userContext.AccessToken,
                 ct);
             if (threadMemberResult.IsFailure)
                 return Failure(threadMemberResult.Error!);

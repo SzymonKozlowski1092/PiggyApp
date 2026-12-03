@@ -1,38 +1,17 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <UserSecretsId>07e410ac-679e-4c5d-8ef7-6622bc34346d</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Grpc.AspNetCore" />
-    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
-    <PackageReference Include="Swashbuckle.AspNetCore" />
-    <PackageReference Include="Swashbuckle.AspNetCore.Swagger" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\..\PiggyApp.ServiceDefaults\PiggyApp.ServiceDefaults.csproj" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Using Include="Microsoft.AspNetCore.Http" />
     <ProjectReference Include="..\..\Shared\Utils\PiggyApp.Shared.Utils.Api\PiggyApp.Shared.Utils.Api.csproj" />
-    <ProjectReference Include="..\..\Shared\Utils\PiggyApp.Shared.Utils.Application\PiggyApp.Shared.Utils.Application.csproj" />
-    <ProjectReference Include="..\..\Shared\Utils\PiggyApp.Shared.Utils.Infrastructure\PiggyApp.Shared.Utils.Infrastructure.csproj" />
     <ProjectReference Include="..\PiggyApp.Identity.Application\PiggyApp.Identity.Application.csproj" />
     <ProjectReference Include="..\PiggyApp.Identity.Infrastructure\PiggyApp.Identity.Infrastructure.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Protos\" />
-  </ItemGroup>
-    
-  <ItemGroup>
-	<Protobuf Include="Protos\users.proto" GrpcServices="Server" />
-  </ItemGroup>
-	
 </Project>

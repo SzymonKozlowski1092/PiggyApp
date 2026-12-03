@@ -82,7 +82,6 @@ namespace PiggyApp.Expenses.Application.Tests.Expenses.Queries.GetExpensesByThre
             Assert.Equal(expenses.Select(ToExpectedPreview), result.Data!);
             Assert.Equal(1, members.Calls);
             Assert.Equal(new GetThreadMemberQuery(request.ThreadId, context.UserId!.Value), members.Query);
-            Assert.Equal(context.AccessToken, members.AccessToken);
             Assert.Equal(cancellation.Token, members.CancellationToken);
             Assert.Equal(1, repository.Calls);
             Assert.Equal(request, repository.Query);
@@ -137,7 +136,6 @@ namespace PiggyApp.Expenses.Application.Tests.Expenses.Queries.GetExpensesByThre
             public Guid? UserId => userId;
             public bool IsAuthenticated => isAuthenticated;
             public string Email => "member@example.com";
-            public string? AccessToken => "test-access-token";
         }
 
         private sealed class ThreadMemberClient : IThreadMemberClient
@@ -147,15 +145,13 @@ namespace PiggyApp.Expenses.Application.Tests.Expenses.Queries.GetExpensesByThre
                     Guid.NewGuid(), "Member", Guid.NewGuid(), new ThreadMemberRoleResponseDto(1, "Member"), Guid.NewGuid()));
             public int Calls { get; private set; }
             public GetThreadMemberQuery? Query { get; private set; }
-            public string? AccessToken { get; private set; }
             public CancellationToken CancellationToken { get; private set; }
 
             public Task<ApplicationResult<ThreadMemberResponseDto>> GetThreadMemberAsync(
-                GetThreadMemberQuery query, string accessToken, CancellationToken ct = default)
+                GetThreadMemberQuery query, CancellationToken ct = default)
             {
                 Calls++;
                 Query = query;
-                AccessToken = accessToken;
                 CancellationToken = ct;
                 return Task.FromResult(Result);
             }

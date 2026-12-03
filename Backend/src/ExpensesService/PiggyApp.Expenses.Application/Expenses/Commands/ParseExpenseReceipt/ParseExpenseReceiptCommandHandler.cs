@@ -19,15 +19,14 @@ namespace PiggyApp.Expenses.Application.Expenses.Commands.ParseExpenseReceipt
         {
             ct.ThrowIfCancellationRequested();
 
-            if (!userContext.IsAuthenticated || !userContext.UserId.HasValue
-                || string.IsNullOrWhiteSpace(userContext.AccessToken))
+            if (!userContext.IsAuthenticated || !userContext.UserId.HasValue)
             {
                 return ApplicationResult<ExpenseReceiptDraftResponseDto>.Failure(
                     new Unauthorized("The user is not authenticated."));
             }
 
             var threadResult = await threadClient.GetThreadPreviewAsync(
-                request.ThreadId, userContext.AccessToken, ct);
+                request.ThreadId, ct);
             ct.ThrowIfCancellationRequested();
             if (threadResult.IsFailure)
                 return ApplicationResult<ExpenseReceiptDraftResponseDto>.Failure(threadResult.Error!);

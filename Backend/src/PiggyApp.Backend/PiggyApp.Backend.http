@@ -1,0 +1,20 @@
+@backend = http://localhost:8081
+@threadId = 00000000-0000-0000-0000-000000000000
+@accessToken = REPLACE_WITH_ACCESS_TOKEN
+
+GET {{backend}}/health
+
+###
+
+# Upload one JPEG or PNG of at most 10 MiB. This returns a draft for the expense form.
+POST {{backend}}/api/threads/{{threadId}}/expenses/receipt-draft
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+Content-Type: multipart/form-data; boundary=receipt-boundary
+
+--receipt-boundary
+Content-Disposition: form-data; name="receiptPhoto"; filename="receipt.jpg"
+Content-Type: image/jpeg
+
+< ./receipt.jpg
+--receipt-boundary--

@@ -61,7 +61,6 @@ namespace PiggyApp.Expenses.Application.Tests.Expenses.Commands.ParseExpenseRece
                 });
             Assert.Equal(1, context.Threads.Calls);
             Assert.Equal(context.Request.ThreadId, context.Threads.ThreadId);
-            Assert.Equal(context.User.AccessToken, context.Threads.AccessToken);
             Assert.Equal(cancellation.Token, context.Threads.CancellationToken);
             Assert.Equal(1, context.Parser.Calls);
             Assert.Same(context.Request.ReceiptPhoto, context.Parser.ReceiptPhoto);
@@ -87,18 +86,14 @@ namespace PiggyApp.Expenses.Application.Tests.Expenses.Commands.ParseExpenseRece
         }
 
         [Theory]
-        [InlineData(false, true, "token")]
-        [InlineData(true, false, "token")]
-        [InlineData(true, true, null)]
-        [InlineData(true, true, "")]
-        [InlineData(true, true, " ")]
+        [InlineData(false, true)]
+        [InlineData(true, false)]
         public async Task Handle_WithoutAuthenticatedCaller_ReturnsUnauthorizedBeforeCallingDependencies(
-            bool authenticated, bool hasUserId, string? accessToken)
+            bool authenticated, bool hasUserId)
         {
             var context = new TestContext();
             context.User.IsAuthenticated = authenticated;
             context.User.UserId = hasUserId ? Guid.NewGuid() : null;
-            context.User.AccessToken = accessToken;
 
             var result = await context.Handler.Handle(context.Request, CancellationToken.None);
 
@@ -192,7 +187,7 @@ namespace PiggyApp.Expenses.Application.Tests.Expenses.Commands.ParseExpenseRece
         private sealed class CancellingThreadClient(CancellationTokenSource cancellation) : IThreadClient
         {
             public Task<ApplicationResult<ThreadPreviewResponseDto>> GetThreadPreviewAsync(
-                Guid threadId, string accessToken, CancellationToken ct)
+                Guid threadId, CancellationToken ct)
             {
                 cancellation.Cancel();
                 return Task.FromResult(ApplicationResult<ThreadPreviewResponseDto>.Failure(
@@ -200,10 +195,10 @@ namespace PiggyApp.Expenses.Application.Tests.Expenses.Commands.ParseExpenseRece
             }
 
             public Task<ApplicationResult<ThreadDetailsResponseDto>> GetThreadByIdAsync(
-                Guid threadId, string accessToken, CancellationToken ct) => throw new NotSupportedException();
+                Guid threadId, CancellationToken ct) => throw new NotSupportedException();
 
             public Task<ApplicationResult<ThreadParticipantsResponseDto>> GetThreadParticipantsAsync(
-                Guid threadId, string accessToken, CancellationToken ct) => throw new NotSupportedException();
+                Guid threadId, CancellationToken ct) => throw new NotSupportedException();
         }
 
         private sealed class TestContext

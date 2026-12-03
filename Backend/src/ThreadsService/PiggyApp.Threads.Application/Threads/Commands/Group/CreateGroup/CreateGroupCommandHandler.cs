@@ -37,7 +37,7 @@ namespace PiggyApp.Threads.Application.Threads.Commands.Group.CreateGroup
             var creatorId = userContext.UserId.Value;
 
             var getCreatorProfileResult = await profileService.GetProfileByUserIdAsync(
-                creatorId.ToString("N"), 
+                creatorId,
                 cancellationToken);
             if(getCreatorProfileResult.IsFailure || getCreatorProfileResult.Data is null)
             {

@@ -11,7 +11,7 @@ using PiggyApp.Frontend.Application.Auth.Dtos.Responses;
 using PiggyApp.Frontend.Contracts.Expenses.Requests;
 using PiggyApp.Frontend.Contracts.Threads.Requests;
 using PiggyApp.Frontend.Core.Constants.Threads;
-using PiggyApp.Identity.API.Client.Extensions;
+using PiggyApp.Frontend.Infrastructure.Extensions;
 
 // Contract checks use an in-memory HTTP boundary; they never connect to a backend or mutate user data.
 if (args.Contains("--receipt-import"))
@@ -41,7 +41,7 @@ if (args.Contains("--session-refresh"))
 var boundary = new HttpBoundary();
 var services = new ServiceCollection();
 services.AddSingleton<ISecureStorageService, TestSession>();
-services.AddApiClients("localhost");
+services.AddApiClients(ContractApi.BaseUrl);
 services.ConfigureHttpClientDefaults(builder => builder.ConfigurePrimaryHttpMessageHandler(() => boundary));
 using var provider = services.BuildServiceProvider();
 var profiles = provider.GetRequiredService<IProfileApiClient>();
@@ -64,14 +64,15 @@ using (var cancellation = new CancellationTokenSource())
     var result = await profiles.GetByIdAsync(id, cancellation.Token);
     Check(result.IsSuccess && result.Data!.Username == "Test" && result.Data.AvatarUrl is null,
         "Profile response without unsupported avatar is accepted");
-    Check(boundary.Uri == $"http://localhost:8083/api/profiles/{id}" && boundary.HadCancelableToken,
+    Check(boundary.Uri == $"{ContractApi.BaseUrl}/api/profiles/{id}" && boundary.HadCancelableToken,
         "GET cancellation is forwarded instead of becoming query parameters");
     Check(boundary.Authorization == "Bearer contract-test-token", "Authenticated requests carry the session bearer token");
 }
 
 boundary.Json = "{\"items\":[],\"totalPages\":0,\"totalItemsCount\":0,\"itemsFrom\":0,\"itemsTo\":0}";
 await threads.GetPagedUserThreads(new GetUserThreadsParams("A&B", 2, 20, ThreadTypeFilter.Contact));
-Check(boundary.Uri!.Contains("SearchPhrase=A%26B") && boundary.Uri.Contains("PageNumber=2") && boundary.Uri.Contains("ThreadType=Contact"),
+Check(boundary.Uri!.StartsWith($"{ContractApi.BaseUrl}/api/threads", StringComparison.Ordinal) &&
+      boundary.Uri.Contains("SearchPhrase=A%26B") && boundary.Uri.Contains("PageNumber=2") && boundary.Uri.Contains("ThreadType=Contact"),
     "Thread search encodes text and preserves paging and contact filter");
 
 boundary.Status = HttpStatusCode.NoContent;
@@ -88,7 +89,7 @@ await expenses.UpdateAsync(id, other, new ExpensePatchRequestDto("Lunch",
 using (var body = JsonDocument.Parse(boundary.Body!))
 {
     var item = body.RootElement.GetProperty("Items")[0];
-    Check(boundary.Method == "PATCH" && boundary.Uri!.EndsWith($"/expenses/{other}")
+    Check(boundary.Method == "PATCH" && boundary.Uri == $"{ContractApi.BaseUrl}/api/threads/{id}/expenses/{other}"
         && item.GetProperty("UnitCostOriginalCurrency").GetDecimal() == 6.25m
         && item.GetProperty("SplitTypeId").GetInt32() == 1
         && item.GetProperty("AllocationThreadMemberIds").GetArrayLength() == 2
@@ -128,6 +129,11 @@ passed += await ThreadInviteChecks.RunAsync();
 passed += await SettlementPlanChecks.RunAsync();
 passed += await SessionRefreshChecks.RunAsync();
 Console.WriteLine($"{passed} contract checks passed.");
+
+internal static class ContractApi
+{
+    internal const string BaseUrl = "https://piggyapp.example.test";
+}
 
 sealed class HttpBoundary : HttpMessageHandler
 {

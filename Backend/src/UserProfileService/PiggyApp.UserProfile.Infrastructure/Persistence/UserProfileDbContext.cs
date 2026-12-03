@@ -5,6 +5,8 @@ namespace PiggyApp.UserProfile.Infrastructure.Persistence
 {
     public class UserProfileDbContext(DbContextOptions<UserProfileDbContext> options) : DbContext(options)
     {
+        internal const string Schema = "user_profile";
+
         public DbSet<Currency> Currencies { get; set; }
         public DbSet<Language> Languages { get; set; }
         public DbSet<Person> Persons { get; set; }
@@ -14,6 +16,7 @@ namespace PiggyApp.UserProfile.Infrastructure.Persistence
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+            modelBuilder.HasDefaultSchema(Schema);
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(UserProfileDbContext).Assembly);
         }
     }

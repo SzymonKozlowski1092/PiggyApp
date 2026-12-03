@@ -6,6 +6,8 @@ namespace PiggyApp.Threads.Infrastructure.Persistance
 {
     internal class ThreadsDbContext(DbContextOptions<ThreadsDbContext> options) : DbContext(options)
     {
+        internal const string Schema = "threads";
+
         public DbSet<InviteCode> InviteCodes { get; set; }
         public DbSet<DomainThread> Threads { get; set; }
         public DbSet<GroupThread> GroupThreads { get; set; }
@@ -17,6 +19,7 @@ namespace PiggyApp.Threads.Infrastructure.Persistance
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+            modelBuilder.HasDefaultSchema(Schema);
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(ThreadsDbContext).Assembly);
         }
     }

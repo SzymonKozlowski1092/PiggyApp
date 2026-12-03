@@ -19,8 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\ThreadsService\PiggyApp.Threads.API\PiggyApp.Threads.API.csproj" />
-    <ProjectReference Include="..\..\src\Shared\Integrations\Internal\PiggyApp.Shared.Integrations.ThreadsService\PiggyApp.Shared.Integrations.ThreadsService.csproj" Aliases="ThreadsIntegration" />
+    <ProjectReference Include="..\..\src\PiggyApp.Backend\PiggyApp.Backend.csproj" />
   </ItemGroup>
 
 </Project>

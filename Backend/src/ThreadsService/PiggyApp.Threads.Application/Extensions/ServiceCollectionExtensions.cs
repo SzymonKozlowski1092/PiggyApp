@@ -1,8 +1,10 @@
 ﻿using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
+using PiggyApp.Shared.Abstractions.Communication.ThreadsService.Services;
 using PiggyApp.Shared.Utils.Application.Behaviors;
 using PiggyApp.Threads.Application.InviteCodes.CreateInviteCode.Strategies;
 using PiggyApp.Threads.Application.InviteCodes.UseInviteCode.Strategies;
+using PiggyApp.Threads.Application.Threads;
 
 namespace PiggyApp.Threads.Application.Extensions
 {
@@ -22,6 +24,9 @@ namespace PiggyApp.Threads.Application.Extensions
             services.AddScoped<IInviteCodeCreationStrategy, ContactInviteCodeCreationStrategy>();
             services.AddScoped<IInviteCodeUsageStrategy, GroupInviteCodeUsageStrategy>();
             services.AddScoped<IInviteCodeUsageStrategy, ContactInviteCodeUsageStrategy>();
+            services.AddScoped<ModuleThreadQueries>();
+            services.AddScoped<IThreadClient>(provider => provider.GetRequiredService<ModuleThreadQueries>());
+            services.AddScoped<IThreadMemberClient>(provider => provider.GetRequiredService<ModuleThreadQueries>());
             return services;
         }
     }

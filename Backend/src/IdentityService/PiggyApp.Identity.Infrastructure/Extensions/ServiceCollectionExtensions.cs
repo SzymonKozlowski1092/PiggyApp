@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -6,7 +6,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.IdentityModel.Tokens;
-using PiggyApp.Shared.Utils.Application.Abstractions.Auth;
 using PiggyApp.Identity.Application.Abstractions.Authentication;
 using PiggyApp.Identity.Application.Abstractions.Email;
 using PiggyApp.Identity.Application.Abstractions.Persistence;
@@ -26,9 +25,7 @@ namespace PiggyApp.Identity.Infrastructure.Extensions
     {
         public static IHostApplicationBuilder AddInfrastructure(this IHostApplicationBuilder builder)
         {
-            builder.Services.AddDbContext<IdentityDbContext>(options =>
-                options.UseSqlServer(builder.Configuration.GetConnectionString("piggyapp-identity")));
-            builder.EnrichSqlServerDbContext<IdentityDbContext>();
+            builder.Services.AddIdentityPersistence(builder.Configuration);
 
             builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("GmailEmailSettings"));
             builder.Services.Configure<VerificationCodeOptions>(builder.Configuration.GetSection("VerificationCodes"));
@@ -98,7 +95,6 @@ namespace PiggyApp.Identity.Infrastructure.Extensions
             builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
             builder.Services.AddScoped<IRefreshTokenService, RefreshTokenService>();
             builder.Services.AddScoped<IAuthTokensConfiguration, AuthTokensConfiguration>();
-            builder.Services.AddScoped<IUserContext, UserContext>();
 
             return builder;
         }

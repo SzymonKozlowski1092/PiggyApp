@@ -12,6 +12,8 @@ namespace PiggyApp.Expenses.Infrastructure.Persistance
 {
     internal sealed class ExpensesDbContext(DbContextOptions<ExpensesDbContext> options) : DbContext(options)
     {
+        internal const string Schema = "expenses";
+
         public DbSet<Expense> Expenses { get; set; }
         public DbSet<ExpenseItem> ExpenseItems { get; set; }
         public DbSet<ExpensePayer> ExpensePayers { get; set; }
@@ -71,6 +73,7 @@ namespace PiggyApp.Expenses.Infrastructure.Persistance
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+            modelBuilder.HasDefaultSchema(Schema);
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(ExpensesDbContext).Assembly);
         }
     }
