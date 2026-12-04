@@ -71,10 +71,11 @@
                         <VerticalStackLayout Spacing="16">
                             <Label Text="Logowanie i bezpieczeństwo" Style="{StaticResource SectionTitleStyle}" SemanticProperties.HeadingLevel="Level2"/>
                             <VerticalStackLayout Spacing="8">
-                                <Label Text="Adres email" Style="{StaticResource FormLabelStyle}"/>
+                                <Label Text="Adres e-mail" Style="{StaticResource FormLabelStyle}"/>
                                 <Border Style="{StaticResource InputBorderStyle}" Padding="16"><Label Text="{Binding Email}" Style="{StaticResource BodyLabelStyle}" LineBreakMode="CharacterWrap"/></Border>
                             </VerticalStackLayout>
-                            <Button Text="Zmień adres email" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ShowUnavailableCommand}" IsEnabled="{Binding CanInteract}"/>
+                            <Button Text="Zmień adres e-mail" Style="{StaticResource SecondaryButtonStyle}"
+                                    Command="{Binding OpenSectionCommand}" CommandParameter="change-email" IsEnabled="{Binding CanInteract}"/>
                             <Button Text="Zmień hasło" Style="{StaticResource SecondaryButtonStyle}"
                                     Command="{Binding OpenSectionCommand}" CommandParameter="change-password" IsEnabled="{Binding CanInteract}"/>
                             <Button Text="Wyloguj ze wszystkich urządzeń" Style="{StaticResource SecondaryButtonStyle}"
@@ -98,11 +99,40 @@
                         </VerticalStackLayout>
                     </Border>
                 </VerticalStackLayout>
-                <VerticalStackLayout IsVisible="{Binding IsUnavailable}" Spacing="24">
-                    <Border Style="{StaticResource CardBorderStyle}">
-                        <Label Text="{Binding UnavailableMessage}" Style="{StaticResource BodyLabelStyle}" HorizontalTextAlignment="Center"/>
+                <VerticalStackLayout IsVisible="{Binding IsChangingEmail}" IsEnabled="{Binding CanInteract}" Spacing="24">
+                    <Border Style="{StaticResource CardBorderStyle}" IsVisible="{Binding IsEmailAddressStep}">
+                        <VerticalStackLayout Spacing="16">
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="Obecny adres e-mail" Style="{StaticResource FormLabelStyle}"/>
+                                <Label Text="{Binding Email}" Style="{StaticResource BodyLabelStyle}" LineBreakMode="CharacterWrap"/>
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="Nowy adres e-mail" Style="{StaticResource FormLabelStyle}"/>
+                                <inputs:ValidatedInput Text="{Binding NewEmail}" Keyboard="Email" InputDescription="Nowy adres e-mail"/>
+                            </VerticalStackLayout>
+                            <Button Text="Wyślij kod" Style="{StaticResource PrimaryButtonStyle}"
+                                    Command="{Binding SendEmailChangeCodeCommand}"/>
+                        </VerticalStackLayout>
                     </Border>
-                    <Button Text="Wróć do konta" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding BackCommand}"/>
+                    <Border Style="{StaticResource CardBorderStyle}" IsVisible="{Binding IsEmailConfirmationStep}">
+                        <VerticalStackLayout Spacing="16">
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="Sprawdź pocztę pod nowym adresem i wpisz kod z wiadomości." Style="{StaticResource PageSubtitleStyle}"/>
+                                <Label Text="{Binding PendingEmail}" Style="{StaticResource BodyLabelStyle}"
+                                       FontAttributes="Bold" LineBreakMode="CharacterWrap"/>
+                                <Button Text="Popraw adres e-mail" Style="{StaticResource LinkButtonStyle}" HorizontalOptions="Start"
+                                        Command="{Binding EditNewEmailCommand}"/>
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="Kod potwierdzający" Style="{StaticResource FormLabelStyle}"/>
+                                <inputs:CodeInput Length="6" Code="{Binding EmailChangeCode}" HorizontalOptions="Fill"/>
+                            </VerticalStackLayout>
+                            <Button Text="Potwierdź zmianę adresu" Style="{StaticResource PrimaryButtonStyle}"
+                                    Command="{Binding ConfirmEmailChangeCommand}"/>
+                            <Button Text="Poproś o kod ponownie" Style="{StaticResource LinkButtonStyle}"
+                                    Command="{Binding SendEmailChangeCodeCommand}"/>
+                        </VerticalStackLayout>
+                    </Border>
                 </VerticalStackLayout>
                 <VerticalStackLayout IsVisible="{Binding IsChangingPassword}" IsEnabled="{Binding CanInteract}" Spacing="24">
                     <Border Style="{StaticResource CardBorderStyle}">

@@ -4,6 +4,7 @@ using System.Text.Json;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using PiggyApp.Frontend.Application.Abstractions.Storage;
+using PiggyApp.Frontend.Application.Auth.Commands.ChangeEmail;
 using PiggyApp.Frontend.Application.Auth.Commands.ChangePassword;
 using PiggyApp.Frontend.Application.Auth.Commands.Logout;
 using PiggyApp.Frontend.Application.Auth.Commands.ResetPassword;
@@ -46,6 +47,7 @@ internal static class AccountManagementChecks
         await CheckLogoutAsync(Check);
         await CheckChangePasswordAsync(Check);
         await CheckResetPasswordAsync(Check);
+        await CheckChangeEmailAsync(Check);
         await CheckChangePersonAsync(Check);
         await CheckChangeUsernameAsync(Check);
         return passed;
@@ -141,6 +143,31 @@ internal static class AccountManagementChecks
         var success = await fixture.Mediator.Send(command);
         check(success.IsSuccess && fixture.Storage.Session == InitialSession && fixture.Storage.ClearCount == 0,
             "Reset confirmation accepts an empty 204 without creating or changing any local session");
+    }
+
+    private static async Task CheckChangeEmailAsync(Action<bool, string> check)
+    {
+        using var fixture = new Fixture();
+        const string newEmail = "new@example.test";
+        const string code = "012345";
+
+        var sent = await fixture.Mediator.Send(new SendChangeEmailCommand(newEmail));
+        var confirmed = await fixture.Mediator.Send(new ConfirmChangeEmailCommand(code));
+
+        var send = fixture.Boundary.Requests[0];
+        var confirm = fixture.Boundary.Requests[1];
+        using var sendBody = JsonDocument.Parse(send.Body!);
+        using var confirmBody = JsonDocument.Parse(confirm.Body!);
+        check(sent.IsSuccess && confirmed.IsSuccess && fixture.Boundary.Requests.Count == 2 &&
+              send is { Path: "/api/users/change-email/send", Bearer: AccessToken } && send.Method == HttpMethod.Post &&
+              sendBody.RootElement.EnumerateObject().Count() == 1 &&
+              sendBody.RootElement.GetProperty("newEmail").GetString() == newEmail &&
+              confirm is { Path: "/api/users/change-email/confirm", Bearer: AccessToken } && confirm.Method == HttpMethod.Post &&
+              confirmBody.RootElement.EnumerateObject().Count() == 1 &&
+              confirmBody.RootElement.GetProperty("code").GetString() == code,
+            "Email change sends authenticated requests with the new address, then the code including its leading zero");
+        check(fixture.Storage.Session == InitialSession && fixture.Storage.ClearCount == 0,
+            "Successful email change preserves the current session");
     }
 
     private static async Task CheckChangePersonAsync(Action<bool, string> check)

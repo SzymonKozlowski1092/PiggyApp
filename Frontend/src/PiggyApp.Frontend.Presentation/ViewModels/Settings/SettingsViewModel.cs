@@ -1,8 +1,10 @@
 using System.Globalization;
+using System.Net.Mail;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MediatR;
 using PiggyApp.Frontend.Application.Abstractions.Storage;
+using PiggyApp.Frontend.Application.Auth.Commands.ChangeEmail;
 using PiggyApp.Frontend.Application.Auth.Commands.ChangePassword;
 using PiggyApp.Frontend.Application.Auth.Commands.Logout;
 using PiggyApp.Frontend.Application.Common.Result;
@@ -26,6 +28,9 @@ public partial class SettingsViewModel(
     ISecureStorageService secureStorage) : ObservableObject
 {
     private const string BirthDateFormat = "dd.MM.yyyy";
+    private const string EmailCodeSendError = "Nie udało się wysłać kodu";
+    private const string EmailChangeError = "Nie udało się zmienić adresu e-mail";
+    private const string EmailRefreshHint = "Wybierz „Odśwież dane”, aby zobaczyć aktualny adres.";
 
     [ObservableProperty] public partial string Username { get; set; } = string.Empty;
     [ObservableProperty] public partial string Email { get; set; } = string.Empty;
@@ -48,8 +53,12 @@ public partial class SettingsViewModel(
     public partial bool IsSaving { get; set; }
 
     [ObservableProperty] public partial bool IsDarkMode { get; set; } = themePreferenceService.IsDarkMode;
-    [ObservableProperty] public partial string UnavailableMessage { get; set; } = string.Empty;
     [ObservableProperty] public partial string Title { get; set; } = "Ustawienia";
+    [ObservableProperty] public partial string NewEmail { get; set; } = string.Empty;
+    [ObservableProperty] public partial string EmailChangeCode { get; set; } = string.Empty;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsEmailAddressStep), nameof(IsEmailConfirmationStep))]
+    public partial string? PendingEmail { get; private set; }
     [ObservableProperty] public partial string CurrentPassword { get; set; } = string.Empty;
     [ObservableProperty] public partial string NewPassword { get; set; } = string.Empty;
     [ObservableProperty] public partial string RepeatNewPassword { get; set; } = string.Empty;
@@ -59,14 +68,17 @@ public partial class SettingsViewModel(
     [ObservableProperty] public partial string EditedUsername { get; set; } = string.Empty;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsOverview), nameof(IsAccount), nameof(IsLanguage), nameof(IsUnavailable),
+    [NotifyPropertyChangedFor(nameof(IsOverview), nameof(IsAccount), nameof(IsLanguage), nameof(IsChangingEmail),
+        nameof(IsEmailAddressStep), nameof(IsEmailConfirmationStep),
         nameof(IsChangingPassword), nameof(IsChangingPerson), nameof(IsChangingUsername), nameof(CanShowRefresh))]
     public partial string Section { get; set; } = "overview";
 
     public bool IsOverview => Section == "overview";
     public bool IsAccount => Section == "account";
     public bool IsLanguage => Section == "language";
-    public bool IsUnavailable => Section == "unavailable";
+    public bool IsChangingEmail => Section == "change-email";
+    public bool IsEmailAddressStep => IsChangingEmail && PendingEmail is null;
+    public bool IsEmailConfirmationStep => IsChangingEmail && PendingEmail is not null;
     public bool IsChangingPassword => Section == "change-password";
     public bool IsChangingPerson => Section == "change-person";
     public bool IsChangingUsername => Section == "change-username";
@@ -155,6 +167,9 @@ public partial class SettingsViewModel(
             case "change-password":
                 ClearPasswords();
                 break;
+            case "change-email":
+                ClearEmailChange();
+                break;
         }
 
         ShowSection(section);
@@ -170,17 +185,9 @@ public partial class SettingsViewModel(
             "change-person" => "Zmień dane osobowe",
             "change-username" => "Zmień nazwę użytkownika",
             "change-password" => "Zmień hasło",
+            "change-email" => "Zmień adres e-mail",
             _ => "Ustawienia"
         };
-    }
-
-    [RelayCommand]
-    private void ShowUnavailable()
-    {
-        if (!CanInteract) return;
-        Title = "Zmień adres email";
-        UnavailableMessage = "Zmiana adresu email nie jest obecnie dostępna. Możesz nadal logować się dotychczasowym adresem.";
-        Section = "unavailable";
     }
 
     [RelayCommand]
@@ -192,10 +199,11 @@ public partial class SettingsViewModel(
             LoadCommand.Cancel();
             await navigationService.GoBackAsync();
         }
-        else if (IsUnavailable || IsChangingPassword || IsChangingPerson)
+        else if (IsChangingEmail || IsChangingPassword || IsChangingPerson)
         {
-            ClearPasswords();
             ShowSection("account");
+            ClearPasswords();
+            ClearEmailChange();
         }
         else
         {
@@ -220,8 +228,76 @@ public partial class SettingsViewModel(
 
             var result = await mediator.Send(new LogoutCommand(allDevices));
             if (!await CheckResultAsync(result, "Nie udało się wylogować")) return;
+            ClearEmailChange();
             await shellService.SwitchToAuthShellAsync();
         });
+
+    [RelayCommand]
+    private Task SendEmailChangeCodeAsync() =>
+        RunAccountActionAsync(EmailCodeSendError, async () =>
+        {
+            if (!IsChangingEmail) return;
+
+            var isResending = IsEmailConfirmationStep;
+            var newEmail = PendingEmail ?? NewEmail.Trim();
+            if (newEmail.Length > 254 || !MailAddress.TryCreate(newEmail, out var address) || address.Address != newEmail)
+            {
+                await popupService.ShowErrorAsync("Niepoprawny adres e-mail", "Podaj poprawny nowy adres e-mail.");
+                return;
+            }
+            if (string.Equals(newEmail, Email, StringComparison.OrdinalIgnoreCase))
+            {
+                await popupService.ShowErrorAsync("Ten adres jest już używany", "Podaj adres e-mail inny niż obecny adres konta.");
+                return;
+            }
+
+            var result = await mediator.Send(new SendChangeEmailCommand(newEmail));
+            if (!await CheckResultAsync(result, EmailCodeSendError)) return;
+
+            NewEmail = newEmail;
+            PendingEmail = newEmail;
+            if (isResending)
+            {
+                EmailChangeCode = string.Empty;
+                await popupService.ShowInfoAsync("Sprawdź pocztę", "Wcześniejszy kod może być nadal ważny.");
+            }
+        });
+
+    [RelayCommand]
+    private Task ConfirmEmailChangeAsync() =>
+        RunAccountActionAsync(EmailChangeError, async () =>
+        {
+            if (!IsEmailConfirmationStep) return;
+            if (EmailChangeCode.Length != 6 || !EmailChangeCode.All(char.IsAsciiDigit))
+            {
+                await popupService.ShowErrorAsync("Niepoprawny kod", "Wpisz sześć cyfr z wiadomości e-mail.");
+                return;
+            }
+
+            var result = await mediator.Send(new ConfirmChangeEmailCommand(EmailChangeCode));
+            if (!await CheckResultAsync(result, EmailChangeError)) return;
+
+            ShowSection("account");
+            ClearEmailChange();
+            var refreshed = await TryRefreshEmailAsync();
+            if (!refreshed)
+                LoadError = EmailRefreshHint;
+            else if (LoadError == EmailRefreshHint)
+                LoadError = string.Empty;
+
+            await popupService.ShowInfoAsync("Adres e-mail został zmieniony",
+                refreshed ? $"Do następnego logowania użyj adresu {Email}." : EmailRefreshHint);
+        });
+
+    [RelayCommand]
+    private void EditNewEmail()
+    {
+        if (!CanInteract || !IsChangingEmail || PendingEmail is null) return;
+
+        NewEmail = PendingEmail;
+        EmailChangeCode = string.Empty;
+        PendingEmail = null;
+    }
 
     [RelayCommand]
     private Task ChangePasswordAsync() =>
@@ -244,6 +320,7 @@ public partial class SettingsViewModel(
             if (!await CheckResultAsync(result, "Nie udało się zmienić hasła")) return;
 
             ClearPasswords();
+            ClearEmailChange();
             await shellService.SwitchToAuthShellAsync();
             await popupService.ShowInfoAsync("Hasło zostało zmienione", "Zaloguj się ponownie, używając nowego hasła.");
         });
@@ -331,6 +408,30 @@ public partial class SettingsViewModel(
         RepeatNewPassword = string.Empty;
     }
 
+    private void ClearEmailChange()
+    {
+        NewEmail = string.Empty;
+        EmailChangeCode = string.Empty;
+        PendingEmail = null;
+    }
+
+    private async Task<bool> TryRefreshEmailAsync()
+    {
+        try
+        {
+            var account = await mediator.Send(new GetLoggedInAccountQuery());
+            if (!account.IsSuccess) return false;
+
+            Email = account.Value!.Email;
+            return true;
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex.GetType().Name);
+            return false;
+        }
+    }
+
     private async Task RunAccountActionAsync(string errorTitle, Func<Task> action)
     {
         if (!CanInteract) return;
@@ -365,6 +466,7 @@ public partial class SettingsViewModel(
         {
             await secureStorage.ClearAuthSessionAsync();
             ClearPasswords();
+            ClearEmailChange();
             await shellService.SwitchToAuthShellAsync();
         }
         return true;

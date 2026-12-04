@@ -20,6 +20,7 @@ internal static class AccountManagementViewModelChecks
 
         await CheckPasswordResetAsync(Check);
         await CheckSettingsAsync(Check);
+        await CheckEmailChangeAsync(Check);
         return passed;
     }
 
@@ -161,6 +162,80 @@ internal static class AccountManagementViewModelChecks
         await expiredSettings.SaveUsernameCommand.ExecuteAsync(null);
         check(expiredUi.AuthSwitches == 1 && expiredFixture.Storage.Session is null,
             "Accepting the re-login prompt clears the local session and opens Login");
+    }
+
+    private static async Task CheckEmailChangeAsync(Action<bool, string> check)
+    {
+        using var fixture = new Fixture();
+        var ui = new TestUi();
+        const string currentEmail = "account@example.test";
+        const string newEmail = "new@example.test";
+        const string savedEmail = "New@example.test";
+        var settings = new SettingsViewModel(fixture.Mediator, ui, ui, ui, ui, fixture.Storage) { Email = currentEmail };
+
+        await settings.OpenSectionCommand.ExecuteAsync("change-email");
+        settings.NewEmail = "not-an-address";
+        await settings.SendEmailChangeCodeCommand.ExecuteAsync(null);
+        settings.NewEmail = " ACCOUNT@example.test ";
+        await settings.SendEmailChangeCodeCommand.ExecuteAsync(null);
+        check(settings.IsEmailAddressStep && ui.Errors.Count == 2 && fixture.Boundary.Requests.Count == 0,
+            "Settings rejects invalid and unchanged email addresses before sending a code");
+
+        settings.NewEmail = $"  {newEmail}  ";
+        fixture.Boundary.Respond = _ => Problem(HttpStatusCode.Conflict);
+        await settings.SendEmailChangeCodeCommand.ExecuteAsync(null);
+        check(settings.IsEmailAddressStep && settings.Email == currentEmail && ui.Errors.Last().Contains("jest już używany"),
+            "An address conflict leaves the account and email form unchanged");
+
+        fixture.Boundary.Respond = _ => NoContent();
+        await settings.SendEmailChangeCodeCommand.ExecuteAsync(null);
+        using (var sendBody = JsonDocument.Parse(fixture.Boundary.Requests.Last().Body!))
+        {
+            check(settings.IsEmailConfirmationStep && settings.PendingEmail == newEmail && settings.Email == currentEmail &&
+                  sendBody.RootElement.GetProperty("newEmail").GetString() == newEmail,
+                "Sending targets the trimmed new address and keeps the existing account email until confirmation");
+        }
+
+        settings.EmailChangeCode = "１２３４５６";
+        var requestsBeforeConfirm = fixture.Boundary.Requests.Count;
+        await settings.ConfirmEmailChangeCommand.ExecuteAsync(null);
+        check(settings.IsEmailConfirmationStep && fixture.Boundary.Requests.Count == requestsBeforeConfirm,
+            "Settings rejects a code with non-ASCII digits before submitting it");
+
+        settings.EmailChangeCode = "012345";
+        fixture.Boundary.Respond = _ => Problem(HttpStatusCode.BadRequest);
+        await settings.ConfirmEmailChangeCommand.ExecuteAsync(null);
+        check(settings.IsEmailConfirmationStep && settings.Email == currentEmail && ui.Errors.Last().Contains("wygasł"),
+            "A rejected code leaves the confirmation form available for retry");
+
+        settings.EditNewEmailCommand.Execute(null);
+        check(settings.IsEmailAddressStep && string.IsNullOrEmpty(settings.PendingEmail) && settings.EmailChangeCode.Length == 0,
+            "Editing the address clears the previous confirmation code");
+
+        settings.NewEmail = newEmail;
+        fixture.Boundary.Respond = request => request.Method == HttpMethod.Get
+            ? Json(HttpStatusCode.OK, new { id = Guid.NewGuid(), email = savedEmail, status = 1 })
+            : NoContent();
+        await settings.SendEmailChangeCodeCommand.ExecuteAsync(null);
+        settings.EmailChangeCode = "023456";
+        await settings.ConfirmEmailChangeCommand.ExecuteAsync(null);
+        check(settings.IsAccount && settings.Email == savedEmail && fixture.Boundary.Requests.Last().Method == HttpMethod.Get &&
+              fixture.Storage.Session is not null && ui.AuthSwitches == 0 &&
+              settings.NewEmail.Length == 0 && settings.EmailChangeCode.Length == 0,
+            "Confirmation reloads the saved account address, clears the form and keeps the user signed in");
+
+        await settings.OpenSectionCommand.ExecuteAsync("change-email");
+        settings.NewEmail = "another@example.test";
+        fixture.Boundary.Respond = request => request.Method == HttpMethod.Get
+            ? Problem(HttpStatusCode.ServiceUnavailable)
+            : NoContent();
+        await settings.SendEmailChangeCodeCommand.ExecuteAsync(null);
+        settings.EmailChangeCode = "034567";
+        await settings.ConfirmEmailChangeCommand.ExecuteAsync(null);
+        var requestsAfterConfirm = fixture.Boundary.Requests.Count;
+        await settings.ConfirmEmailChangeCommand.ExecuteAsync(null);
+        check(settings.IsAccount && settings.Email == savedEmail && fixture.Boundary.Requests.Count == requestsAfterConfirm,
+            "A failed reload after confirmation leaves account refresh available without repeating the committed change");
     }
 
     private sealed class TestUi : INavigationService, IPopupService, IShellService, IThemePreferenceService
