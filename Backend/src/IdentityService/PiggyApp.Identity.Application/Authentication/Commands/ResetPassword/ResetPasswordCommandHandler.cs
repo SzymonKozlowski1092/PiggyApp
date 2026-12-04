@@ -31,8 +31,8 @@ internal sealed class ResetPasswordCommandHandler(
     private async Task<ApplicationResult> ResetAsync(
         Guid userId, ResetPasswordCommand request, CancellationToken cancellationToken)
     {
-        var user = await usersRepository.GetByIdAsync(userId, cancellationToken);
-        if (user is not { Status: AccountStatus.Active, DeletedAt: null })
+        var user = await usersRepository.GetByEmailAsync(request.Email, cancellationToken);
+        if (user is not { Status: AccountStatus.Active, DeletedAt: null } || user.Id != userId)
             return InvalidCode();
 
         var code = await codesRepository.GetLatestByUserAndTypeAsync(

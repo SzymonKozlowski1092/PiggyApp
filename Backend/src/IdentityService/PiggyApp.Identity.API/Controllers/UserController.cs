@@ -4,6 +4,7 @@ using PiggyApp.Shared.Utils.Api.Extensions;
 using PiggyApp.Identity.Application.Users.Dtos;
 using PiggyApp.Identity.Application.Users.Queries.GetUserById;
 using Microsoft.AspNetCore.Authorization;
+using PiggyApp.Identity.Application.Users.Commands.ChangeEmail;
 using PiggyApp.Identity.Application.Users.Commands.ChangePassword;
 
 namespace PiggyApp.Identity.API.Controllers
@@ -30,6 +31,22 @@ namespace PiggyApp.Identity.API.Controllers
             return commandResult.IsSuccess ?
                 NoContent() :
                 this.ToProblem(commandResult.Error!);
+        }
+
+        [HttpPost("change-email/send")]
+        public async Task<IActionResult> SendChangeEmail(
+            [FromBody] SendChangeEmailCommand request, CancellationToken cancellationToken)
+        {
+            var result = await mediator.Send(request, cancellationToken);
+            return result.IsSuccess ? NoContent() : this.ToProblem(result.Error!);
+        }
+
+        [HttpPost("change-email/confirm")]
+        public async Task<IActionResult> ConfirmChangeEmail(
+            [FromBody] ConfirmChangeEmailCommand request, CancellationToken cancellationToken)
+        {
+            var result = await mediator.Send(request, cancellationToken);
+            return result.IsSuccess ? NoContent() : this.ToProblem(result.Error!);
         }
     }
 }

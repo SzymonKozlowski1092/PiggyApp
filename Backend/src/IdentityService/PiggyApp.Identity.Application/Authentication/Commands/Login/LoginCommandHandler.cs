@@ -42,8 +42,8 @@ namespace PiggyApp.Identity.Application.Authentication.Commands.Login
         private async Task<ApplicationResult<AuthResponseDto>> SignInAsync(
             Guid userId, LoginCommand request, CancellationToken cancellationToken)
         {
-            var user = await usersRepository.GetByIdAsync(userId, cancellationToken);
-            if (user is null) 
+            var user = await usersRepository.GetByEmailAsync(request.Email, cancellationToken);
+            if (user is null || user.Id != userId)
             {
                 logger.LogWarning("Login failed: User with email {Email} not found.", request.Email);
                 return ApplicationResult<AuthResponseDto>

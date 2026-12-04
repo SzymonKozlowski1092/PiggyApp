@@ -12,6 +12,7 @@ namespace PiggyApp.Identity.Infrastructure.Persistence.EntitiesConfig
             {
                 new VerificationCodeType { Id = 1, Name = "EmailConfirmation", MaxAttempts = 3 },
                 new VerificationCodeType { Id = VerificationCodeTypeIds.PasswordReset, Name = "PasswordReset", MaxAttempts = 3 },
+                new VerificationCodeType { Id = VerificationCodeTypeIds.EmailChange, Name = "EmailChange", MaxAttempts = 3 },
             };
 
         public void Configure(EntityTypeBuilder<VerificationCodeType> builder)

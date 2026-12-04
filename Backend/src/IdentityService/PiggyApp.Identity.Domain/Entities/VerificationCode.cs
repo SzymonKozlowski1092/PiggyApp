@@ -8,6 +8,7 @@
         public User User { get; set; } = null!;
 
         public required string CodeHash { get; set; }
+        public string? TargetEmail { get; set; }
         
         public int TypeId { get; set; }
         public VerificationCodeType Type { get; set; } = null!;

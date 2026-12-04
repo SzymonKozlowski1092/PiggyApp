@@ -37,7 +37,14 @@ namespace PiggyApp.Identity.Application.Authentication.Commands.RegisterUser
             var userId = await usersRepository.CreateAsync(user);
             logger.LogInformation("User created with ID {UserId}", userId);
 
-            await unitOfWork.SaveChangesAsync();
+            try
+            {
+                await unitOfWork.SaveChangesAsync(cancellationToken);
+            }
+            catch (EmailAlreadyInUseException)
+            {
+                return ApplicationResult<Guid>.Failure(new Conflict("A user with this email already exists."));
+            }
 
             return ApplicationResult<Guid>.Success(userId);
         }

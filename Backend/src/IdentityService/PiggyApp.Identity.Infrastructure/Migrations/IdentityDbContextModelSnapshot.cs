@@ -136,6 +136,10 @@ namespace PiggyApp.Identity.Infrastructure.Migrations
                     b.Property<DateTimeOffset>("ExpiresAt")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<string>("TargetEmail")
+                        .HasMaxLength(254)
+                        .HasColumnType("nvarchar(254)");
+
                     b.Property<int>("TypeId")
                         .HasColumnType("int");
 
@@ -188,6 +192,12 @@ namespace PiggyApp.Identity.Infrastructure.Migrations
                             Id = 2,
                             MaxAttempts = 3,
                             Name = "PasswordReset"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            MaxAttempts = 3,
+                            Name = "EmailChange"
                         });
                 });
 

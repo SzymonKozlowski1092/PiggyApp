@@ -31,7 +31,7 @@ internal sealed class SendPasswordResetCommandHandler(
         var codeId = Guid.NewGuid();
         var code = codeService.Generate(6);
         var destination = await unitOfWork.ExecuteForUserAsync(id,
-            ct => IssueCodeAsync(id, codeId, code, ct), cancellationToken);
+            ct => IssueCodeAsync(id, request.Email, codeId, code, ct), cancellationToken);
         if (destination is null)
             return ApplicationResult.Success();
 
@@ -56,10 +56,10 @@ internal sealed class SendPasswordResetCommandHandler(
     }
 
     private async Task<string?> IssueCodeAsync(
-        Guid userId, Guid codeId, string code, CancellationToken cancellationToken)
+        Guid userId, string requestedEmail, Guid codeId, string code, CancellationToken cancellationToken)
     {
-        var user = await usersRepository.GetByIdAsync(userId, cancellationToken);
-        if (user is not { Status: AccountStatus.Active, DeletedAt: null })
+        var user = await usersRepository.GetByEmailAsync(requestedEmail, cancellationToken);
+        if (user is not { Status: AccountStatus.Active, DeletedAt: null } || user.Id != userId)
             return null;
 
         var latestCode = await codesRepository.GetLatestByUserAndTypeAsync(

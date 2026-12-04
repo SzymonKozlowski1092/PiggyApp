@@ -8,6 +8,7 @@ namespace PiggyApp.Identity.Infrastructure.Persistence.EntitiesConfig
     {
         public void Configure(EntityTypeBuilder<VerificationCode> builder)
         {
+            builder.Property(code => code.TargetEmail).HasMaxLength(254);
         }
     }
 }
