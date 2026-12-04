@@ -40,7 +40,7 @@ namespace PiggyApp.UserProfile.API.Controllers
         }
 
         [Authorize]
-        [HttpPatch("change")]
+        [HttpPatch]
         public async Task<ActionResult<PersonResponseDto>> ChangePerson(
             [FromBody] ChangePersonCommand request,
             CancellationToken cancellationToken)

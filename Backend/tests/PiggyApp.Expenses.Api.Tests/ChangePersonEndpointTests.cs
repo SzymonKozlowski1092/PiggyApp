@@ -18,7 +18,7 @@ namespace PiggyApp.Expenses.Api.Tests;
 
 public sealed class ChangePersonEndpointTests
 {
-    private const string Path = "/api/persons/change";
+    private const string Path = "/api/persons";
     private static readonly DateOnly OriginalDateOfBirth = new(1990, 5, 6);
     private static readonly DateOnly UpdatedDateOfBirth = new(1991, 7, 8);
 
