@@ -27,8 +27,22 @@ namespace PiggyApp.Identity.Application.Authentication.Commands.Login
         public async Task<ApplicationResult<AuthResponseDto>> Handle(LoginCommand request, CancellationToken cancellationToken)
         {
             logger.LogInformation("Handling LoginCommand for email: {Email}, deviceId: {DeviceId}", request.Email, request.DeviceId);
-            
-            var user = await usersRepository.GetByEmailAsync(request.Email, cancellationToken);
+
+            var userId = await usersRepository.GetIdByEmailAsync(request.Email, cancellationToken);
+            if (userId is null)
+            {
+                logger.LogWarning("Login failed: User with email {Email} not found.", request.Email);
+                return ApplicationResult<AuthResponseDto>.Failure(new Unauthorized("Invalid email or password."));
+            }
+
+            return await unitOfWork.ExecuteForUserAsync(userId.Value,
+                ct => SignInAsync(userId.Value, request, ct), cancellationToken);
+        }
+
+        private async Task<ApplicationResult<AuthResponseDto>> SignInAsync(
+            Guid userId, LoginCommand request, CancellationToken cancellationToken)
+        {
+            var user = await usersRepository.GetByIdAsync(userId, cancellationToken);
             if (user is null) 
             {
                 logger.LogWarning("Login failed: User with email {Email} not found.", request.Email);

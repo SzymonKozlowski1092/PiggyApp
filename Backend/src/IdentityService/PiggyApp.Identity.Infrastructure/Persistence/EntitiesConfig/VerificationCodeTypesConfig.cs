@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using PiggyApp.Identity.Domain.Constants;
 using PiggyApp.Identity.Domain.Entities;
 
 namespace PiggyApp.Identity.Infrastructure.Persistence.EntitiesConfig
@@ -10,6 +11,7 @@ namespace PiggyApp.Identity.Infrastructure.Persistence.EntitiesConfig
             new List<VerificationCodeType>
             {
                 new VerificationCodeType { Id = 1, Name = "EmailConfirmation", MaxAttempts = 3 },
+                new VerificationCodeType { Id = VerificationCodeTypeIds.PasswordReset, Name = "PasswordReset", MaxAttempts = 3 },
             };
 
         public void Configure(EntityTypeBuilder<VerificationCodeType> builder)

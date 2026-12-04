@@ -8,7 +8,9 @@ using PiggyApp.Identity.Application.Authentication.Commands.Logout;
 using PiggyApp.Identity.Application.Authentication.Commands.LogoutAllDevices;
 using PiggyApp.Identity.Application.Authentication.Commands.RefreshSessionCommand;
 using PiggyApp.Identity.Application.Authentication.Commands.RegisterUser;
+using PiggyApp.Identity.Application.Authentication.Commands.ResetPassword;
 using PiggyApp.Identity.Application.Authentication.Commands.SendEmailVerification;
+using PiggyApp.Identity.Application.Authentication.Commands.SendPasswordReset;
 using PiggyApp.Identity.Application.Authentication.Dtos;
 
 namespace PiggyApp.Identity.API.Controllers
@@ -90,6 +92,24 @@ namespace PiggyApp.Identity.API.Controllers
             return commandResult.IsSuccess ?
                 NoContent() :
                 this.ToProblem(commandResult.Error!);
+        }
+
+        [HttpPost("reset-password/send")]
+        [AllowAnonymous]
+        public async Task<IActionResult> SendResetPassword(
+            [FromBody] SendPasswordResetCommand request, CancellationToken cancellationToken)
+        {
+            var result = await mediator.Send(request, cancellationToken);
+            return result.IsSuccess ? NoContent() : this.ToProblem(result.Error!);
+        }
+
+        [HttpPost("reset-password/confirm")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ConfirmResetPassword(
+            [FromBody] ResetPasswordCommand request, CancellationToken cancellationToken)
+        {
+            var result = await mediator.Send(request, cancellationToken);
+            return result.IsSuccess ? NoContent() : this.ToProblem(result.Error!);
         }
     }
 }
