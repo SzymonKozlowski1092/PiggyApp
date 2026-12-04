@@ -9,5 +9,6 @@ namespace PiggyApp.Frontend.Application.Abstractions.UserProfile.Profile
         Task<ApiResult<ProfileResponseDto>> GetByIdAsync(Guid userId, CancellationToken ct = default);
 
         Task<ApiResult<ProfileResponseDto>> CreateAsync(CreateProfileRequestDto request, CancellationToken ct = default);
+        Task<ApiResult<ProfileResponseDto>> ChangeUsernameAsync(ChangeUsernameRequestDto request, CancellationToken ct = default);
     }
 }

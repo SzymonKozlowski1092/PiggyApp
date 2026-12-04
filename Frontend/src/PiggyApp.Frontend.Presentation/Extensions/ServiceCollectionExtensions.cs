@@ -23,6 +23,7 @@ namespace PiggyApp.Frontend.Presentation.Extensions
             services.AddTransient<RegistrationViewModel>();
             services.AddTransient<VerifyEmailViewModel>();
             services.AddTransient<LoginViewModel>();
+            services.AddTransient<PasswordResetViewModel>();
             services.AddTransient<EmailVerificationInputViewModel>();
             services.AddTransient<IValidator<RegistrationModel>, RegistrationModelValidator>();
             services.AddTransient<CreatePersonViewModel>();

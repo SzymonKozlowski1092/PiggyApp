@@ -24,13 +24,16 @@ namespace PiggyApp.Frontend.Application.Extensions
             return true;
         }
 
-        public static AppError ToAppError(this ApiResult result, string fallbackMessage, int fallbackCode = -1)
+        public static AppError ToAppError(
+            this ApiResult result, string fallbackMessage, int fallbackCode = -1, bool includeServerDetails = true)
         {
             var error = result.ErrorResponse;
 
             return new AppError(
                 error?.Status ?? fallbackCode,
-                GetUserMessage(error, fallbackMessage));
+                includeServerDetails || error?.Type == "http_request_error" || error?.Status == 408
+                    ? GetUserMessage(error, fallbackMessage)
+                    : fallbackMessage);
         }
 
         private static string GetUserMessage(ApiError? error, string fallbackMessage)

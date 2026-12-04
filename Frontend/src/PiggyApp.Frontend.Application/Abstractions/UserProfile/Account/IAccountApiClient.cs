@@ -6,4 +6,5 @@ namespace PiggyApp.Frontend.Application.Abstractions.UserProfile.Account;
 public interface IAccountApiClient
 {
     Task<ApiResult<AccountResponseDto>> GetByIdAsync(Guid userId, CancellationToken ct = default);
+    Task<ApiResult> ChangePasswordAsync(ChangePasswordRequestDto request, CancellationToken ct = default);
 }

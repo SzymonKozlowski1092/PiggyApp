@@ -1,11 +1,10 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PiggyApp.Frontend.Presentation.Abstractions.Navigation;
-using PiggyApp.Frontend.Presentation.Common;
 
 namespace PiggyApp.Frontend.Presentation.ViewModels.Settings;
 
-public partial class SettingsProfileViewModel(IPopupController<Nothing> popupController)
+public partial class SettingsProfileViewModel(IPopupController<bool> popupController)
     : ObservableObject, IParameterReceiver<string>
 {
     [ObservableProperty]
@@ -18,5 +17,8 @@ public partial class SettingsProfileViewModel(IPopupController<Nothing> popupCon
     }
 
     [RelayCommand]
-    private Task CloseAsync() => popupController.CloseAsync(Nothing.Value);
+    private Task ChangeUsernameAsync() => popupController.CloseAsync(true);
+
+    [RelayCommand]
+    private Task CloseAsync() => popupController.CloseAsync(false);
 }

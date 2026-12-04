@@ -1,18 +1,21 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:inputs="clr-namespace:PiggyApp.Mobile.Controls.Basics"
              xmlns:controls="clr-namespace:PiggyApp.Mobile.Controls.Settings"
              x:Class="PiggyApp.Mobile.Views.Settings.SettingsPage" Shell.NavBarIsVisible="False">
     <Grid RowDefinitions="Auto,*" RowSpacing="16" Padding="24,16,24,0" MaximumWidthRequest="720" HorizontalOptions="Fill">
         <Grid ColumnDefinitions="48,*,48" ColumnSpacing="8" MinimumHeightRequest="48">
-            <ImageButton Padding="12" BackgroundColor="Transparent" MinimumHeightRequest="48" MinimumWidthRequest="48" Command="{Binding BackCommand}" SemanticProperties.Description="Wróć">
+            <ImageButton Padding="12" BackgroundColor="Transparent" MinimumHeightRequest="48" MinimumWidthRequest="48" Command="{Binding BackCommand}" IsEnabled="{Binding CanNavigate}" SemanticProperties.Description="Wróć">
                 <ImageButton.Source>
                     <FontImageSource Glyph="‹" FontFamily="Inter" Size="28" Color="{AppThemeBinding Light={StaticResource LightTextColor}, Dark={StaticResource DarkTextColor}}"/>
                 </ImageButton.Source>
             </ImageButton>
             <Label Grid.Column="1" Text="{Binding Title}" Style="{StaticResource SectionTitleStyle}" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" SemanticProperties.HeadingLevel="Level1"/>
+            <ActivityIndicator Grid.Column="2" WidthRequest="28" HeightRequest="28" HorizontalOptions="Center" VerticalOptions="Center"
+                               IsRunning="{Binding IsSaving}" IsVisible="{Binding IsSaving}" SemanticProperties.Description="Przetwarzanie zmian konta"/>
         </Grid>
-        <ScrollView Grid.Row="1">
+        <ScrollView x:Name="SettingsScroll" Grid.Row="1">
             <VerticalStackLayout Spacing="24" Padding="0,0,0,32">
                 <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" SemanticProperties.Description="Wczytywanie ustawień"/>
                 <Label Text="{Binding LoadError}" IsVisible="{Binding HasLoadError}" Style="{StaticResource BodyLabelStyle}" TextColor="{AppThemeBinding Light={StaticResource LightRedColor}, Dark={StaticResource DarkRedColor}}"/>
@@ -25,7 +28,7 @@
                             <Label Text="{Binding Email}" Style="{StaticResource SecondaryLabelStyle}" HorizontalTextAlignment="Center" LineBreakMode="CharacterWrap"/>
                         </VerticalStackLayout>
                     </Border>
-                    <VerticalStackLayout Spacing="12">
+                    <VerticalStackLayout Spacing="12" IsEnabled="{Binding CanInteract}">
                         <Label Text="Preferencje i konto" Style="{StaticResource EyebrowLabelStyle}"/>
                         <Border Style="{StaticResource CardBorderStyle}" Padding="0">
                             <VerticalStackLayout Spacing="0">
@@ -42,12 +45,11 @@
                             </VerticalStackLayout>
                         </Border>
                     </VerticalStackLayout>
-                    <Button Text="Wyloguj się" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding LogoutCommand}"/>
+                    <Button Text="Wyloguj się" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding LogoutCommand}" IsEnabled="{Binding CanInteract}"/>
                 </VerticalStackLayout>
                 <VerticalStackLayout IsVisible="{Binding IsAccount}" Spacing="24">
                     <Border Style="{StaticResource CardBorderStyle}">
                         <VerticalStackLayout Spacing="16">
-                            <!-- Personal details are read-only because no update endpoint exists. -->
                             <Label Text="Dane osobowe" Style="{StaticResource SectionTitleStyle}" SemanticProperties.HeadingLevel="Level2"/>
                             <VerticalStackLayout Spacing="8">
                                 <Label Text="Imię" Style="{StaticResource FormLabelStyle}"/>
@@ -61,7 +63,8 @@
                                 <Label Text="Data urodzenia" Style="{StaticResource FormLabelStyle}"/>
                                 <Border Style="{StaticResource InputBorderStyle}" Padding="16"><Label Text="{Binding DateOfBirth}" Style="{StaticResource BodyLabelStyle}"/></Border>
                             </VerticalStackLayout>
-                            <Label Text="Zmiana danych osobowych nie jest obecnie dostępna." Style="{StaticResource SecondaryLabelStyle}"/>
+                            <Button Text="Zmień dane osobowe" Style="{StaticResource SecondaryButtonStyle}"
+                                    Command="{Binding OpenSectionCommand}" CommandParameter="change-person" IsEnabled="{Binding CanEditPersonalData}"/>
                         </VerticalStackLayout>
                     </Border>
                     <Border Style="{StaticResource CardBorderStyle}">
@@ -71,8 +74,11 @@
                                 <Label Text="Adres email" Style="{StaticResource FormLabelStyle}"/>
                                 <Border Style="{StaticResource InputBorderStyle}" Padding="16"><Label Text="{Binding Email}" Style="{StaticResource BodyLabelStyle}" LineBreakMode="CharacterWrap"/></Border>
                             </VerticalStackLayout>
-                            <Button Text="Zmień adres email" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ShowUnavailableCommand}" CommandParameter="email"/>
-                            <Button Text="Zmień hasło" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ShowUnavailableCommand}" CommandParameter="password"/>
+                            <Button Text="Zmień adres email" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ShowUnavailableCommand}" IsEnabled="{Binding CanInteract}"/>
+                            <Button Text="Zmień hasło" Style="{StaticResource SecondaryButtonStyle}"
+                                    Command="{Binding OpenSectionCommand}" CommandParameter="change-password" IsEnabled="{Binding CanInteract}"/>
+                            <Button Text="Wyloguj ze wszystkich urządzeń" Style="{StaticResource SecondaryButtonStyle}"
+                                    Command="{Binding LogoutAllDevicesCommand}" IsEnabled="{Binding CanInteract}"/>
                         </VerticalStackLayout>
                     </Border>
                 </VerticalStackLayout>
@@ -98,7 +104,55 @@
                     </Border>
                     <Button Text="Wróć do konta" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding BackCommand}"/>
                 </VerticalStackLayout>
-                <Button Text="Odśwież dane" Style="{StaticResource LinkButtonStyle}" Command="{Binding LoadCommand}"/>
+                <VerticalStackLayout IsVisible="{Binding IsChangingPassword}" IsEnabled="{Binding CanInteract}" Spacing="24">
+                    <Border Style="{StaticResource CardBorderStyle}">
+                        <VerticalStackLayout Spacing="16">
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="Obecne hasło" Style="{StaticResource FormLabelStyle}"/>
+                                <inputs:ValidatedInput Text="{Binding CurrentPassword}" InputDescription="Obecne hasło" IsPassword="True"/>
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="Nowe hasło" Style="{StaticResource FormLabelStyle}"/>
+                                <inputs:ValidatedInput Text="{Binding NewPassword}" InputDescription="Nowe hasło" IsPassword="True"/>
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="Powtórz nowe hasło" Style="{StaticResource FormLabelStyle}"/>
+                                <inputs:ValidatedInput Text="{Binding RepeatNewPassword}" InputDescription="Powtórz nowe hasło" IsPassword="True"/>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+                    <Button Text="Zmień hasło" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding ChangePasswordCommand}"/>
+                </VerticalStackLayout>
+                <VerticalStackLayout IsVisible="{Binding IsChangingPerson}" IsEnabled="{Binding CanInteract}" Spacing="24">
+                    <Border Style="{StaticResource CardBorderStyle}">
+                        <VerticalStackLayout Spacing="16">
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="Imię" Style="{StaticResource FormLabelStyle}"/>
+                                <inputs:ValidatedInput Text="{Binding EditedFirstName}" InputDescription="Imię"/>
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="Nazwisko" Style="{StaticResource FormLabelStyle}"/>
+                                <inputs:ValidatedInput Text="{Binding EditedLastName}" InputDescription="Nazwisko"/>
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="Data urodzenia" Style="{StaticResource FormLabelStyle}"/>
+                                <inputs:ValidatedInput Text="{Binding EditedDateOfBirth}" Placeholder="DD.MM.RRRR" InputDescription="Data urodzenia w formacie dzień, miesiąc, rok"/>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+                    <Button Text="Zapisz dane" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding SavePersonalDataCommand}"/>
+                </VerticalStackLayout>
+                <VerticalStackLayout IsVisible="{Binding IsChangingUsername}" IsEnabled="{Binding CanInteract}" Spacing="24">
+                    <Border Style="{StaticResource CardBorderStyle}">
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="Nazwa użytkownika" Style="{StaticResource FormLabelStyle}"/>
+                            <inputs:ValidatedInput Text="{Binding EditedUsername}" InputDescription="Nazwa użytkownika"/>
+                        </VerticalStackLayout>
+                    </Border>
+                    <Button Text="Zapisz nazwę użytkownika" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding SaveUsernameCommand}"/>
+                </VerticalStackLayout>
+                <Button Text="Odśwież dane" Style="{StaticResource LinkButtonStyle}" Command="{Binding LoadCommand}"
+                        IsVisible="{Binding CanShowRefresh}" IsEnabled="{Binding CanInteract}"/>
             </VerticalStackLayout>
         </ScrollView>
     </Grid>

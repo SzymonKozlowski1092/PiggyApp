@@ -15,5 +15,8 @@ namespace PiggyApp.Frontend.Infrastructure.Api.UserProfile.Person
 
         public Task<ApiResult<PersonResponseDto>> CreateAsync(CreatePersonRequestDto request, CancellationToken ct = default)
             => SendAsync<PersonResponseDto, CreatePersonRequestDto>(HttpMethod.Post, $"persons", request, ct);
+
+        public Task<ApiResult<PersonResponseDto>> ChangeAsync(ChangePersonRequestDto request, CancellationToken ct = default)
+            => SendAsync<PersonResponseDto, ChangePersonRequestDto>(HttpMethod.Patch, "persons", request, ct);
     }
 }

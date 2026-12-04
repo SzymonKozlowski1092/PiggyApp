@@ -57,8 +57,11 @@ namespace PiggyApp.Frontend.Presentation.ViewModels.Auth
         [RelayCommand]
         private Task ForgotPasswordAsync()
         {
-            // Figma adaptation: Identity has no forgot-password/reset-password endpoint.
-            return popupService.ShowInfoAsync("Odzyskiwanie hasła", "Odzyskiwanie hasła nie jest obecnie dostępne w aplikacji.");
+            if (SignInCommand.IsRunning)
+                return Task.CompletedTask;
+
+            Password = string.Empty;
+            return navigationService.GoToAsync<PasswordResetViewModel, string>(Login.Trim());
         }
 
         [RelayCommand]

@@ -42,7 +42,8 @@ namespace PiggyApp.Frontend.Infrastructure.Api.Common
         private static bool IsPublicAuthEndpoint(Uri? uri)
             => uri?.AbsolutePath.TrimEnd('/').ToLowerInvariant() is
                 "/api/auth/login" or "/api/auth/register" or "/api/auth/refresh-session" or
-                "/api/auth/email-verification/send" or "/api/auth/email-verification/confirm";
+                "/api/auth/email-verification/send" or "/api/auth/email-verification/confirm" or
+                "/api/auth/reset-password/send" or "/api/auth/reset-password/confirm";
 
         private static async Task<HttpRequestMessage> CloneAsync(HttpRequestMessage request, CancellationToken ct)
         {

@@ -24,6 +24,15 @@ namespace PiggyApp.Frontend.Infrastructure.Api.Auth
         public Task<ApiResult> LogoutAsync(LogoutRequest request, CancellationToken ct) =>
             SendAsync(HttpMethod.Post, "auth/logout", request, ct);
 
+        public Task<ApiResult> LogoutAllDevicesAsync(CancellationToken ct) =>
+            SendAsync(HttpMethod.Post, "auth/logout-all-devices", ct);
+
+        public Task<ApiResult> SendPasswordResetAsync(SendPasswordResetRequest request, CancellationToken ct) =>
+            SendAsync(HttpMethod.Post, "auth/reset-password/send", request, ct);
+
+        public Task<ApiResult> ResetPasswordAsync(ResetPasswordRequest request, CancellationToken ct) =>
+            SendAsync(HttpMethod.Post, "auth/reset-password/confirm", request, ct);
+
         public Task<ApiResult<RegisterResponse>> RegisterAsync(RegisterRequest request, CancellationToken ct) =>
             SendAsync<RegisterResponse, RegisterRequest>(HttpMethod.Post, "auth/register", request, ct);
 

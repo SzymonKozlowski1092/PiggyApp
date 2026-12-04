@@ -10,4 +10,6 @@ internal sealed class AccountApiClient(HttpClient httpClient) : BaseApiClient(ht
     public Task<ApiResult<AccountResponseDto>> GetByIdAsync(Guid userId, CancellationToken ct = default) =>
         SendAsync<AccountResponseDto>(HttpMethod.Get, $"users/{userId}", queryParams: null, ct);
 
+    public Task<ApiResult> ChangePasswordAsync(ChangePasswordRequestDto request, CancellationToken ct = default) =>
+        SendAsync(HttpMethod.Post, "users/change-password", request, ct);
 }

@@ -21,7 +21,13 @@
                     <VerticalStackLayout Spacing="8">
                         <Label Text="Hasło" Style="{StaticResource FormLabelStyle}"/>
                         <controls:ValidatedInput Text="{Binding Password}" Placeholder="Wpisz hasło" IsPassword="True" InputDescription="Hasło"/>
-                        <Button Text="Nie pamiętasz hasła?" Style="{StaticResource LinkButtonStyle}" HorizontalOptions="End" Command="{Binding ForgotPasswordCommand}"/>
+                        <Button Text="Nie pamiętasz hasła?" Style="{StaticResource LinkButtonStyle}" HorizontalOptions="End" Command="{Binding ForgotPasswordCommand}">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding SignInCommand.IsRunning}" Value="True">
+                                    <Setter Property="IsEnabled" Value="False"/>
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
                     </VerticalStackLayout>
                     <Button Text="Zaloguj się" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding SignInCommand}"/>
                     <ActivityIndicator IsRunning="{Binding SignInCommand.IsRunning}" IsVisible="{Binding SignInCommand.IsRunning}" SemanticProperties.Description="Logowanie w toku"/>
@@ -31,7 +37,6 @@
                 <Label Text="Nie masz jeszcze konta?" Style="{StaticResource SecondaryLabelStyle}" HorizontalTextAlignment="Center"/>
                 <Button Text="Utwórz konto" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding GoToRegistrationCommand}"/>
             </VerticalStackLayout>
-            <!-- Email verification is the supported account recovery flow. -->
             <Button Text="Potwierdź swój email" Style="{StaticResource LinkButtonStyle}" Command="{Binding GoToEmailVerificationCommand}"/>
         </VerticalStackLayout>
     </ScrollView>

@@ -13,18 +13,24 @@ namespace PiggyApp.Frontend.Application.Auth.Commands.Logout
     {
         public async Task<Result> Handle(LogoutCommand request, CancellationToken ct)
         {
-            var deviceId = await secureStorage.GetDeviceId();
-            if(deviceId is null)
+            if (request.AllDevices)
             {
-                await secureStorage.ClearAuthSessionAsync();
-                return Result.Success();
+                var result = await apiClient.LogoutAllDevicesAsync(ct);
+                if (!result.IsSuccess)
+                {
+                    return Result.Failure(result.ToAppError(
+                        "Nie udało się wylogować ze wszystkich urządzeń. Spróbuj ponownie.",
+                        includeServerDetails: false));
+                }
             }
-
-            var result = await apiClient.LogoutAsync(new LogoutRequest(deviceId.Value), ct);
-            if(!result.IsSuccess)
+            else if (await secureStorage.GetDeviceId() is Guid deviceId)
             {
-                return Result.Failure(
-                    result.ToAppError("Nie udało się wylogować. Sprawdź połączenie i spróbuj ponownie."));
+                var result = await apiClient.LogoutAsync(new LogoutRequest(deviceId), ct);
+                if (!result.IsSuccess)
+                {
+                    return Result.Failure(
+                        result.ToAppError("Nie udało się wylogować. Sprawdź połączenie i spróbuj ponownie."));
+                }
             }
 
             await secureStorage.ClearAuthSessionAsync();

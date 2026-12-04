@@ -38,6 +38,13 @@ if (args.Contains("--session-refresh"))
     return;
 }
 
+if (args.Contains("--account-management"))
+{
+    var accountChecks = await AccountManagementChecks.RunAsync() + await AccountManagementViewModelChecks.RunAsync();
+    Console.WriteLine($"{accountChecks} account management contract checks passed.");
+    return;
+}
+
 var boundary = new HttpBoundary();
 var services = new ServiceCollection();
 services.AddSingleton<ISecureStorageService, TestSession>();
@@ -128,6 +135,8 @@ passed += await AuthSettingsChecks.RunAsync();
 passed += await ThreadInviteChecks.RunAsync();
 passed += await SettlementPlanChecks.RunAsync();
 passed += await SessionRefreshChecks.RunAsync();
+passed += await AccountManagementChecks.RunAsync();
+passed += await AccountManagementViewModelChecks.RunAsync();
 Console.WriteLine($"{passed} contract checks passed.");
 
 internal static class ContractApi

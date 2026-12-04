@@ -11,7 +11,6 @@
                 <Label Text="Tak widzą Cię osoby, z którymi dzielisz wydatki." Style="{StaticResource SecondaryLabelStyle}"/>
             </VerticalStackLayout>
             <Image Source="figma_avatar.png" HeightRequest="88" WidthRequest="88" Aspect="AspectFit" HorizontalOptions="Center" SemanticProperties.Description="Domyślny awatar"/>
-            <!-- Profile data is read-only because no profile update endpoint exists. -->
             <VerticalStackLayout Spacing="8">
                 <Label Text="Nazwa użytkownika" Style="{StaticResource FormLabelStyle}"/>
                 <Border Style="{StaticResource InputBorderStyle}" Padding="16">
@@ -19,8 +18,8 @@
                 </Border>
             </VerticalStackLayout>
             <VerticalStackLayout Spacing="8">
+                <Button Text="Zmień nazwę użytkownika" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ChangeUsernameCommand}"/>
                 <Button Text="Zmień zdjęcie" Style="{StaticResource SecondaryButtonStyle}" IsEnabled="False" SemanticProperties.Description="Zmiana zdjęcia jest obecnie niedostępna"/>
-                <Label Text="Edycja nazwy i zdjęcia nie jest obecnie dostępna." Style="{StaticResource SecondaryLabelStyle}" HorizontalTextAlignment="Center"/>
             </VerticalStackLayout>
             <Button Text="Zamknij" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding CloseCommand}"/>
         </VerticalStackLayout>

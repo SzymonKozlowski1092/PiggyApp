@@ -42,6 +42,7 @@ namespace PiggyApp.Mobile.Extensions
         private static void RegisterViews(IServiceCollection services)
         {
             services.AddTransient<LoginPage>();
+            services.AddTransient<PasswordResetPage>();
             services.AddTransient<HomePage>();
             services.AddTransient<ThreadsListPage>();
             services.AddTransient<ThreadDetailsPage>();
