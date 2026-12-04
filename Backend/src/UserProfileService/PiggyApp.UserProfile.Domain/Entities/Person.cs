@@ -45,36 +45,46 @@ namespace PiggyApp.UserProfile.Domain.Entities
             return DomainResult<Person>.Success(new Person(userId, fullName.Value!, dateOfBirthResult.Value!));
         }
         
-        public DomainResult<Person> ChangeFullName(string firstName, string lastName)
-        {
-            var fullNameResult = FullName.Create(firstName, lastName);
+        public DomainResult<Person> ChangeFullName(string firstName, string lastName) =>
+            ChangePersonalData(firstName ?? string.Empty, lastName ?? string.Empty, null);
 
-            if (fullNameResult.IsFailure)
-            {
-                return DomainResult<Person>.Failure(
-                    DomainErrors.Person.FullNameValidationError(fullNameResult.Error!));
-            }
+        public DomainResult<Person> ChangeDateOfBirth(DateOnly dateOfBirth, DateOnly? today = null) =>
+            ChangePersonalData(null, null, dateOfBirth, today);
 
-            FullName = fullNameResult.Value!;
-
-            return DomainResult<Person>.Success(this);
-        }
-
-        public DomainResult<Person> ChangeDateOfBirth(
-            DateOnly dateOfBirth,
+        public DomainResult<Person> ChangePersonalData(
+            string? firstName,
+            string? lastName,
+            DateOnly? dateOfBirth,
             DateOnly? today = null)
         {
-            var todayDate = today ?? DateOnly.FromDateTime(DateTime.UtcNow);
-
-            var dateOfBirthResult = DateOfBirth.Create(dateOfBirth, todayDate);
-            if (dateOfBirthResult.IsFailure)
+            var fullName = FullName;
+            if (firstName is not null || lastName is not null)
             {
-                return DomainResult<Person>.Failure(
-                    DomainErrors.Person.DateOfBirthValidationError(dateOfBirthResult.Error!));
+                var fullNameResult = FullName.Create(firstName ?? FullName.FirstName, lastName ?? FullName.LastName);
+                if (fullNameResult.IsFailure)
+                {
+                    return DomainResult<Person>.Failure(
+                        DomainErrors.Person.FullNameValidationError(fullNameResult.Error!));
+                }
+
+                fullName = fullNameResult.Value!;
             }
 
-            DateOfBirth = dateOfBirthResult.Value!;
+            var birthDate = DateOfBirth;
+            if (dateOfBirth is DateOnly value)
+            {
+                var dateOfBirthResult = DateOfBirth.Create(value, today);
+                if (dateOfBirthResult.IsFailure)
+                {
+                    return DomainResult<Person>.Failure(
+                        DomainErrors.Person.DateOfBirthValidationError(dateOfBirthResult.Error!));
+                }
 
+                birthDate = dateOfBirthResult.Value!;
+            }
+
+            FullName = fullName;
+            DateOfBirth = birthDate;
             return DomainResult<Person>.Success(this);
         }
 
