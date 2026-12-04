@@ -10,7 +10,6 @@ using PiggyApp.Frontend.Application.Threads.Queries.GetThreadDetails;
 using PiggyApp.Frontend.Contracts.Expenses.Requests;
 using PiggyApp.Frontend.Presentation.Abstractions.Navigation;
 using PiggyApp.Frontend.Presentation.ViewModels.Expenses.Parameters;
-using PiggyApp.Frontend.Presentation.ViewModels.Threads.Parameters;
 
 namespace PiggyApp.Frontend.Presentation.ViewModels.Expenses;
 
@@ -19,7 +18,7 @@ public partial class SettlementViewModel(
     INavigationService navigationService, IPopupService popupService)
     : ObservableObject, IParameterReceiver<SettlementNavigationParameter>
 {
-    private ThreadNavigationParameter? _thread;
+    private SettlementNavigationParameter? _parameter;
     private Guid _recordedByMemberId;
     private Guid? _historyCursor;
     private int _initializationVersion;
@@ -40,8 +39,12 @@ public partial class SettlementViewModel(
 
     public async Task Initialize(SettlementNavigationParameter parameter)
     {
+        // Shell can deliver the same parameters again when a confirmation popup closes.
+        if (_parameter is { } current && current.Thread.ThreadId == parameter.Thread.ThreadId &&
+            current.Prefill == parameter.Prefill && (CanSave || IsLoading)) return;
+
         var initializationVersion = ++_initializationVersion;
-        _thread = parameter.Thread;
+        _parameter = parameter;
         _recordedByMemberId = Guid.Empty;
         _historyCursor = null;
         ThreadName = parameter.Thread.Name;
@@ -151,9 +154,9 @@ public partial class SettlementViewModel(
 
     private async Task LoadHistoryAsync(bool reset)
     {
-        if (_thread is null) return;
+        if (_parameter is null) return;
         var initializationVersion = _initializationVersion;
-        var result = await mediator.Send(new GetSettlementsQuery(_thread.ThreadId, reset ? null : _historyCursor, PageSize));
+        var result = await mediator.Send(new GetSettlementsQuery(_parameter.Thread.ThreadId, reset ? null : _historyCursor, PageSize));
         if (initializationVersion != _initializationVersion) return;
         if (!result.IsSuccess)
         {
@@ -176,9 +179,11 @@ public partial class SettlementViewModel(
     [RelayCommand]
     private async Task SaveAsync()
     {
-        if (_thread is null || IsLoading || !CanSave) return;
+        if (_parameter is null || IsLoading || !CanSave) return;
         ErrorMessage = string.Empty;
-        if (FromMember is null || ToMember is null || FromMember.Id == ToMember.Id)
+        var fromMember = FromMember;
+        var toMember = ToMember;
+        if (fromMember is null || toMember is null || fromMember.Id == toMember.Id)
         {
             ErrorMessage = "Wybierz różne osoby jako wpłacającego i odbiorcę.";
             return;
@@ -188,17 +193,18 @@ public partial class SettlementViewModel(
             ErrorMessage = "Podaj dodatnią kwotę (maksymalnie 4 miejsca po przecinku).";
             return;
         }
-        // ADAPTACJA FIGMY: API zapisuje fakt spłaty, nie wykonuje przelewu.
-        // Wybór nadawcy/odbiorcy jest jawny, bo publiczny kontrakt wymaga obu membership IDs.
+        var initializationVersion = _initializationVersion;
+        var command = new CreateSettlementCommand(_parameter.Thread.ThreadId,
+            new CreateSettlementRequestDto(fromMember.Id, toMember.Id, _recordedByMemberId, amount));
         if (!await popupService.ShowConfirmAsync("Odnotuj spłatę",
-            $"{FromMember.Name} → {ToMember.Name}: {ExpenseAmount.Format(amount, CurrencyCode)}. Potwierdzasz, że pieniądze zostały już przekazane?",
-            "Zapisz"))
+            $"{fromMember.Name} → {toMember.Name}: {ExpenseAmount.Format(amount, CurrencyCode)}. Potwierdzasz, że pieniądze zostały już przekazane?",
+            "Zapisz") || initializationVersion != _initializationVersion)
             return;
         IsLoading = true;
         try
         {
-            var result = await mediator.Send(new CreateSettlementCommand(_thread.ThreadId,
-                new CreateSettlementRequestDto(FromMember.Id, ToMember.Id, _recordedByMemberId, amount)));
+            var result = await mediator.Send(command);
+            if (initializationVersion != _initializationVersion) return;
             if (!result.IsSuccess)
             {
                 ErrorMessage = result.Error?.Message ?? "Nie udało się odnotować spłaty.";
@@ -206,14 +212,18 @@ public partial class SettlementViewModel(
             }
             Amount = string.Empty;
             await popupService.ShowInfoAsync("Spłata zapisana", "Odnotowano przekazaną kwotę. Saldo rachunku zostanie odświeżone.");
-            await navigationService.GoBackAsync();
+            if (initializationVersion == _initializationVersion) await navigationService.GoBackAsync();
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine(ex);
+            if (initializationVersion != _initializationVersion) return;
             ErrorMessage = "Nie udało się odnotować spłaty. Sprawdź historię przed ponowieniem.";
         }
-        finally { IsLoading = false; }
+        finally
+        {
+            if (initializationVersion == _initializationVersion) IsLoading = false;
+        }
     }
 
     [RelayCommand]

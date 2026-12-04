@@ -389,12 +389,47 @@ internal static class ExpenseChecks
               incomingSettlement.ToMember?.Id == boundary.OtherMemberId && string.IsNullOrEmpty(incomingSettlement.Amount),
             "Manual settlement initialization clears an old prefill and preserves the existing default payer and recipient");
 
+        var contact = new ThreadNavigationParameter(boundary.ContactId, "Kontakt bez konta", true);
+        var contactParameters = new SettlementNavigationParameter(contact);
+        var contactSettlement = new SettlementViewModel(mediator, session, navigation, popups);
+        await contactSettlement.Initialize(contactParameters);
+        contactSettlement.FromMember = contactSettlement.Members.Single(member => member.Id == boundary.PlaceholderMemberId);
+        contactSettlement.ToMember = contactSettlement.Members.Single(member => member.Id == boundary.MyMemberId);
+        contactSettlement.Amount = "12,34";
+        var beforeReplay = boundary.Mutations;
+        var beforeReplayDetails = boundary.ContactDetailsReads;
+        var beforeReplayNavigation = navigation.BackCount;
+        popups.BeforeConfirmResult = () => contactSettlement.Initialize(new(contact with { }));
+        await contactSettlement.SaveCommand.ExecuteAsync(null);
+        popups.BeforeConfirmResult = null;
+        using (var payload = JsonDocument.Parse(boundary.LastBody!))
+        {
+            var request = payload.RootElement.Deserialize<CreateSettlementRequestDto>();
+            Check(boundary.ContactDetailsReads == beforeReplayDetails && boundary.Mutations == beforeReplay + 1 &&
+                  boundary.LastMethod == HttpMethod.Post && boundary.LastPath == $"/api/threads/{contact.ThreadId}/settlements" &&
+                  request == new CreateSettlementRequestDto(boundary.PlaceholderMemberId, boundary.MyMemberId, boundary.MyMemberId, 12.34m) &&
+                  navigation.BackCount == beforeReplayNavigation + 1 && string.IsNullOrEmpty(contactSettlement.ErrorMessage),
+                "Replaying contact navigation during confirmation saves the approved settlement once without reloading the form");
+        }
+
+        var switchedSettlement = new SettlementViewModel(mediator, session, navigation, popups);
+        await switchedSettlement.Initialize(contactParameters);
+        switchedSettlement.Amount = "5";
+        var beforeThreadSwitch = boundary.Mutations;
+        var beforeThreadSwitchNavigation = navigation.BackCount;
+        popups.BeforeConfirmResult = () => switchedSettlement.Initialize(new(thread));
+        await switchedSettlement.SaveCommand.ExecuteAsync(null);
+        popups.BeforeConfirmResult = null;
+        Check(boundary.Mutations == beforeThreadSwitch && navigation.BackCount == beforeThreadSwitchNavigation,
+            "Switching threads during confirmation does not record a settlement in either thread");
+
         return passed;
     }
 
     private sealed class ExpenseBoundary : HttpMessageHandler
     {
         public Guid ThreadId { get; } = Guid.NewGuid();
+        public Guid ContactId { get; } = Guid.NewGuid();
         public Guid ExpenseId { get; } = Guid.NewGuid();
         public Guid UserId { get; } = Guid.NewGuid();
         public Guid MyMemberId { get; } = Guid.NewGuid();
@@ -407,8 +442,10 @@ internal static class ExpenseChecks
         public bool HasUnknownAllocation { get; set; }
         public bool DenyExpenseReads { get; set; }
         public int ExpenseReads { get; private set; }
+        public int ContactDetailsReads { get; private set; }
         public int Mutations { get; private set; }
         public string? LastBody { get; private set; }
+        public string? LastPath { get; private set; }
         public HttpMethod? LastMethod { get; private set; }
         public bool RejectMutations { get; set; }
         public ExpenseDetailsResponseDto? CreatedExpense { get; private set; }
@@ -424,6 +461,7 @@ internal static class ExpenseChecks
             {
                 Mutations++;
                 LastMethod = request.Method;
+                LastPath = path;
                 LastBody = await request.Content!.ReadAsStringAsync(ct);
                 if (RejectMutations)
                     return new HttpResponseMessage(HttpStatusCode.BadRequest)
@@ -438,8 +476,19 @@ internal static class ExpenseChecks
             else if (path.EndsWith("/settlements"))
             {
                 var payload = JsonSerializer.Deserialize<CreateSettlementRequestDto>(LastBody!)!;
-                response = new SettlementResponseDto(Guid.NewGuid(), ThreadId, "PLN", payload.FromThreadMemberId,
+                var threadId = path == $"/api/threads/{ContactId}/settlements" ? ContactId : ThreadId;
+                response = new SettlementResponseDto(Guid.NewGuid(), threadId, "PLN", payload.FromThreadMemberId,
                     payload.ToThreadMemberId, payload.RecordedByThreadMemberId, payload.Amount, DateTimeOffset.UtcNow);
+            }
+            else if (path == $"/api/threads/{ContactId}")
+            {
+                ContactDetailsReads++;
+                response = new ThreadDetailsResponseDto(ContactId, "Kontakt bez konta", "PLN", new(2, "CONTACT", "Contact"),
+                    DateTimeOffset.UtcNow,
+                    [
+                        new(MyMemberId, "Ja", UserId, new(1, "Admin"), ContactId),
+                        new(PlaceholderMemberId, "Kontakt bez konta", PlaceholderProfileId, new(2, "Member"), ContactId)
+                    ]);
             }
             else if (path == $"/api/threads/{ThreadId}")
                 response = new ThreadDetailsResponseDto(ThreadId, "Testowy rachunek", "PLN", new(1, "GROUP", "Group"),
@@ -566,14 +615,17 @@ internal static class ExpenseChecks
     {
         public bool ConfirmResult { get; set; } = true;
         public int ConfirmCount { get; private set; }
+        public Func<Task>? BeforeConfirmResult { get; set; }
         public Task<TResult?> ShowAsync<TPopupViewModel, TParameter, TResult>(TParameter parameter) where TPopupViewModel : class
             => Task.FromResult(default(TResult));
         public Task ShowInfoAsync(string title, string message, string buttonText = "OK") => Task.CompletedTask;
         public Task ShowErrorAsync(string title, string message, string buttonText = "OK") => Task.CompletedTask;
-        public Task<bool> ShowConfirmAsync(string title, string message, string accept = "OK", string cancel = "Anuluj")
+        public async Task<bool> ShowConfirmAsync(string title, string message, string accept = "OK", string cancel = "Anuluj")
         {
             ConfirmCount++;
-            return Task.FromResult(ConfirmResult);
+            if (BeforeConfirmResult is { } beforeConfirmResult)
+                await beforeConfirmResult();
+            return ConfirmResult;
         }
     }
 }
