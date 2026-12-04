@@ -19,8 +19,13 @@ namespace PiggyApp.Shared.Integrations.Ocr.Services
 
             try
             {
+                var preparedPhoto = ReceiptImagePreparer.Prepare(receiptPhoto, ct);
+                ct.ThrowIfCancellationRequested();
+                if (preparedPhoto is null)
+                    return UnreadableReceipt("The receipt photo could not be prepared for analysis. Try another JPEG or PNG image.");
+
                 var operation = await client.AnalyzeDocumentAsync(
-                    WaitUntil.Completed, "prebuilt-receipt", BinaryData.FromBytes(receiptPhoto), ct)
+                    WaitUntil.Completed, "prebuilt-receipt", BinaryData.FromBytes(preparedPhoto), ct)
                     .ConfigureAwait(false);
 
                 ct.ThrowIfCancellationRequested();

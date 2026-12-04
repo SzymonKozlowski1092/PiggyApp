@@ -9,6 +9,8 @@
   <ItemGroup>
     <PackageReference Include="Azure.AI.DocumentIntelligence" />
     <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,9 +1,11 @@
 using System.Globalization;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 using Azure;
 using Azure.AI.DocumentIntelligence;
 using PiggyApp.Shared.Integrations.Ocr.Services;
 using PiggyApp.Shared.Utils.Application.Results.Errors;
+using SkiaSharp;
 using Xunit;
 using static Azure.AI.DocumentIntelligence.DocumentIntelligenceModelFactory;
 
@@ -57,6 +59,53 @@ public sealed class AzureReceiptParserTests
         {
             CultureInfo.CurrentCulture = previousCulture;
         }
+    }
+
+    [Theory]
+    [InlineData(SKEncodedImageFormat.Jpeg)]
+    [InlineData(SKEncodedImageFormat.Png)]
+    public async Task OversizePhoto_SendsOneJpegWithinAzureLimit(SKEncodedImageFormat format)
+    {
+        const int width = 2200;
+        const int height = 1500;
+        var photo = EncodeNoisyPhoto(format, width, height);
+        var needsRotation = format == SKEncodedImageFormat.Jpeg;
+        if (needsRotation)
+            photo = AddClockwiseExifOrientation(photo);
+        Assert.True(photo.Length > 4_000_000);
+
+        var transport = new StubClient();
+        var result = await new AzureReceiptParser(transport).ParseReceiptAsync(photo, CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(1, transport.Calls);
+        var sentPhoto = transport.Photo!.ToArray();
+        Assert.InRange(sentPhoto.Length, 1, 2_950_000);
+        using var codec = SKCodec.Create(new SKMemoryStream(sentPhoto));
+        Assert.NotNull(codec);
+        Assert.Equal(SKEncodedImageFormat.Jpeg, codec.EncodedFormat);
+        Assert.Equal(SKEncodedOrigin.TopLeft, codec.EncodedOrigin);
+        using var bitmap = SKBitmap.Decode(codec);
+        Assert.NotNull(bitmap);
+
+        var expectedAspect = needsRotation ? (double)height / width : (double)width / height;
+        Assert.InRange((double)bitmap.Width / bitmap.Height, expectedAspect - 0.01, expectedAspect + 0.01);
+        var markedCorner = bitmap.GetPixel(needsRotation ? bitmap.Width - 10 : 9, 9);
+        Assert.True(markedCorner.Red > 200 && markedCorner.Green < 40 && markedCorner.Blue < 40);
+    }
+
+    [Fact]
+    public async Task OversizeInvalidPhoto_IsRejectedBeforeCallingAzure()
+    {
+        var photo = new byte[4_000_001];
+        photo[0] = 0xff;
+        photo[1] = 0xd8;
+        var transport = new StubClient();
+
+        var result = await new AzureReceiptParser(transport).ParseReceiptAsync(photo, CancellationToken.None);
+
+        Assert.IsType<UnprocessableEntity>(result.Error);
+        Assert.Equal(0, transport.Calls);
     }
 
     [Fact]
@@ -530,6 +579,44 @@ public sealed class AzureReceiptParserTests
 
         Assert.Equal(cancellation.Token, exception.CancellationToken);
         Assert.Equal(1, transport.Calls);
+    }
+
+    private static byte[] EncodeNoisyPhoto(SKEncodedImageFormat format, int width, int height)
+    {
+        using var bitmap = new SKBitmap(width, height, SKColorType.Bgra8888, SKAlphaType.Opaque);
+        var pixels = new byte[bitmap.ByteCount];
+        new Random(17).NextBytes(pixels);
+        for (var index = 3; index < pixels.Length; index += 4)
+            pixels[index] = byte.MaxValue;
+        Marshal.Copy(pixels, 0, bitmap.GetPixels(), pixels.Length);
+
+        // The colored corner makes the physical EXIF rotation observable after re-encoding.
+        using var canvas = new SKCanvas(bitmap);
+        using var paint = new SKPaint { Color = SKColors.Red };
+        canvas.DrawRect(0, 0, 100, 100, paint);
+        canvas.Flush();
+
+        using var encoded = bitmap.Encode(format, 100);
+        return encoded.ToArray();
+    }
+
+    private static byte[] AddClockwiseExifOrientation(byte[] jpeg)
+    {
+        byte[] exif =
+        [
+            0xff, 0xe1, 0x00, 0x22, // JPEG APP1 marker and length
+            (byte)'E', (byte)'x', (byte)'i', (byte)'f', 0x00, 0x00,
+            (byte)'I', (byte)'I', 0x2a, 0x00, 0x08, 0x00, 0x00, 0x00, // little-endian TIFF header
+            0x01, 0x00, // one directory entry
+            0x12, 0x01, 0x03, 0x00, 0x01, 0x00, 0x00, 0x00, // EXIF orientation tag, SHORT, one value
+            0x06, 0x00, 0x00, 0x00, // rotate 90 degrees clockwise
+            0x00, 0x00, 0x00, 0x00 // no further entries
+        ];
+        var photo = new byte[jpeg.Length + exif.Length];
+        jpeg.AsSpan(0, 2).CopyTo(photo);
+        exif.CopyTo(photo.AsSpan(2));
+        jpeg.AsSpan(2).CopyTo(photo.AsSpan(2 + exif.Length));
+        return photo;
     }
 
     private static DocumentFieldDictionary Fields(params (string Name, DocumentField Value)[] fields) =>
