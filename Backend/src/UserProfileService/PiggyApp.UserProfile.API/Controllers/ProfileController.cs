@@ -1,6 +1,8 @@
 ﻿using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PiggyApp.Shared.Utils.Api.Extensions;
+using PiggyApp.UserProfile.Application.Profiles.Commands.ChangeUsername;
 using PiggyApp.UserProfile.Application.Profiles.Commands.CreateProfile;
 using PiggyApp.UserProfile.Application.Profiles.Dtos.Responses;
 using PiggyApp.UserProfile.Application.Profiles.Queries.GetProfileById;
@@ -33,6 +35,21 @@ namespace PiggyApp.UserProfile.API.Controllers
             }
             
             return CreatedAtAction(nameof(GetProfileById), new { userId = result.Data!.UserId }, result.Data);
+        }
+
+        [Authorize]
+        [HttpPut("username")]
+        public async Task<ActionResult<ProfileResponseDto>> ChangeUsername(
+            [FromBody] ChangeUsernameCommand request,
+            CancellationToken cancellationToken)
+        {
+            var result = await mediator.Send(request, cancellationToken);
+            if (result.IsFailure)
+            {
+                return this.ToProblem<ProfileResponseDto>(result.Error!);
+            }
+
+            return Ok(result.Data);
         }
     }
 }
