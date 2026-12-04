@@ -182,6 +182,12 @@ namespace PiggyApp.Identity.Infrastructure.Migrations
                             Id = 1,
                             MaxAttempts = 3,
                             Name = "EmailConfirmation"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            MaxAttempts = 3,
+                            Name = "PasswordReset"
                         });
                 });
 

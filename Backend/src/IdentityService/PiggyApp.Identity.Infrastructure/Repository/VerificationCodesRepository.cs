@@ -19,7 +19,17 @@ namespace PiggyApp.Identity.Infrastructure.Repository
                     vc.AttemptCount < vc.Type.MaxAttempts &&
                     vc.ExpiresAt > DateTime.UtcNow, ct);
 
+        public Task<VerificationCode?> GetLatestByUserAndTypeAsync(Guid userId, int typeId, CancellationToken ct) =>
+            dbContext.VerificationCodes
+                .Include(code => code.Type)
+                .Where(code => code.UserId == userId && code.TypeId == typeId)
+                .OrderByDescending(code => code.CreatedAt)
+                .ThenByDescending(code => code.Id)
+                .FirstOrDefaultAsync(ct);
+
         public async Task CreateAsync(VerificationCode verificationCode, CancellationToken ct) =>
             await dbContext.VerificationCodes.AddAsync(verificationCode, ct);
+
+        public void Remove(VerificationCode verificationCode) => dbContext.VerificationCodes.Remove(verificationCode);
     }
 }

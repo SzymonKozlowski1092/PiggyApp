@@ -21,6 +21,7 @@ namespace PiggyApp.Identity.Application.Extensions
 
             services.AddValidatorsFromAssembly(assembly);
             services.AddScoped<IUsersService, IdentityModuleUsers>();
+            services.AddScoped<PasswordUpdater>();
             
             return services;
         }

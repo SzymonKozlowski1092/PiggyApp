@@ -25,21 +25,35 @@ namespace PiggyApp.Identity.Application.Authentication.Commands.RefreshSessionCo
         {
             logger.LogInformation("Handling RefreshSessionCommand");
 
+            var tokenHash = refreshTokenService.ComputeHash(request.RefreshToken);
+            var userId = await sessionsRepository.GetUserIdByRefreshTokenHashAsync(tokenHash, cancellationToken);
+            if (userId is null)
+            {
+                logger.LogWarning("Session for provided refresh token was not found.");
+                return ApplicationResult<AuthResponseDto>.Failure(new Unauthorized("Invalid refresh token"));
+            }
+
+            return await unitOfWork.ExecuteForUserAsync(userId.Value,
+                ct => RotateSessionAsync(userId.Value, tokenHash, ct), cancellationToken);
+        }
+
+        private async Task<ApplicationResult<AuthResponseDto>> RotateSessionAsync(
+            Guid userId, string tokenHash, CancellationToken cancellationToken)
+        {
             var now = dateTimeProvider.UtcNow;
 
-            var existingSession = await sessionsRepository
-                .GetByRefreshTokenHash(refreshTokenService.ComputeHash(request.RefreshToken), cancellationToken);
-            if (existingSession is null || 
+            var existingSession = await sessionsRepository.GetByRefreshTokenHash(tokenHash, cancellationToken);
+            if (existingSession is null || existingSession.UserId != userId ||
                 existingSession.RevokedAt is not null ||
                 existingSession.ExpiresAt <= now) 
             {
                 logger.LogWarning("Session for provided refresh token was not found, revoked, or expired.");
                 return ApplicationResult<AuthResponseDto>.Failure(new Unauthorized("Invalid refresh token"));
             }
-            var user = await usersRepository.GetByIdAsync(existingSession.UserId, cancellationToken);
-            if(user is null)
+            var user = await usersRepository.GetByIdAsync(userId, cancellationToken);
+            if (user is null)
             {
-                logger.LogWarning("Not found user for requested existingSession");
+                logger.LogWarning("User was not found for session {SessionId}", existingSession.Id);
                 return ApplicationResult<AuthResponseDto>.Failure(new Unauthorized("Invalid refresh token"));
             }
 

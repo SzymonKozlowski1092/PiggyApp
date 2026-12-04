@@ -8,12 +8,15 @@ return await LegacyImport.RunAsync();
 internal static class LegacyImport
 {
     private const string TargetSetting = "ConnectionStrings__PiggyApp";
+    private const string VerificationCodeTypesTable = "VerificationCodeTypes";
+    private const int PasswordResetTypeId = 2;
+    private const string PasswordResetTypeName = "PasswordReset";
 
     // Tables are ordered so that each local FK's principal is already present.
     private static readonly Module[] Modules =
     [
         new("identity", "LEGACY_IDENTITY_CONNECTION_STRING",
-            [new("Users"), new("VerificationCodeTypes", 1), new("Sessions"), new("VerificationCodes")]),
+            [new("Users"), new(VerificationCodeTypesTable, 2), new("Sessions"), new("VerificationCodes")]),
         new("user_profile", "LEGACY_USER_PROFILE_CONNECTION_STRING",
             [new("Currencies", 5), new("Languages", 1), new("Persons"), new("Profiles"), new("UserPreferences")]),
         new("threads", "LEGACY_THREADS_CONNECTION_STRING",
@@ -143,6 +146,10 @@ internal static class LegacyImport
                 var name = $"[{module.Schema}].[{table.Name}]";
                 if (await CountRowsAsync(target, name, transaction, ct) != table.SeedRows)
                     throw new ImportException($"Target {name} has unexpected rows. Use a newly migrated target database.");
+
+                if (table.Name == VerificationCodeTypesTable &&
+                    !await HasPasswordResetTypeAsync(target, name, transaction, ct))
+                    throw new ImportException($"Target {name} is missing the password reset code type. Apply the latest migrations.");
             }
         }
     }
@@ -153,6 +160,8 @@ internal static class LegacyImport
         var sourceName = $"[dbo].[{table.Name}]";
         var targetName = $"[{schema}].[{table.Name}]";
         var count = await CountRowsAsync(source, sourceName, null, ct);
+        var preservePasswordResetType = table.Name == VerificationCodeTypesTable &&
+            !await HasPasswordResetTypeAsync(source, sourceName, null, ct);
 
         using var sourceCommand = new SqlCommand($"SELECT * FROM {sourceName}", source) { CommandTimeout = 0 };
         using var targetCommand = new SqlCommand($"SELECT TOP (0) * FROM {targetName}", target, transaction);
@@ -164,6 +173,11 @@ internal static class LegacyImport
         if (table.SeedRows > 0)
         {
             using var delete = new SqlCommand($"DELETE FROM {targetName}", target, transaction);
+            if (preservePasswordResetType)
+            {
+                delete.CommandText += " WHERE [Id] <> @passwordResetTypeId";
+                delete.Parameters.Add("@passwordResetTypeId", SqlDbType.Int).Value = PasswordResetTypeId;
+            }
             await delete.ExecuteNonQueryAsync(ct);
         }
 
@@ -179,12 +193,34 @@ internal static class LegacyImport
         await bulk.WriteToServerAsync(reader, ct);
         await reader.CloseAsync();
 
-        if (await CountRowsAsync(target, targetName, transaction, ct) != count)
+        var expectedCount = count + (preservePasswordResetType ? 1 : 0);
+        if (await CountRowsAsync(target, targetName, transaction, ct) != expectedCount)
             throw new ImportException($"Row count changed while copying {targetName}. Stop source writes and retry.");
 
-        if (table.Name == "VerificationCodeTypes")
+        if (table.Name == VerificationCodeTypesTable)
             await ReseedVerificationCodeTypesAsync(source, target, transaction, ct);
         return count;
+    }
+
+    private static async Task<bool> HasPasswordResetTypeAsync(
+        SqlConnection connection, string table, SqlTransaction? transaction, CancellationToken ct)
+    {
+        using var command = new SqlCommand($"""
+            SELECT [Id], [Name] FROM {table} WHERE [Id] = @id OR [Name] = @name
+            """, connection, transaction);
+        command.Parameters.Add("@id", SqlDbType.Int).Value = PasswordResetTypeId;
+        command.Parameters.Add("@name", SqlDbType.NVarChar, 450).Value = PasswordResetTypeName;
+
+        await using var reader = await command.ExecuteReaderAsync(ct);
+        if (!await reader.ReadAsync(ct))
+            return false;
+
+        if (reader.GetInt32(0) != PasswordResetTypeId ||
+            !string.Equals(reader.GetString(1), PasswordResetTypeName, StringComparison.Ordinal) ||
+            await reader.ReadAsync(ct))
+            throw new ImportException($"{table} contains a conflicting password reset code type. Expected id {PasswordResetTypeId} and name {PasswordResetTypeName}.");
+
+        return true;
     }
 
     private static string[] MatchColumns(IReadOnlyCollection<DbColumn> source, IReadOnlyCollection<DbColumn> target, string table)
@@ -213,7 +249,7 @@ internal static class LegacyImport
                 THEN IDENT_CURRENT('dbo.VerificationCodeTypes') ELSE COALESCE(MAX(Id), 0) END)
             FROM [dbo].[VerificationCodeTypes]
             """, source);
-        var identity = (int)(await current.ExecuteScalarAsync(ct))!;
+        var identity = Math.Max(PasswordResetTypeId, (int)(await current.ExecuteScalarAsync(ct))!);
         var value = identity.ToString(CultureInfo.InvariantCulture);
         using var reseed = new SqlCommand(
             $"DBCC CHECKIDENT ('identity.VerificationCodeTypes', RESEED, {value}) WITH NO_INFOMSGS", target, transaction);

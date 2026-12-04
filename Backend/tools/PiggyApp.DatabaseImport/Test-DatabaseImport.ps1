@@ -35,6 +35,14 @@ function Start-Import([int] $ExpectedExitCode) {
     if ($LASTEXITCODE -ne $ExpectedExitCode) { throw "Expected import exit code $ExpectedExitCode, got $LASTEXITCODE." }
 }
 
+function New-MigratedTarget([string] $Database) {
+    Invoke-TestSql 'master' @('-Q', "CREATE DATABASE [$Database]")
+    $created.Add($Database)
+    Set-TestDatabase $targetSetting $Database
+    & dotnet run --project $hostProject --no-build --no-launch-profile -- --migrate
+    if ($LASTEXITCODE -ne 0) { throw 'Target migrations failed.' }
+}
+
 try {
     & dotnet build (Join-Path $backend 'PiggyApp.Backend.slnx') -m:1 --disable-build-servers -v:q
     if ($LASTEXITCODE -ne 0) { throw 'Backend build failed.' }
@@ -47,7 +55,9 @@ try {
 
         # Generate the same baseline tables in dbo as the legacy service projects did.
         $project = Join-Path $backend "src/$($module.Name)Service/PiggyApp.$($module.Name).Infrastructure/PiggyApp.$($module.Name).Infrastructure.csproj"
-        & dotnet ef migrations script --project $project --no-build --output $temporarySql
+        $migrationRange = @()
+        if ($module.Name -eq 'Identity') { $migrationRange = @('0', '20260928150651_Init') }
+        & dotnet ef migrations script @migrationRange --project $project --no-build --output $temporarySql
         if ($LASTEXITCODE -ne 0) { throw "Could not generate the $($module.Name) fixture." }
         $script = Get-Content -Raw -LiteralPath $temporarySql
         $script = $script.Replace("[$($module.Schema)]", '[dbo]').Replace("N'$($module.Schema)'", "N'dbo'")
@@ -85,11 +95,7 @@ try {
         ALTER TABLE dbo.ExpensePayers ADD IncompatibleColumn int NULL;
 "@)
 
-    Invoke-TestSql 'master' @('-Q', "CREATE DATABASE [$target]")
-    $created.Add($target)
-    Set-TestDatabase $targetSetting $target
-    & dotnet run --project $hostProject --no-build --no-launch-profile -- --migrate
-    if ($LASTEXITCODE -ne 0) { throw 'Target migrations failed.' }
+    New-MigratedTarget $target
 
     Start-Import 1
     Invoke-TestSql $target @('-Q', @"
@@ -118,8 +124,25 @@ try {
         ) THROW 50000, 'Imported keys or values do not match.', 1;
         IF (SELECT MaxAttempts FROM [identity].VerificationCodeTypes WHERE Id = 1) <> 8
             THROW 50000, 'Legacy reference data was not preserved.', 1;
+        IF NOT EXISTS (SELECT 1 FROM [identity].VerificationCodeTypes WHERE Id = 2 AND Name = 'PasswordReset' AND MaxAttempts = 3)
+            THROW 50000, 'The legacy import removed or changed the migrated reset code type.', 1;
         INSERT [identity].VerificationCodeTypes (Name, MaxAttempts) VALUES ('PostImport', 4);
         IF SCOPE_IDENTITY() <> 98 THROW 50000, 'The identity sequence was not preserved.', 1;
+"@)
+
+    $versionedTarget = "${target}_WithResetType"
+    New-MigratedTarget $versionedTarget
+    Invoke-TestSql $modules[0].Database @('-Q', @"
+        SET IDENTITY_INSERT dbo.VerificationCodeTypes ON;
+        INSERT dbo.VerificationCodeTypes (Id, Name, MaxAttempts) VALUES (2, 'IncompatibleType', 5);
+        SET IDENTITY_INSERT dbo.VerificationCodeTypes OFF;
+"@)
+    Start-Import 1
+    Invoke-TestSql $modules[0].Database @('-Q', "UPDATE dbo.VerificationCodeTypes SET Name = 'PasswordReset' WHERE Id = 2;")
+    Start-Import 0
+    Invoke-TestSql $versionedTarget @('-Q', @"
+        IF NOT EXISTS (SELECT 1 FROM [identity].VerificationCodeTypes WHERE Id = 2 AND Name = 'PasswordReset' AND MaxAttempts = 5)
+            THROW 50000, 'The source reset code configuration was not imported.', 1;
 "@)
     Write-Output 'SQL Server import checks passed.'
 }
